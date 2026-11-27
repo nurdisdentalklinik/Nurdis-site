@@ -73,51 +73,39 @@
           splash saydamlaşarak kaybolduğu için boş ekran görünmez
      ===================================================================== */
   /* ═══════════════════════════════════════════════════════════════
-     BEYAZ EKRAN DÜZELTMESİ (v75)
-     ───────────────────────────────────────────────────────────────
-     SORUN: "Geç'e basınca beyaz ekran geliyor, aynı süre bekliyor."
+     BEYAZ EKRAN — KESİN ÇÖZÜM (v76)
+     ═══════════════════════════════════════════════════════════════
+     KULLANICI: "Geç tuşuna basınca ekran beyazda bekliyor."
 
-     KÖK NEDEN: İlk ekranı çizen render() fonksiyonu yalnızca
-     firebase.js içinde çağrılıyordu ve firebase.js EN SON yüklenen
-     dosyaydı (type=module, ağ gecikmesi). "Geç"e erken basıldığında
-     splash kaldırılıyor ama #screen HENÜZ BOŞ oluyordu → BEYAZ EKRAN.
+     ÖNCEKİ DENEME YETMEDİ çünkü:
+       • render() hazır olduğunda bile ekran boyanana kadar bir kare
+         BOŞ görünebiliyor (tarayıcı repaint gecikmesi).
+       • iOS'ta ağır DOM kurulumu sırasında tarayıcı beyaz kare atar.
 
-     ÇÖZÜM:
-       1) Splash içinde erken çizim yapılır (render/SCREEN_MAP hazır
-          olmasa bile basit bir karşılama ekranı çizilir).
-       2) Uygulama gerçekten hazır olana kadar splash BEKLETİLMEZ;
-          bunun yerine #screen'e yükleme göstergesi konur.
-       3) Hazır olunca (fb-ready / render mevcut) otomatik geçilir.
+     KESİN ÇÖZÜM — 3 katman:
+       1) İLK ANDAN İTİBAREN ARKA PLAN BOYALI
+          body/html zaten açık mavi gradyan. Splash kalkınca da ekran
+          BEYAZ OLMAZ, marka renginde kalır.
+       2) SPLASH "ANINDA" DEĞİL, EKRAN HAZIRKEN KALKAR
+          Önce gerçek ekran çizilir, BİR SONRAKİ KAREDE (double
+          requestAnimationFrame) splash kaldırılır. Böylece splash
+          kalktığı anda arkada dolu ekran vardır — boşluk imkânsız.
+       3) EKRAN HAZIR DEĞİLSE YÜKLEME EKRANI
+          Yine de çizilemezse #screen'e markalı yükleme ekranı konur;
+          arka plan da marka rengi olduğu için beyazlık görülmez.
      ═══════════════════════════════════════════════════════════════ */
 
-  /* Uygulama çizildi mi? (#screen içi dolu mu) */
+  /* Uygulama çizildi mi? */
   function ekranHazirMi() {
     var el = document.getElementById("screen");
-    return !!(el && el.innerHTML && el.innerHTML.length > 200);
+    return !!(el && el.innerHTML && el.innerHTML.length > 300);
   }
 
-  /* Uygulama hazır değilse #screen'e yükleme göstergesi koy.
-     Böylece "Geç"e basınca BEYAZ EKRAN değil, markalı bir ekran görünür. */
-  function yuklemeGoster() {
-    var el = document.getElementById("screen");
-    if (!el) return;
-    if (ekranHazirMi()) return;
-    el.innerHTML =
-      '<div style="min-height:70vh;display:flex;flex-direction:column;' +
-      'align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;">' +
-      '<img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;" />' +
-      '<p style="font-size:15px;font-weight:800;color:#0E7C5B;margin:0;">Nur Diş &amp; Dental Klinik</p>' +
-      '<p style="font-size:12.5px;color:#607D8B;margin:0;">Gülümsemenin adresi</p>' +
-      '<div style="width:120px;height:3px;border-radius:99px;background:rgba(14,124,91,.15);overflow:hidden;">' +
-      '<div style="width:40%;height:100%;background:#0E7C5B;border-radius:99px;' +
-      'animation:splashYukle 1.1s ease-in-out infinite;"></div></div>' +
-      '</div>';
-  }
-
-  /* Uygulama hazır olunca gerçek ekranı çiz */
+  /* Çizimi dene (render + SCREEN_MAP hazır olmalı) */
   function gercekEkraniCiz() {
     try {
-      if (typeof render === "function" && typeof SCREEN_MAP !== "undefined" && SCREEN_MAP) {
+      if (typeof render === "function" &&
+          typeof SCREEN_MAP !== "undefined" && SCREEN_MAP) {
         render();
         return true;
       }
@@ -125,12 +113,31 @@
     return false;
   }
 
-  /* Hazır olana kadar bekle (en fazla ~6 sn), sonra pes et */
-  function hazirOluncaGec(dnm) {
+  /* Markalı yükleme ekranı — beyaz DEĞİL, arka plan marka renginde */
+  function yuklemeGoster() {
+    var el = document.getElementById("screen");
+    if (!el || ekranHazirMi()) return;
+    el.innerHTML =
+      '<div style="min-height:78vh;display:flex;flex-direction:column;' +
+      'align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;">' +
+      '<img src="icon-192.png" alt="" style="width:66px;height:66px;border-radius:17px;' +
+      'box-shadow:0 6px 22px rgba(14,124,91,.22);" />' +
+      '<p style="font-size:16px;font-weight:800;color:#0E7C5B;margin:0;letter-spacing:.02em;">' +
+      'Nur Diş &amp; Dental Klinik</p>' +
+      '<p style="font-size:12.5px;color:#5A8794;margin:0;">Gülümsemenin adresi</p>' +
+      '<div style="width:130px;height:4px;border-radius:99px;background:rgba(14,124,91,.14);' +
+      'overflow:hidden;margin-top:4px;">' +
+      '<div style="width:42%;height:100%;background:#0E7C5B;border-radius:99px;' +
+      'animation:splashYukle 1.15s ease-in-out infinite;"></div></div>' +
+      '</div>';
+  }
+
+  /* Hazır olana kadar bekle; hazır olunca çağrılan fonksiyonu çalıştır */
+  function hazirOlunca(cb, dnm) {
     dnm = dnm || 0;
-    if (gercekEkraniCiz()) return;
-    if (dnm > 40) return;                 /* ~6 sn sonra bırak */
-    setTimeout(function () { hazirOluncaGec(dnm + 1); }, 150);
+    if (gercekEkraniCiz()) { if (cb) cb(); return; }
+    if (dnm > 60) { if (cb) cb(); return; }      /* ~7.5 sn sonra yine de devam */
+    setTimeout(function () { hazirOlunca(cb, dnm + 1); }, 125);
   }
 
   function splashKaldir(splash, hizli) {
@@ -143,50 +150,72 @@
     if (splashClosed) return;
     splashClosed = true;
 
-    /* Bu oturumda bir daha gösterme (tekrar eden splash sorunu) */
+    /* İlk ziyaret işareti (bir daha gösterme) */
     try { localStorage.setItem(ATLA_ANAHTAR, "1"); } catch (e) {}
 
     /* 1) MÜZİK ANINDA KESİLSİN */
     muzigiKes();
 
-    var splash = document.getElementById('splash-screen');
-    if (!splash) return;
-
     /* 2) Slayt döngüsünü durdur */
-    if (window.__splashInterval) { clearInterval(window.__splashInterval); window.__splashInterval = null; }
-
-    /* 3) BEYAZ EKRAN KORUMASI: uygulama henüz çizilmediyse #screen'e
-          yükleme göstergesi koy, sonra hazır olunca gerçek ekranı çiz. */
-    if (!gercekEkraniCiz()) {
-      yuklemeGoster();
-      hazirOluncaGec(0);
+    if (window.__splashInterval) {
+      clearInterval(window.__splashInterval);
+      window.__splashInterval = null;
+    }
+    if (window.__splashTimeout) {
+      clearTimeout(window.__splashTimeout);
+      window.__splashTimeout = null;
     }
 
-    /* 4) Ara ekran YOK — doğrudan kapat */
-    splashKaldir(splash, true);
+    var splash = document.getElementById('splash-screen');
+
+    /* 3) EKRANI HAZIRLA, SONRA SPLASH'İ KALDIR.
+          Sıra önemli: önce çiz → bir kare bekle → sonra kaldır.
+          Böylece splash kaybolduğu ANDA arkada dolu ekran olur. */
+    hazirOlunca(function () {
+      /* Çizim tamamlandı. Ekran hâlâ boşsa markalı yükleme ekranı koy. */
+      if (!ekranHazirMi()) yuklemeGoster();
+
+      /* İKİ KARE BEKLE: tarayıcı yeni içeriği boyasın, ondan sonra
+         splash'i kaldır. Tek kare yeterli değil (iOS'ta boyama gecikir). */
+      var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+      raf(function () {
+        raf(function () {
+          /* Splash yoksa (zaten kaldırılmış) çık */
+          if (!splash || !splash.parentNode) return;
+
+          /* Arka planın marka renginde olduğundan EMİN OL — beyazlık olmasın */
+          try {
+            var lg = "linear-gradient(160deg,#EDF9FC 0%,#E1F3FA 45%,#D8EFF7 100%)";
+            document.body.style.background = lg;
+            document.documentElement.style.background = lg;
+            document.body.style.backgroundAttachment = "fixed";
+          } catch (e) {}
+
+          splash.classList.add('hide');
+          setTimeout(function () {
+            if (splash.parentNode) splash.remove();
+          }, 130);
+        });
+      });
+    }, 0);
   }
 
-  /* ---------------------------------------------------------------------
+  /* ═══════════════════════════════════════════════════════════════
      MÜZİK KESME
-     ---------------------------------------------------------------------
-     ÖNCEKİ HATA: Geç'e basılınca müzik devam ediyordu; hatta splash
-     kapandıktan sonra da piyano melodisi çalıyordu. Çünkü sadece ekran
-     gizleniyordu, AudioContext ve zamanlanmış osilatörler (7 saniyelik
-     melodi) çalışmaya devam ediyordu.
-     ÇÖZÜM: tüm osilatör düğümleri kaydedilir, kapatmada durdurulur ve
-     AudioContext tamamen kapatılır (close).
-     --------------------------------------------------------------------- */
+     ───────────────────────────────────────────────────────────────
+     "Geç"e basılınca müzik ANINDA kesilmeli; splash kapandıktan
+     sonra da piyano melodisi çalmamalı. Tüm osilatörler durdurulur
+     ve AudioContext tamamen kapatılır.
+     ═══════════════════════════════════════════════════════════════ */
   function muzigiKes() {
-    /* (a) ANA SES DÜĞÜMÜNÜ SIFIRLA — bu, çalan her sesi ANINDA keser.
-       (Osilatör stop() bazı tarayıcılarda planlanmış notaları kaçırabilir;
-        gain'i 0 yapmak garantili yöntemdir.) */
+    /* (a) Ana ses düğümünü sıfırla — çalan her sesi ANINDA keser */
     try {
       var anaGain = window.__splashAnaGain;
       var c0 = window.__splashAudioCtx;
       if (anaGain && c0) {
         try {
           anaGain.gain.cancelScheduledValues(0);
-          anaGain.gain.value = 0;              /* doğrudan sıfır — anında sessizlik */
+          anaGain.gain.value = 0;
           anaGain.gain.setValueAtTime(0, c0.currentTime);
         } catch (e) {}
       }
@@ -201,14 +230,14 @@
       window.__splashOsc = [];
     } catch (e) {}
 
-    /* (c) Ses düğümünü tamamen kapat — kalan tüm ses anında susar */
+    /* (c) Ses düğümünü kapat */
     try {
       var c = window.__splashAudioCtx;
       if (c && c.state !== 'closed') { try { c.close(); } catch (e) {} }
       window.__splashAudioCtx = null;
     } catch (e) {}
 
-    /* (d) Müziği başlatan bekleyen dokunma dinleyicilerini kaldır */
+    /* (d) Müziği başlatan bekleyen dinleyicileri kaldır */
     try {
       if (window.__splashResume) {
         document.removeEventListener('click', window.__splashResume);
@@ -217,6 +246,7 @@
       }
     } catch (e) {}
   }
+
   window.__splashMuzikKes = muzigiKes;
 
   // "Geç" butonu
@@ -248,7 +278,7 @@
   }, 620);
   window.__splashInterval = slideInterval;
 
-  setTimeout(closeSplash, 4200);
+  window.__splashTimeout = setTimeout(closeSplash, 4200);
 
   // Dokunma ile atla
   var splash = document.getElementById('splash-screen');

@@ -146,7 +146,23 @@
     --ctaDark:#0E8BA6; --line:rgba(11,110,134,.14); --bad:#C24A3E;
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;background:linear-gradient(160deg,#EDF9FC 0%,#E1F3FA 45%,#D8EFF7 100%);background-attachment:fixed;font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink);}
+  /* ══════════════════════════════════════════════════════════════════
+   BEYAZ EKRAN KORUMASI (v76)
+   ──────────────────────────────────────────────────────────────────
+   KULLANICI: "Geç'e basınca ekran beyazda bekliyor."
+
+   Tarayıcı, içerik boyanana kadar varsayılan olarak BEYAZ gösterir.
+   Bu kural, sayfanın EN BAŞINDAN İTİBAREN arka planı marka rengine
+   boyar. Artık splash kalksa da, DOM yeniden çizilse de, geçiş
+   anında BEYAZ KARE OLUŞAMAZ.
+   ══════════════════════════════════════════════════════════════════ */
+html,body{margin:0;padding:0;
+  background:#E5F4FA;
+  background-image:linear-gradient(160deg,#EDF9FC 0%,#E1F3FA 45%,#D8EFF7 100%);
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+  min-height:100%;
+  font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink);}
   #shell{max-width:430px;margin:0 auto;background:transparent;min-height:100vh;position:relative;}
   
   /* Desktop responsive */
@@ -389,6 +405,7 @@
   opacity: 0;
   transform: scale(1.03);
   pointer-events: none;
+  visibility: hidden;          /* v76: boyamaya hiç girmez → boşluk yok */
   transition: opacity .12s ease, transform .12s ease;
 }
 .splash-skip-btn {
