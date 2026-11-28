@@ -632,7 +632,32 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
 
 <div id="shell">
   <div id="update-bar" style="position:sticky;top:0;z-index:50;"></div>
-  <div id="screen"></div>
+  <div id="screen">
+    <!-- ══════════════════════════════════════════════════════════
+         İLK KARE İSKELETİ (v78)
+         ──────────────────────────────────────────────────────────
+         KULLANICI: "Beyaz ekran geliyor, çok bekletiyor, site
+         yüklenirken. Bu normal bir bekleme değil."
+
+         SEBEP: Sayfada 36 JS dosyası sırayla yükleniyordu. Ekran
+         ancak HEPSİ bitince doluyordu. Yavaş mobil ağda bu 8-16
+         saniye sürüyor ve o süre boyunca BEYAZ görünüyordu.
+
+         ÇÖZÜM: Bu iskelet HTML'in İÇİNDE, hiçbir JS beklemeden
+         ilk karede çizilir. Kullanıcı anında markayı görür.
+         JS hazır olunca gerçek ekran bunun yerine geçer.
+         ══════════════════════════════════════════════════════════ -->
+    <div id="ilk-iskelet" style="min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:26px;text-align:center;background:linear-gradient(160deg,#EDF9FC 0%,#E1F3FA 45%,#D8EFF7 100%);">
+      <img src="icon-192.png" alt="Nur Diş" width="76" height="76"
+           style="width:76px;height:76px;border-radius:19px;box-shadow:0 8px 26px rgba(14,124,91,.24);" />
+      <p style="font-size:19px;font-weight:800;color:#0E7C5B;margin:0;letter-spacing:.01em;">Nur Diş &amp; Dental Klinik</p>
+      <p style="font-size:13px;color:#5A8794;margin:0;">Gülümsemenin adresi</p>
+      <p style="font-size:12px;color:#7EA3AD;margin:2px 0 0;letter-spacing:.04em;">MARDİN · KIZILTEPE</p>
+      <div style="width:130px;height:4px;border-radius:99px;background:rgba(14,124,91,.14);overflow:hidden;margin-top:6px;">
+        <div style="width:42%;height:100%;background:#0E7C5B;border-radius:99px;animation:splashYukle 1.15s ease-in-out infinite;"></div>
+      </div>
+    </div>
+  </div>
   <div id="more-sheet"></div>
   <div id="lightbox"></div>
   <div class="navbar" id="navbar"></div>

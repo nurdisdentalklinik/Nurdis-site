@@ -29,6 +29,9 @@
       if (typeof render === "function" &&
           typeof SCREEN_MAP !== "undefined" && SCREEN_MAP) {
         render();
+        /* v78: İlk kare iskeletini kaldır (gerçek ekran çizildi) */
+        var isk = document.getElementById("ilk-iskelet");
+        if (isk && isk.parentNode) isk.parentNode.removeChild(isk);
         return true;
       }
     } catch (e) {}
