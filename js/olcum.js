@@ -127,6 +127,8 @@
          ÇÖZÜM: Splash ekranda duruyorsa şeridi GÖSTERME; splash kapanınca
          2 sn sonra göster. */
       var bekleSplash = function () {
+        /* v77: splash kaldırıldı, bu kontrol gereksiz ama zararsız.
+           Splash DOM'da varsa bekler, yoksa hemen gösterir. */
         if (document.getElementById("splash-screen")) {
           setTimeout(bekleSplash, 600);
           return;

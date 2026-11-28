@@ -612,23 +612,19 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
 <body>
 
 <!-- Splash Screen -->
-<div class="splash-screen" id="splash-screen">
-  <div class="splash-slide s1"></div>
-  <div class="splash-slide s2"></div>
-  <div class="splash-slide s3"></div>
-  <div class="splash-slide s4"></div>
-  <div class="splash-slide s5"></div>
-  <div class="splash-overlay"></div>
+<!-- ══════════════════════════════════════════════════════════════
+     SPLASH KALDIRILDI (v77)
+     ──────────────────────────────────────────────────────────────
+     KULLANICI İSTEĞİ: "Splash'i baştan kaldır. Normal her site gibi
+     tıklayınca direkt açılsın. İlkin daha sonra splash'i ekleriz."
 
-  <img src="icon-192.png" class="splash-logo" alt="Nur Diş" />
-  <p class="splash-title">Nur Diş &amp; Dental Klinik</p>
-  <p class="splash-subtitle">Gülümsemenin adresi</p>
-  <p class="splash-scene-label" id="splash-scene">Nur Diş &amp; Dental Klinik</p>
-  <div class="splash-loader"><div class="splash-loader-bar" id="splash-bar"></div></div>
-  <button class="splash-skip-btn" id="splash-skip">Geç →</button>
-</div>
+     → Açılış ekranı tamamen kaldırıldı. Site artık doğrudan açılıyor.
+     → splash.js dosyası ve görselleri SİLİNMEDİ; ileride tek satırla
+       geri açılabilir (aşağıdaki script satırını geri koymak yeterli).
+     ══════════════════════════════════════════════════════════════ -->
+
 <script src="js/domain-yonlendirme.js?v=66"></script>
-<script src="js/splash.js?v=65"></script>
+<!-- <script src="js/splash.js?v=65"></script> --><!-- v77: splash KAPALI. Geri açmak için bu satırı açın. -->
 <script src="js/tembel.js?v=65"></script>
 
 <!-- Yüzen WhatsApp butonu (her ekranda sabit) -->

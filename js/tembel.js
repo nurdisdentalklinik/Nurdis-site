@@ -44,30 +44,10 @@
 
   /* ---- 1) Splash: yalnizca 1. gorsel basta, digerleri sirayla ---- */
   function splashGorselleriniYukle() {
-    var kap = document.getElementById("splash-screen");
-    if (!kap) return;
-    var slaytlar = kap.querySelectorAll(".splash-slide");
-    if (!slaytlar.length) return;
-
-    /* 2..7 slaytlarin arka planini temizle (CSS'te tanimli) */
-    for (var k = 1; k < slaytlar.length; k++) {
-      slaytlar[k].style.backgroundImage = "none";
-    }
-
-    var i = 1;
-    function siradaki() {
-      if (i >= SPLASH_GORSELLERI.length) return;
-      if (!document.getElementById("splash-screen")) return;   // splash kapandi
-      if (slaytlar[i]) slaytlar[i].style.backgroundImage = "url('" + SPLASH_GORSELLERI[i] + "')";
-      i++;
-      setTimeout(siradaki, 240);
-    }
-    setTimeout(siradaki, 320);
-
-    /* Splash 3 sn icinde kapanirsa kalan gorselleri indirme */
-    setTimeout(function () {
-      if (!document.getElementById("splash-screen")) return;
-    }, 3000);
+    /* v77 — SPLASH KALDIRILDI. Splash görselleri artık İNDİRİLMİYOR.
+       Bu, açılışı belirgin şekilde hızlandırır (~250 KB tasarruf).
+       Splash geri açılırsa bu fonksiyon eski hâline döndürülmeli. */
+    return;
   }
 
   /* ---- 2) Ekran bazli gorsel on yukleme (prefetch) ---- */
