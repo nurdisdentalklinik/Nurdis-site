@@ -1003,8 +1003,18 @@ function renderAccounting() {
 
 function renderAccOzet() {
   const acc = state.accounting;
-  const inc = accInRange(acc.incomes);
-  const exp = accInRange(acc.expenses);
+
+  /* ═══════════════════════════════════════════════════════════════
+     FİLTRE (v84) — dönem aralığından SONRA kullanıcı filtreleri
+     uygulanır. Filtre yoksa davranış eskisiyle aynıdır.
+     ═══════════════════════════════════════════════════════════════ */
+  const donemInc = accInRange(acc.incomes);
+  const donemExp = accInRange(acc.expenses);
+  const _filtreli = (typeof ofUygula === "function")
+    ? ofUygula(donemInc, donemExp)
+    : { gelir: donemInc, gider: donemExp };
+  const inc = _filtreli.gelir;
+  const exp = _filtreli.gider;
   const gelir = accSum(inc, "amount");
   const gider = accSum(exp, "amount");
   const net = gelir - gider;
@@ -1027,7 +1037,12 @@ function renderAccOzet() {
   return `
     <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;">${chips}${chip("ozel", "Özel")}</div>
     ${ozel}
-    <p style="font-size:11px;color:var(--muted);margin:0 0 10px;">Dönem: <b>${accRangeLabel(state.accRange)}</b> · ${inc.length} gelir, ${exp.length} gider kaydı</p>
+
+    ${(typeof ofCubukHTML === "function") ? ofCubukHTML() : ""}
+    ${(typeof ofPanelHTML === "function" && ofDurum().acik) ? ofPanelHTML(donemInc, donemExp) : ""}
+    ${(typeof ofPaylasimHTML === "function" && window.__ofPaylasAcik) ? ofPaylasimHTML(donemInc, donemExp) : ""}
+
+    <p style="font-size:11px;color:var(--muted);margin:0 0 10px;">Dönem: <b>${accRangeLabel(state.accRange)}</b> · ${inc.length} gelir, ${exp.length} gider kaydı${(typeof ofAktifMi === "function" && ofAktifMi()) ? " · <b style=\"color:#1565C0;\">filtreli</b>" : ""}</p>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
       <div class="card p3" style="text-align:center;background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border:1px solid #A5D6A7;">
