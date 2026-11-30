@@ -35,19 +35,38 @@
      → klinik). Önce 7 görselin tamamı indiriliyordu; splash ağırlaşıyordu.
      Artık yalnız 5. görsel yükleniyor, süre kısaldı. */
   var SPLASH_GORSELLERI = [
-    "splash-1-space.webp",      /* s1: uzaydan dünyaya */
+    "splash-1-space.webp",      /* s1: Uzaydan Dünya'ya */
     "splash-3-turkey.jpg",      /* s2: Türkiye */
     "splash-4-mardin.jpg",      /* s3: Mardin */
-    "splash-5-toki.jpg",        /* s4: Kızıltepe */
-    "splash-6-clinic.jpg"       /* s5: klinik */
+    "splash-5-toki.jpg",        /* s4: Kızıltepe TOKİ */
+    "splash-6-clinic.jpg",      /* s5: Kliniğimiz */
+    "splash-7-door.webp"        /* s6: Hoş geldiniz */
   ];
 
   /* ---- 1) Splash: yalnizca 1. gorsel basta, digerleri sirayla ---- */
   function splashGorselleriniYukle() {
-    /* v77 — SPLASH KALDIRILDI. Splash görselleri artık İNDİRİLMİYOR.
-       Bu, açılışı belirgin şekilde hızlandırır (~250 KB tasarruf).
-       Splash geri açılırsa bu fonksiyon eski hâline döndürülmeli. */
-    return;
+    /* v79 — SPLASH GERİ AÇILDI. 6 sahne sırayla yükleniyor:
+       uzay → Türkiye → Mardin → TOKİ → klinik → kapı
+       (v77'de splash kapalıyken bu fonksiyon boştu) */
+    var kap = document.getElementById("splash-screen");
+    if (!kap) return;
+    var slaytlar = kap.querySelectorAll(".splash-slide");
+    if (!slaytlar.length) return;
+
+    /* 2..6 slaytların arka planını temizle (CSS'te tanimli) */
+    for (var k = 1; k < slaytlar.length; k++) {
+      slaytlar[k].style.backgroundImage = "none";
+    }
+
+    var i = 1;
+    function siradaki() {
+      if (i >= SPLASH_GORSELLERI.length) return;
+      if (!document.getElementById("splash-screen")) return;   /* splash kapandi */
+      if (slaytlar[i]) slaytlar[i].style.backgroundImage = "url('" + SPLASH_GORSELLERI[i] + "')";
+      i++;
+      setTimeout(siradaki, 240);
+    }
+    setTimeout(siradaki, 320);
   }
 
   /* ---- 2) Ekran bazli gorsel on yukleme (prefetch) ---- */

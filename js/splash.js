@@ -36,25 +36,33 @@
 
   var splashClosed = false;
   var currentSlide = 0;
-  var totalSlides = 5;
-  /* Sahne etiketleri — 7 slayt, GÖRSELLERLE BİREBİR eşleşir:
-       s1 space.webp      → açılış
-       s2 continents.jpg  → bölge
-       s3 turkey.jpg      → ülke
-       s4 mardin.jpg      → şehir
-       s5 toki.jpg        → mahalle
-       s6 clinic.jpg      → klinik
-       s7 door.webp       → karşılama
-     ⚠️ KULLANICI İSTEĞİ: "Uzaydan geliyoruz" ve "Kıtalar görünüyor /
-     dünya" ifadeleri KALDIRILDI. Görsel sayısı 7 olduğu için etiket de
-     7 olmak ZORUNDA — eksik olursa slayt takılır (daha önce bozulmuştu). */
+  var totalSlides = 6;
+
+  /* ═══════════════════════════════════════════════════════════════
+     SAHNE AKIŞI — KULLANICI İSTEĞİ (24 Temmuz 2026)
+     "Uzaydan Dünya'ya, ordan Türkiye'ye, ordan Mardin'e,
+      ordan TOKİ'ye, ordan kliniğe"
+
+       1) splash-1-space.webp      → Uzaydan Dünya'ya
+       2) splash-3-turkey.jpg      → Türkiye
+       3) splash-4-mardin.jpg      → Mardin
+       4) splash-5-toki.jpg        → Kızıltepe TOKİ
+       5) splash-6-clinic.jpg      → Kliniğimiz
+       6) splash-7-door.webp       → Hoş geldiniz
+
+     ⚠️ Sahne sayısı = DOM'daki .splash-slide sayısı = görsel sayısı
+        ÜÇÜ EŞİT OLMAZSA SLASH TAKILIR. Sayı değiştirirken üçünü
+        birlikte güncelleyin.
+     ═══════════════════════════════════════════════════════════════ */
   var sceneLabels = [
-    'Uzaydan dünyaya',
+    "Uzaydan Dünya'ya",
     'Türkiye',
     'Mardin',
-    'Kızıltepe',
-    'Nur Diş & Dental Klinik'
+    'Kızıltepe TOKİ',
+    'Kliniğimiz',
+    'Hoş geldiniz'
   ];
+
 
   /* =====================================================================
      "GEÇ" → ANINDA KAPAN (v65)
@@ -275,10 +283,10 @@
       if (sceneLabel) sceneLabel.textContent = sceneLabels[currentSlide];
       if (bar) bar.style.width = ((currentSlide+1)/totalSlides*100) + '%';
     }
-  }, 620);
+  }, 1100);
   window.__splashInterval = slideInterval;
 
-  window.__splashTimeout = setTimeout(closeSplash, 4200);
+  window.__splashTimeout = setTimeout(closeSplash, 7000);
 
   // Dokunma ile atla
   var splash = document.getElementById('splash-screen');
