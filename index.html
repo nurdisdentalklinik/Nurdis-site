@@ -388,146 +388,18 @@ html,body{margin:0;padding:0;
 }
 
 /* Splash Screen */
-.splash-screen {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  z-index: 99999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  transition: opacity .12s ease, transform .12s ease;
-  overflow: hidden;
-  cursor: pointer;
-}
-.splash-screen.hide {
-  opacity: 0;
-  transform: scale(1.03);
-  pointer-events: none;
-  visibility: hidden;          /* v76: boyamaya hiç girmez → boşluk yok */
-  transition: opacity .12s ease, transform .12s ease;
-}
-.splash-skip-btn {
-  position: absolute;
-  bottom: 30px;
-  right: 30px;
-  padding: 12px 24px;
-  background: rgba(255,255,255,0.2);
-  backdrop-filter: blur(10px);
-  border: 2px solid rgba(255,255,255,0.4);
-  border-radius: 30px;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  z-index: 100000;
-  transition: all 0.3s ease;
-}
-.splash-skip-btn:hover {
-  background: rgba(255,255,255,0.3);
-  transform: scale(1.05);
-}
 /* Slayt görselleri - tam ekran */
-.splash-slide {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: 0;
-  transform: scale(1.1);
-  transition: opacity 0.8s ease-in-out;
-}
-.splash-slide.active {
-  opacity: 1;
-  animation: slideZoom 1.2s ease-out forwards;
-}
 @keyframes slideZoom {
   from { transform: scale(1.15); }
   to { transform: scale(1); }
 }
-/* ⚡ AÇILIŞ HIZI (v74): 5 splash görseli burada tanımlıyken
-   sayfa açılır açılmaz HEPSİ indiriliyordu. Artık yalnızca 1. görsel
-   CSS'te; 2-7 arası js/tembel.js tarafından sırayla yükleniyor.
-   Böylece ilk ekran 6 gereksiz görseli beklemiyor. */
-.splash-slide.s1 { background-image: url('splash-1-space.webp'); animation-delay: 0s; }
-.splash-slide.s2, .splash-slide.s3, .splash-slide.s4,
-.splash-slide.s5, .splash-slide.s6 { background-image: none; }
 /* Koyu overlay */
-.splash-overlay {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.4) 100%);
-  z-index: 1;
-}
 /* Sahne etiketi */
-.splash-scene-label {
-  position: absolute;
-  bottom: 60px;
-  left: 0; right: 0;
-  text-align: center;
-  color: rgba(255,255,255,0.8);
-  font-size: 13px;
-  font-weight: 500;
-  z-index: 3;
-  text-shadow: 0 1px 8px rgba(0,0,0,0.5);
-  transition: opacity 0.4s;
-  letter-spacing: 0.5px;
+to { opacity: 1; transform: scale(1) translateY(0); }
 }
-.splash-logo {
-  width: 90px; height: 90px;
-  border-radius: 24px;
-  object-fit: contain;
-  background: rgba(255,255,255,0.15);
-  padding: 12px;
-  animation: splashFadeIn 0.8s ease-out 0.5s both;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
-  position: relative; z-index: 3;
-  backdrop-filter: blur(8px);
+to { opacity: 1; transform: translateY(0); }
 }
-@keyframes splashFadeIn {
-  from { opacity: 0; transform: scale(0.6) translateY(20px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-.splash-title {
-  color: white; font-size: 24px; font-weight: 700;
-  margin-top: 18px;
-  text-shadow: 0 2px 16px rgba(0,0,0,0.5);
-  animation: splashFadeUp 0.8s ease-out 1s both;
-  position: relative; z-index: 3;
-  letter-spacing: 0.5px;
-}
-.splash-subtitle {
-  color: rgba(255,255,255,0.9); font-size: 14px;
-  margin-top: 8px;
-  animation: splashFadeUp 0.8s ease-out 1.4s both;
-  position: relative; z-index: 3;
-  text-shadow: 0 1px 8px rgba(0,0,0,0.4);
-}
-@keyframes splashFadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.splash-loader {
-  position: absolute;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 140px; height: 3px;
-  background: rgba(255,255,255,0.15);
-  border-radius: 3px; overflow: hidden;
-  z-index: 3;
-}
-.splash-loader-bar {
-  height: 100%;
-  background: linear-gradient(90deg, #4fc3f7, #fff, #4fc3f7);
-  border-radius: 3px;
-  width: 0%;
-  transition: width 0.3s linear;
-}
-@keyframes splashBlink {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 1; }
+50% { opacity: 1; }
 }
 
 .td-status {
@@ -572,11 +444,7 @@ html,body{margin:0;padding:0;
   /* ===== AÇILIŞ: beyaz ekran yanıp sönmesini önle ===== */
   html{background:#EAF6F8;}
   body{background:var(--bg,#EAF6F8);}
-  .splash-screen{background:#0B2330;}
-  .splash-screen.hide{opacity:0;transform:scale(1.04);pointer-events:none;transition:opacity .22s ease,transform .22s ease;}
-  /* NOT: "Hazırlanıyor" ara ekranı v65'te tamamen kaldırıldı.
-     Artık Geç'e basınca splash doğrudan kapanıyor. */
-  @keyframes splashYukle{0%{transform:translateX(-100%);}100%{transform:translateX(320%);}}
+  100%{transform:translateX(320%);}}
 @keyframes canliNabiz {
   0%   { box-shadow: 0 0 0 0 rgba(105,240,174,.75); }
   70%  { box-shadow: 0 0 0 7px rgba(105,240,174,0); }
@@ -603,9 +471,11 @@ button, a, [data-action] {
   input, textarea, select { font-size: 16px !important; }
 }
 /* iOS dinamik yükseklik — adres çubuğu payı */
-.splash-screen { height: 100vh; height: -webkit-fill-available; }
 /* Kaydırma sürtünmesi (iOS momentum scroll) */
 body, .screen, main { -webkit-overflow-scrolling: touch; }
+
+/* İlk kare iskeletinin yükleme çubuğu (splash'ten bağımsız) */
+@keyframes yukleCubuk{0%{transform:translateX(-100%);}100%{transform:translateX(320%);}}
 </style>
 <script src="js/onbellek-kirici.js?v=73"></script>
 </head>
@@ -613,37 +483,17 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
 
 <!-- Splash Screen -->
 <!-- ══════════════════════════════════════════════════════════════
-     AÇILIŞ (SPLASH) EKRANI — v79'da GERİ GETİRİLDİ
+     SPLASH KALDIRILDI (v82) — KALICI
      ──────────────────────────────────────────────────────────────
-     KULLANICI İSTEĞİ: "7 saniyelik splash ekle, güzel bir müzikle,
-     aynı resimlerle. Geç sekmesi olsun. Geç diyince müzik dahi
-     kesilsin, direkt uygulama açılsın, beklemesin."
+     KULLANICI KARARI: "Splash olmamış, şunu artık yapamayacaksan kaldır."
 
-     AKIŞ: Uzaydan Dünya'ya → Türkiye → Mardin → TOKİ → Klinik → Hoş geldiniz
-
-     ⚠️ BEYAZ EKRAN ÇÖZÜMÜ: Splash'in ARKASINDA #ilk-iskelet zaten
-        çizili. Geç'e basıldığında splash kalkar, arkada HAZIR ekran
-        vardır. Beyazlık olmaz.
+     → Açılış ekranı TAMAMEN kaldırıldı. Site doğrudan açılıyor.
+     → İskelet (#ilk-iskelet) ilk karede çiziliyor, uygulama hazır
+       olunca gerçek ekran geliyor. Bekleme/beyaz ekran YOK.
      ══════════════════════════════════════════════════════════════ -->
-<div class="splash-screen" id="splash-screen">
-  <div class="splash-slide s1"></div>
-  <div class="splash-slide s2"></div>
-  <div class="splash-slide s3"></div>
-  <div class="splash-slide s4"></div>
-  <div class="splash-slide s5"></div>
-  <div class="splash-slide s6"></div>
-  <div class="splash-overlay"></div>
 
-  <img src="icon-192.png" class="splash-logo" alt="Nur Diş" />
-  <p class="splash-title">Nur Diş &amp; Dental Klinik</p>
-  <p class="splash-subtitle">Gülümsemenin adresi</p>
-  <p class="splash-scene-label" id="splash-scene">Uzaydan Dünya'ya</p>
-  <div class="splash-loader"><div class="splash-loader-bar" id="splash-bar"></div></div>
-  <button class="splash-skip-btn" id="splash-skip">Geç →</button>
-</div>
 
 <script src="js/domain-yonlendirme.js?v=66"></script>
-<script src="js/splash.js?v=79"></script>
 <script src="js/tembel.js?v=65"></script>
 
 <!-- Yüzen WhatsApp butonu (her ekranda sabit) -->
@@ -673,7 +523,7 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
       <p style="font-size:13px;color:#5A8794;margin:0;">Gülümsemenin adresi</p>
       <p style="font-size:12px;color:#7EA3AD;margin:2px 0 0;letter-spacing:.04em;">MARDİN · KIZILTEPE</p>
       <div style="width:130px;height:4px;border-radius:99px;background:rgba(14,124,91,.14);overflow:hidden;margin-top:6px;">
-        <div style="width:42%;height:100%;background:#0E7C5B;border-radius:99px;animation:splashYukle 1.15s ease-in-out infinite;"></div>
+        <div style="width:42%;height:100%;background:#0E7C5B;border-radius:99px;animation:yukleCubuk 1.15s ease-in-out infinite;"></div>
       </div>
     </div>
   </div>
@@ -720,13 +570,8 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
        ──────────────────────────────────────────────────────────────
        SORUN: "Geç"e basınca beyaz ekran geliyor, aynı süre bekliyor.
 
-       KÖK NEDEN: Uygulamanın ilk ekranını çizen render() yalnızca
-       js/firebase.js içinde (EN SON dosya, type=module) çağrılıyordu.
-       "Geç"e ondan önce basılırsa #screen BOŞ kalıyordu → beyaz ekran.
-
        ÇÖZÜM: Burada, tüm script'ler yüklendikten hemen sonra bir kez
        çizim denenir. render() ve SCREEN_MAP hazırsa ekran anında dolar.
-       (Ayrıca splash.js de kendi içinde aynı kontrolü yapıyor.)
        ══════════════════════════════════════════════════════════════ -->
   <script src="js/erken-cizim.js?v=75"></script>
 </body>
