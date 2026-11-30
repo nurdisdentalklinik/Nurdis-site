@@ -1193,7 +1193,17 @@ function renderAccIslem() {
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
         <select class="input" id="pos-category" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);font-size:11px;">
-          <option>Muayene</option><option>Dolgu</option><option>Kanal Tedavisi</option><option>İmplant</option><option>Zirkonyum</option><option>Beyazlatma</option><option>Ortodonti</option><option>Protez</option><option>Diş Taşı Temizliği</option><option>Diğer</option>
+          <optgroup label="🦷 TEDAVİ GELİRLERİ">
+            <option>Muayene</option><option>Dolgu</option><option>Kanal Tedavisi</option>
+            <option>İmplant</option><option>Zirkonyum</option><option>Beyazlatma</option>
+            <option>Ortodonti</option><option>Protez</option><option>Diş Taşı Temizliği</option>
+          </optgroup>
+          <optgroup label="💵 TEDAVİ DIŞI GELİRLER (kesinti YOK)">
+            <option>Diğer Gelirler</option><option>Dışarıdan Gelen Gelir</option>
+            <option>Hibeler / Destek Ödemesi</option><option>Kira Geliri</option>
+            <option>Faiz / Banka Geliri</option><option>İade / Geri Ödeme</option>
+            <option>Sermaye Katkısı</option><option>Diğer (Muaf)</option>
+          </optgroup>
         </select>
         <select class="input" id="pos-payment" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);font-size:11px;">
           <option>Kredi Kartı</option><option>Temassız</option><option>Karekod</option><option>Nakit</option><option>Havale/EFT</option>
@@ -1399,6 +1409,16 @@ function renderAccVergi() {
         <tr style="border-bottom:1px solid var(--line);background:#FFF3E0;"><td style="padding:5px 0;font-weight:700;">Ödenecek KDV</td><td style="text-align:right;font-weight:800;color:#E65100;">${accTL(odenecekKdv)}</td></tr>
         <tr style="border-bottom:1px solid var(--line);"><td style="padding:5px 0;">Stopaj (%20)</td><td style="text-align:right;color:#1565C0;font-weight:600;">${accTL(stopaj)}</td></tr>
         <tr style="border-bottom:1px solid var(--line);"><td style="padding:5px 0;">Damga Vergisi (‰9,48)</td><td style="text-align:right;color:#7B1FA2;font-weight:600;">${accTL(damga)}</td></tr>
+        ${(() => {
+          const muafToplam = (inc || []).filter(x => x.muaf === true || (typeof gelirMuafMi === "function" && gelirMuafMi(x.category)))
+                                          .reduce((s, x) => s + accNum(x.amount), 0);
+          const muafAdet = (inc || []).filter(x => x.muaf === true || (typeof gelirMuafMi === "function" && gelirMuafMi(x.category))).length;
+          if (!muafAdet) return "";
+          return `<tr style="border-bottom:1px solid var(--line);">
+            <td style="padding:5px 0;">💵 Tedavi Dışı Gelir <span style="font-size:9px;color:#2E7D32;font-weight:800;">(KESİNTİSİZ · ${muafAdet} kayıt)</span></td>
+            <td style="text-align:right;color:#2E7D32;font-weight:700;">${accTL(muafToplam)}</td>
+          </tr>`;
+        })()}
         <tr style="border-bottom:1px solid var(--line);"><td style="padding:5px 0;">Toplam Gider</td><td style="text-align:right;color:#C62828;font-weight:600;">-${accTL(gider)}</td></tr>
         <tr><td style="padding:6px 0;font-weight:700;">Net Kâr</td><td style="text-align:right;font-weight:800;color:${netKar >= 0 ? "#2E7D32" : "#C62828"};">${accTL(netKar)}</td></tr>
       </table>
@@ -1557,9 +1577,52 @@ function renderAccOtomatik() {
 /* ---------------- EK İŞLEMLER ---------------- */
 
 /* Kayıt düzenleme: gelirde vergi alanları yeniden hesaplanır */
+/* ══════════════════════════════════════════════════════════════════
+   TEDAVİ DIŞI (DIŞARIDAN GELEN) GELİRLER — KESİNTİ YOK
+   ──────────────────────────────────────────────────────────────────
+   KULLANICI İSTEĞİ (24 Temmuz 2026):
+   "Gelir eklerken damga vergisi kesiyor. Bu kardan dışarıdan gelen
+    gelirler. Mesela seçenekler arasına 'Diğer Gelirler' diye ekle.
+    Ondan herhangi bir kesinti yapmasın."
+
+   → Bu kategorilerde KDV, stopaj ve DAMGA VERGİSİ kesilmez.
+     Tutarın TAMAMI net gelir olarak kaydedilir.
+   ══════════════════════════════════════════════════════════════════ */
+var MUAF_GELIR_KATEGORILERI = [
+  "Diğer Gelirler",
+  "Dışarıdan Gelen Gelir",
+  "Hibeler / Destek Ödemesi",
+  "Kira Geliri",
+  "Faiz / Banka Geliri",
+  "İade / Geri Ödeme",
+  "Sermaye Katkısı",
+  "Diğer (Muaf)"
+];
+
+function gelirMuafMi(kategori) {
+  if (!kategori) return false;
+  return MUAF_GELIR_KATEGORILERI.indexOf(String(kategori).trim()) !== -1;
+}
+
 function accRecalcIncome(rec) {
   const gross = rec.grossAmount != null ? accNum(rec.grossAmount) : accNum(rec.amount);
   rec.grossAmount = gross;
+
+  /* ══ TEDAVİ DIŞI GELİR → KESİNTİ YOK ══
+     KDV, stopaj ve damga vergisi sıfırlanır; tutarın tamamı net gelir. */
+  if (gelirMuafMi(rec.category) || rec.muaf === true) {
+    rec.muaf = true;
+    rec.kdvOran = 0;
+    rec.kdv = 0;
+    rec.stopajOran = 0;
+    rec.stopaj = 0;
+    rec.damgaOran = 0;
+    rec.damga = 0;
+    rec.amount = gross;          /* kesintisiz tam tutar */
+    return rec;
+  }
+
+  rec.muaf = false;
   rec.kdvOran = rec.kdvOran != null ? accNum(rec.kdvOran) : 0.10;
   rec.kdv = gross * rec.kdvOran;
   rec.stopajOran = rec.patientType === "mukellef" ? 0.20 : 0;

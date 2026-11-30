@@ -1094,10 +1094,12 @@ document.addEventListener("click", (e) => {
     // Otomatik fatura + muhasebe
     if (grossAmount > 0) {
       if (!state.accounting) state.accounting = { incomes:[], expenses:[], firms:[], bankAccounts:[], invoices:[] };
-      const kdv = grossAmount * 0.10;
-      const stopaj = patientType === "mukellef" ? grossAmount * 0.20 : 0;
-      const damga = grossAmount * 0.00948;
-      const netTahsil = grossAmount - stopaj + kdv;
+      /* v83: kategori muaf ise (tedavi dışı gelir) KESİNTİ YAPILMAZ */
+      const _muaf = (typeof gelirMuafMi === "function") && gelirMuafMi(treatmentName);
+      const kdv = _muaf ? 0 : grossAmount * 0.10;
+      const stopaj = _muaf ? 0 : (patientType === "mukellef" ? grossAmount * 0.20 : 0);
+      const damga = _muaf ? 0 : grossAmount * 0.00948;
+      const netTahsil = _muaf ? grossAmount : (grossAmount - stopaj + kdv);
 
       const now = new Date();
       const monthStr = String(now.getMonth()+1).padStart(2,'0');
@@ -1107,11 +1109,14 @@ document.addEventListener("click", (e) => {
 
       state.accounting.incomes.push({
         id:"inc_"+Date.now(), description: userName + " - " + treatmentName, amount: netTahsil, grossAmount,
-        category: treatmentName, paymentMethod: payment, date, kdv, stopaj, damga, kdvOran:0.10, stopajOran: patientType==='mukellef'?0.20:0,
+        category: treatmentName, paymentMethod: payment, date, kdv, stopaj, damga,
+        muaf: _muaf, kdvOran: _muaf?0:0.10, stopajOran: _muaf?0:(patientType==='mukellef'?0.20:0),
         invoiceNo, patientType, createdAt: new Date().toISOString()
       });
-      if (!state.accounting.invoices) state.accounting.invoices = [];
-      state.accounting.invoices.push({ no:invoiceNo, date, description:userName+' - '+treatmentName, grossAmount, kdv, stopaj, damga, netAmount:netTahsil, category:treatmentName, paymentMethod:payment });
+      if (!_muaf) {
+        if (!state.accounting.invoices) state.accounting.invoices = [];
+        state.accounting.invoices.push({ no:invoiceNo, date, description:userName+' - '+treatmentName, grossAmount, kdv, stopaj, damga, netAmount:netTahsil, category:treatmentName, paymentMethod:payment });
+      }
       localStorage.setItem("nurdis_accounting", JSON.stringify(state.accounting)); saveAccountingToFirebase();
       treatmentData.invoiceNo = invoiceNo;
     }
@@ -1653,12 +1658,29 @@ document.addEventListener("click", (e) => {
 
     // Otomatik vergi hesaplama
     const grossAmount = amount; // Brüt tutar
-    const kdvOran = 0.10; // Sağlık hizmetleri KDV %10
-    const kdv = grossAmount * kdvOran;
-    const stopajOran = patientType === "mukellef" ? 0.20 : 0;
-    const stopaj = grossAmount * stopajOran;
-    const damga = grossAmount * 0.00948; // Damga vergisi ‰9.48
-    const netTahsil = grossAmount - stopaj + kdv;
+
+    /* ══════════════════════════════════════════════════════════════
+       TEDAVİ DIŞI GELİR → KDV / STOPAJ / DAMGA KESİNTİSİ YOK (v83)
+       KULLANICI: "Dışarıdan gelen gelirler... ondan herhangi bir
+       kesinti yapmasın."
+       Seçilen kategori muaf listede ise tutarın TAMAMI net gelir.
+       ══════════════════════════════════════════════════════════════ */
+    const muafGelir = (typeof gelirMuafMi === "function") && gelirMuafMi(category);
+
+    let kdvOran, kdv, stopajOran, stopaj, damga, netTahsil;
+    if (muafGelir) {
+      kdvOran = 0; kdv = 0;
+      stopajOran = 0; stopaj = 0;
+      damga = 0;
+      netTahsil = grossAmount;         /* kesintisiz tam tutar */
+    } else {
+      kdvOran = 0.10; // Sağlık hizmetleri KDV %10
+      kdv = grossAmount * kdvOran;
+      stopajOran = patientType === "mukellef" ? 0.20 : 0;
+      stopaj = grossAmount * stopajOran;
+      damga = grossAmount * 0.00948; // Damga vergisi ‰9.48
+      netTahsil = grossAmount - stopaj + kdv;
+    }
 
     // Otomatik fatura no
     const now = new Date();
@@ -1673,25 +1695,29 @@ document.addEventListener("click", (e) => {
       id: "inc_" + Date.now(), description: desc, amount: netTahsil, grossAmount: grossAmount,
       category: category, paymentMethod: payment, date: date, firm: firm, tcNo: tc,
       kdv: kdv, stopaj: stopaj, damga: damga, kdvOran: kdvOran, stopajOran: stopajOran,
-      invoiceNo: invoiceNo, patientType: patientType,
+      muaf: muafGelir, invoiceNo: invoiceNo, patientType: patientType,
       doctor: doctorId,
       paid: !unpaid, paidDate: unpaid ? null : date,
       createdAt: new Date().toISOString()
     });
 
-    // Fatura kaydı
-    if (!state.accounting.invoices) state.accounting.invoices = [];
-    state.accounting.invoices.push({
-      no: invoiceNo, date: date, description: desc, grossAmount: grossAmount,
-      kdv: kdv, stopaj: stopaj, damga: damga, netAmount: netTahsil,
-      category: category, paymentMethod: payment, firm: firm, tcNo: tc
-    });
+    // Fatura kaydı — TEDAVİ DIŞI GELİRDE FATURA OLUŞTURULMAZ
+    if (!muafGelir) {
+      if (!state.accounting.invoices) state.accounting.invoices = [];
+      state.accounting.invoices.push({
+        no: invoiceNo, date: date, description: desc, grossAmount: grossAmount,
+        kdv: kdv, stopaj: stopaj, damga: damga, netAmount: netTahsil,
+        category: category, paymentMethod: payment, firm: firm, tcNo: tc
+      });
+    }
 
     localStorage.setItem("nurdis_accounting", JSON.stringify(state.accounting)); saveAccountingToFirebase();
 
     // Makbuz özeti
     let receipt = "✅ ÖDEME ALINDI!\n\n";
-    receipt += "Fatura No: " + invoiceNo + "\n";
+    receipt += muafGelir
+      ? "Gelir Türü: " + category + " (KESİNTİ YOK)\n"
+      : "Fatura No: " + invoiceNo + "\n";
     receipt += "Hasta/Firma: " + desc + (firm ? " (" + firm + ")" : "") + "\n";
     receipt += "İşlem: " + category + "\n";
     receipt += "Ödeme: " + payment + "\n\n";
@@ -1699,7 +1725,9 @@ document.addEventListener("click", (e) => {
     receipt += "Brüt Tutar: ₺" + grossAmount.toLocaleString('tr-TR',{minimumFractionDigits:2}) + "\n";
     receipt += "KDV (%10): ₺" + kdv.toLocaleString('tr-TR',{minimumFractionDigits:2}) + "\n";
     if (stopaj > 0) receipt += "Stopaj (%20): -₺" + stopaj.toLocaleString('tr-TR',{minimumFractionDigits:2}) + "\n";
-    receipt += "Damga (‰9.48): ₺" + damga.toLocaleString('tr-TR',{minimumFractionDigits:2}) + "\n";
+    if (!_muaf) {
+      receipt += "Damga (‰9.48): ₺" + damga.toLocaleString('tr-TR',{minimumFractionDigits:2}) + "\n";
+    }
     receipt += "───\n";
     receipt += "NET TAHSİL: ₺" + netTahsil.toLocaleString('tr-TR',{minimumFractionDigits:2});
     if (unpaid) receipt += "\n\n⚠️ VERESİYE olarak işlendi — Cari Hesap sekmesinde takip edilecek.";
