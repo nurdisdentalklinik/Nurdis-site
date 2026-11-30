@@ -230,9 +230,15 @@ function accVergiOzetMetni() {
   m += "BEYANNAME ÖN ÖZETİ — " + accRangeLabel(state.accRange) + "\n";
   m += "--------------------------------------------------\n";
   m += "Brüt gelir: " + accTL(brut) + "\n";
-  m += "Hesaplanan KDV (%10): " + accTL(kdv) + "\n";
-  m += "İndirilecek KDV (gider): " + accTL(kdvGider) + "\n";
-  m += "ÖDENECEK KDV: " + accTL(Math.max(0, kdv - kdvGider)) + "\n";
+  /* v81 — KDV'DEN MUAFSA bu satırlar HİÇ eklenmez (vergi künyesinden okunur) */
+  var kdvMuaf = (typeof kdvMuafMi === "function") ? kdvMuafMi() : false;
+  if (!kdvMuaf) {
+    m += "Hesaplanan KDV (%10): " + accTL(kdv) + "\n";
+    m += "İndirilecek KDV (gider): " + accTL(kdvGider) + "\n";
+    m += "ÖDENECEK KDV: " + accTL(Math.max(0, kdv - kdvGider)) + "\n";
+  } else {
+    m += "KDV: MUAF (KDV'den muaf mükellefiyet)\n";
+  }
   m += "--------------------------------------------------\n";
   m += "Stopaj (%20): " + accTL(stopaj) + "\n";
   m += "Damga vergisi: " + accTL(damga) + "\n";

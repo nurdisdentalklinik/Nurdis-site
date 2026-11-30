@@ -289,6 +289,12 @@ function renderAccEFatura() {
       <p style="font-size:9.5px;color:#5C6BC0;margin:6px 0 0;">Bu bilgiler e-Fatura XML'ine ve yazdırılan belgelere otomatik eklenir.</p>
     </div>
 
+    ${(typeof vergiKunyeKartiHTML === "function")
+      ? (window.__vergiDuzenleAcik && typeof vergiKunyeDuzenleHTML === "function"
+          ? vergiKunyeDuzenleHTML()
+          : vergiKunyeKartiHTML())
+      : ""}
+
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
       <a href="${ACC_LINKS.gibDijital}" target="_blank" rel="noopener" class="btn-primary" style="text-decoration:none;background:#2E7D32;font-size:11.5px;padding:11px;">🔗 e-Arşiv Portal</a>
       <button class="btn-primary" style="background:#1565C0;font-size:11.5px;padding:11px;" data-action="efatura-hepsi">⬇️ Tüm XML</button>
