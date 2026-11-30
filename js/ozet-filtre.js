@@ -179,17 +179,17 @@ function ofPanelHTML(gelirler, giderler) {
     '<p style="font-size:10px;font-weight:800;color:#558B2F;margin:0 0 6px;letter-spacing:.04em;">TUTAR ARALIĞI (₺)</p>' +
     '<div style="display:flex;gap:7px;align-items:center;margin-bottom:12px;">' +
       '<input type="number" data-input="of-min" value="' + escapeAttr(f.minTutar) + '" placeholder="En az" ' +
-        'style="flex:1;padding:9px;border-radius:9px;border:1.5px solid #D5E4E9;font-size:11.5px;font-family:inherit;" />' +
+        'style="flex:1 1 0;min-width:0;box-sizing:border-box;padding:9px;border-radius:9px;border:1.5px solid #D5E4E9;font-size:11.5px;font-family:inherit;" />' +
       '<span style="color:#7CB342;font-weight:700;">–</span>' +
       '<input type="number" data-input="of-max" value="' + escapeAttr(f.maxTutar) + '" placeholder="En çok" ' +
-        'style="flex:1;padding:9px;border-radius:9px;border:1.5px solid #D5E4E9;font-size:11.5px;font-family:inherit;" />' +
+        'style="flex:1 1 0;min-width:0;box-sizing:border-box;padding:9px;border-radius:9px;border:1.5px solid #D5E4E9;font-size:11.5px;font-family:inherit;" />' +
     '</div>' +
 
     /* ARAMA */
     '<p style="font-size:10px;font-weight:800;color:#558B2F;margin:0 0 6px;letter-spacing:.04em;">ARA</p>' +
     '<input type="search" data-input="of-arama" value="' + escapeAttr(f.arama) + '" ' +
       'placeholder="Açıklama, hasta, firma…" ' +
-      'style="width:100%;padding:9px;border-radius:9px;border:1.5px solid #D5E4E9;font-size:11.5px;font-family:inherit;margin-bottom:12px;" />' +
+      'style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1.5px solid #D5E4E9;font-size:11.5px;font-family:inherit;margin-bottom:12px;" />' +
 
     '<div style="display:flex;gap:7px;">' +
       '<button data-action="of-temizle" style="flex:1;padding:11px;border-radius:11px;border:1.5px solid #D5E4E9;' +
