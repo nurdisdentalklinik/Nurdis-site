@@ -286,7 +286,23 @@
   }, 1100);
   window.__splashInterval = slideInterval;
 
-  window.__splashTimeout = setTimeout(closeSplash, 7000);
+  /* ═══════════════════════════════════════════════════════════════
+     7 SANİYE SAYACI — İLK BOYAMADAN BAŞLAR (v80)
+     ───────────────────────────────────────────────────────────────
+     ÖNCEKİ SORUN: sayaç script çalışır çalışmaz başlıyordu. Sayfa
+     1-2 saniyede yüklendiği için kullanıcı 7 değil 5 saniye görüyordu.
+     ÇÖZÜM: sayaç, splash EKRANA İLK ÇİZİLDİĞİ anda başlar.
+     ═══════════════════════════════════════════════════════════════ */
+  (function sayaciBaslat() {
+    var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+    raf(function () {
+      raf(function () {
+        if (splashClosed) return;
+        window.__splashBasladi = Date.now();
+        window.__splashTimeout = setTimeout(closeSplash, 7000);
+      });
+    });
+  })();
 
   // Dokunma ile atla
   var splash = document.getElementById('splash-screen');
@@ -320,8 +336,48 @@
         window.__splashResume = resume;
         document.addEventListener('click', resume);
         document.addEventListener('touchstart', resume);
+
+        /* ═══════════════════════════════════════════════════════
+           MÜZİK BUTONU (v80)
+           ───────────────────────────────────────────────────────
+           Mobil tarayıcılar (özellikle iOS Safari) kullanıcı
+           dokunmadan ses çalmaya izin VERMEZ. Bu yüzden müzik
+           kendiliğinden başlamıyordu.
+
+           ÇÖZÜM: splash'in altında küçük "🔊 Müziği aç" butonu
+           görünür. Dokununca müzik başlar, splash KAPANMAZ.
+           "Geç" ayrı buton — o hemen kapatır ve müziği keser.
+           ═══════════════════════════════════════════════════════ */
+        try {
+          var mb = document.createElement('button');
+          mb.id = 'splash-muzik-btn';
+          mb.type = 'button';
+          mb.textContent = '🔊 Müziği aç';
+          mb.setAttribute('style',
+            'position:absolute;bottom:76px;left:50%;transform:translateX(-50%);' +
+            'background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);' +
+            'color:#fff;font-family:inherit;font-size:11.5px;font-weight:700;' +
+            'letter-spacing:.03em;padding:8px 16px;border-radius:99px;cursor:pointer;' +
+            'backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:100001;');
+          mb.addEventListener('click', function (ev) {
+            ev.stopPropagation();          /* splash KAPANMASIN */
+            ev.preventDefault();
+            if (splashClosed) return;
+            try { ctx.resume(); } catch (e) {}
+            startSplashMusic(ctx);
+            mb.remove();
+          });
+          mb.addEventListener('touchstart', function (ev) {
+            ev.stopPropagation();          /* dokunma splash'e gitmesin */
+          }, { passive: true });
+          var kapEl = document.getElementById('splash-screen');
+          if (kapEl) kapEl.appendChild(mb);
+        } catch (e) {}
       } else {
+        /* Tarayıcı otomatik çalmaya izin verdi → buton gerekmez */
         startSplashMusic(ctx);
+        var mbb = document.getElementById('splash-muzik-btn');
+        if (mbb && mbb.parentNode) mbb.parentNode.removeChild(mbb);
       }
     }
   } catch(e) {}
