@@ -23,7 +23,14 @@
      YÖNETİCİ AYARI: Yönetici Paneli → Muhasebe → Otomasyon/KVKK
      yerine doğrudan aşağıya yazılabilir. Boşsa hiçbir ölçüm yüklenmez
      (KVKK: rıza yoksa zaten yüklenmez). */
+  /* GA4 Ölçüm Kimliği (G-XXXXXXXXXX).
+     Yönetici panelinden girilir → localStorage "nurdis_ga_id".
+     Burada sabit değer yazmak gerekmez. */
   var GA_ID = "";
+  try {
+    var _kayitliGa = (localStorage.getItem("nurdis_ga_id") || "").trim();
+    if (_kayitliGa) GA_ID = _kayitliGa;
+  } catch (e) {}
   var RIZA_ANAHTAR = "nurdis_cerez_rizasi";
   var RIZA_SURESI = 365 * 24 * 60 * 60 * 1000;   /* 12 ay */
 
@@ -110,6 +117,32 @@
     if (href.indexOf("tel:") === 0) olay("telefon_tiklama", { konum: location.pathname });
     else if (href.indexOf("wa.me") !== -1) olay("whatsapp_tiklama", { konum: location.pathname });
   }, true);
+
+  /* ══════════ GA4 KİMLİK AYARI (yönetici panelinden) ══════════
+     Kullanıcı telefondan girer: Yönetici > Muhasebe > Otomasyon.
+     Kaydedince sayfa yenilenir ve ölçüm aktifleşir.               */
+  window.gaKimlikAyarla = function (kimlik) {
+    var v = String(kimlik || "").trim().toUpperCase();
+    if (!v) {
+      try { localStorage.removeItem("nurdis_ga_id"); } catch (e) {}
+      return { ok: true, mesaj: "GA4 kimliği silindi. Ölçüm kapalı." };
+    }
+    /* Doğrulama: G- ile başlayan 8-14 karakter */
+    if (!/^G-[A-Z0-9]{6,14}$/.test(v)) {
+      return { ok: false, mesaj: "Geçersiz biçim. Örnek: G-ABC12DE34F (G- ile başlar)." };
+    }
+    try { localStorage.setItem("nurdis_ga_id", v); } catch (e) {}
+    return { ok: true, mesaj: "GA4 kimliği kaydedildi: " + v };
+  };
+
+  window.gaKimlikOku = function () {
+    try { return localStorage.getItem("nurdis_ga_id") || ""; } catch (e) { return ""; }
+  };
+
+  /* GA4 kurulumda mı? (panelde durum göstermek için) */
+  window.gaAktifMi = function () {
+    return !!window.gaKimlikOku();
+  };
 
   /* ---- Rıza şeridi ---- */
   function seritGoster() {

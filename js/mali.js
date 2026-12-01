@@ -1887,6 +1887,18 @@ function accAction(action, el) {
   }
 
   /* ---- OTOMASYON ---- */
+  if (A("ga-kaydet")) {
+    const kimlik = (document.getElementById("ga-id")?.value || "").trim();
+    if (typeof gaKimlikAyarla !== "function") { alert("Ölçüm modülü yüklenemedi."); return true; }
+    const sonuc = gaKimlikAyarla(kimlik);
+    if (!sonuc.ok) {
+      alert("❌ " + sonuc.mesaj);
+      return true;
+    }
+    alert("✅ " + sonuc.mesaj + "\n\nSayfa yenilenecek, ölçüm başlayacak.");
+    setTimeout(() => { try { location.reload(); } catch (e) {} }, 400);
+    return true;
+  }
   if (A("otomasyon-saat-kaydet")) {
     const bas = parseInt(document.getElementById("ms-bas")?.value);
     const son = parseInt(document.getElementById("ms-son")?.value);
