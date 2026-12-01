@@ -727,6 +727,8 @@ function renderHome() {
       </div>
     </div>
     <div class="content">
+      <div id="pwa-ekle-kap">${(typeof pwaEkleHTML === "function") ? pwaEkleHTML() : ""}</div>
+
       <div class="card p5 mb4" style="border-color:var(--cta);">
         <div class="row-start">
           <img src="tab-quickbook.webp" alt="Hızlı randevu" style="width:48px;height:48px;border-radius:12px;object-fit:contain;" />
@@ -749,6 +751,8 @@ function renderHome() {
       <div class="stats-band mb5">
         ${stats.map(s => `<div class="stat-cell"><p class="stat-num">${s.n}</p><p class="stat-tr">${s.tr}</p><p class="stat-en">${s.en}</p></div>`).join("")}
       </div>
+
+      ${(typeof guvenBolumuHTML === "function") ? guvenBolumuHTML() : ""}
 
       ${(typeof cihazlarBandiHTML === "function") ? cihazlarBandiHTML() : ""}
 
@@ -814,6 +818,16 @@ function renderServices() {
       detail = `<div class="service-detail">
         <p class="desc" style="margin-bottom:10px;">${s.info}</p>
         ${media}${video}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px;">
+          <button class="btn-primary" style="background:#0B6E86;font-size:11.5px;padding:11px;"
+            data-action="goto" data-screen="booking">📅 Randevu Al</button>
+          <a href="${(typeof waLinkMesaj === "function" ? waLinkMesaj("Merhaba, " + s.name + " hakkında bilgi almak istiyorum.") : "#")}"
+            target="_blank" rel="noopener"
+            style="display:flex;align-items:center;justify-content:center;gap:6px;background:#25D366;
+            color:#fff;border-radius:10px;padding:11px;text-decoration:none;font-size:11.5px;font-weight:800;">
+            💬 WhatsApp
+          </a>
+        </div>
       </div>`;
     }
     return `
@@ -829,7 +843,19 @@ function renderServices() {
     </div>`;
   }).join("");
   return `${topbar("Hizmetler","Kartlara dokunarak detay, görsel ve tanıtım videosunu görebilirsin.")}
-    <div class="content">${items}</div>`;
+    <div class="content">
+      <div class="card p4 mb4" style="background:#FFF8E1;border:1px solid #FFD54F;display:flex;align-items:center;gap:9px;">
+        <span style="font-size:20px;flex-shrink:0;">⚡</span>
+        <div>
+          <p style="font-size:11px;font-weight:800;color:#E65100;margin:0 0 2px;">Aynı gün muayene mümkün</p>
+          <p style="font-size:9.5px;color:#EF6C00;margin:0;line-height:1.5;">
+            Şiddetli ağrı, şişlik veya travma durumunda gün içinde muayene ediyoruz.
+            <a href="tel:+905051050302" style="color:#E65100;font-weight:800;text-decoration:underline;">0505 105 03 02</a>
+          </p>
+        </div>
+      </div>
+      ${items}
+    </div>`;
 }
 
 /* ---------------- DOKTORLAR ---------------- */

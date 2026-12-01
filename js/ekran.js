@@ -425,6 +425,10 @@ document.addEventListener("click", (e) => {
   }
   if (action === "toggle-service") {
     state.expandedService = state.expandedService === el.dataset.id ? null : el.dataset.id;
+    /* Ölçüm: hangi tedaviye bakıldı (GA4 varsa) */
+    if (state.expandedService && typeof window.hizmetDonusum === "function") {
+      try { window.hizmetDonusum(state.expandedService); } catch (e) {}
+    }
     render();
   }
   if (action === "toggle-device") {

@@ -19,7 +19,11 @@
 (function () {
   "use strict";
 
-  var GA_ID = "";                     /* ← GA4 ölçüm kimliği (G-...) */
+  /* GA4 ölçüm kimliği (G-...).
+     YÖNETİCİ AYARI: Yönetici Paneli → Muhasebe → Otomasyon/KVKK
+     yerine doğrudan aşağıya yazılabilir. Boşsa hiçbir ölçüm yüklenmez
+     (KVKK: rıza yoksa zaten yüklenmez). */
+  var GA_ID = "";
   var RIZA_ANAHTAR = "nurdis_cerez_rizasi";
   var RIZA_SURESI = 365 * 24 * 60 * 60 * 1000;   /* 12 ay */
 
@@ -77,6 +81,26 @@
   };
   /* Ara / WhatsApp tıklamaları */
   window.iletisimDonusum = function (tur) { olay("iletisim_tiklama", { tur: tur }); };
+
+  /* ── HİZMET/DOKTOR İLGİSİ ────────────────────────────────────────
+     Hangi tedaviye bakıldığı ölçülür → hangi tedavi talep getiriyor
+     görülür. Kişisel veri YOK (sadece tedavi kimliği). */
+  window.hizmetDonusum = function (id) { olay("hizmet_goruntuleme", { hizmet: id || "bilinmiyor" }); };
+
+  /* ── MİSAFİR / GİRİŞLİ RANDEVU AYRIMI ─────────────────────────────
+     Zaten randevuDonusum içinde "misafir" parametresi var; oranı
+     görebilmek için ayrı bir kısa olay da gönderilir. */
+  window.randevuBasladi = function () { olay("randevu_formu_acildi"); };
+
+  /* ── GOOGLE YORUM / YOL TARİFİ TIKLAMALARI ──────────────────────
+     Harita ve yorum bağlantıları güven sinyali; tıklanması ölçülür. */
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a") : null;
+    if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (h.indexOf("google.com/maps") !== -1) olay("harita_tiklama", { konum: location.pathname });
+    else if (h.indexOf("wa.me") !== -1) olay("whatsapp_tiklama", { konum: location.pathname });
+  }, true);
 
   /* Telefon ve WhatsApp tıklamalarını otomatik yakala */
   document.addEventListener("click", function (e) {

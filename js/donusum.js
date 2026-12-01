@@ -279,6 +279,130 @@ function sabitIletisimHTML() {
   </div>`;
 }
 
+/* ---------------- 7c) GÜVEN BÖLÜMÜ (ana sayfa) ----------------
+   AI önerisi: "Sterilizasyon protokolü, ekip, adres/telefon/çalışma
+   saatleri her sayfada kolayca görünsün."
+   Burada TEK kart içinde 3 sütun: hijyen · çalışma saatleri · iletişim.
+   Uydurma sertifika/belge adı YAZILMAZ — yalnızca doğrulanabilir bilgi. */
+
+function guvenBolumuHTML() {
+  return `
+  <div class="card p4 mb5" style="background:linear-gradient(135deg,#F1F8F5,#E8F5F0);border:1px solid #A5D6A7;">
+    <p style="font-size:12px;font-weight:800;color:#1B5E20;margin:0 0 10px;">🛡️ Neden Nur Diş?</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+
+      <div style="background:#fff;border-radius:11px;padding:10px;border:1px solid #C8E6C9;">
+        <p style="font-size:16px;margin:0 0 3px;">🧴</p>
+        <p style="font-size:10px;font-weight:800;color:#1B5E20;margin:0 0 3px;">Hijyen & Sterilizasyon</p>
+        <p style="font-size:9px;color:#2E7D32;margin:0;line-height:1.5;">Her hasta için tek kullanımlık malzeme; aletler otoklavda steril edilir.</p>
+      </div>
+
+      <div style="background:#fff;border-radius:11px;padding:10px;border:1px solid #C8E6C9;">
+        <p style="font-size:16px;margin:0 0 3px;">🕐</p>
+        <p style="font-size:10px;font-weight:800;color:#1B5E20;margin:0 0 3px;">Çalışma Saatleri</p>
+        <p style="font-size:9px;color:#2E7D32;margin:0;line-height:1.5;">Hafta içi 09:00–18:00<br/>Cumartesi 10:00–14:00<br/>Pazar kapalı</p>
+      </div>
+
+      <div style="background:#fff;border-radius:11px;padding:10px;border:1px solid #C8E6C9;">
+        <p style="font-size:16px;margin:0 0 3px;">👨‍⚕️</p>
+        <p style="font-size:10px;font-weight:800;color:#1B5E20;margin:0 0 3px;">Hekim</p>
+        <p style="font-size:9px;color:#2E7D32;margin:0;line-height:1.5;">Dt. Ramazan DAĞ<br/>Çukurova Üniv. Diş Hek.<br/>5 yıl klinik deneyim</p>
+      </div>
+
+      <div style="background:#fff;border-radius:11px;padding:10px;border:1px solid #C8E6C9;">
+        <p style="font-size:16px;margin:0 0 3px;">⚡</p>
+        <p style="font-size:10px;font-weight:800;color:#1B5E20;margin:0 0 3px;">Aynı Gün Muayene</p>
+        <p style="font-size:9px;color:#2E7D32;margin:0;line-height:1.5;">Şiddetli ağrı ve şişlikte aynı gün muayene için arayın.</p>
+      </div>
+
+    </div>
+
+    <a href="https://www.google.com/maps/search/?api=1&query=Nur+Di%C5%9F+%26+Dental+Klinik+K%C4%B1z%C4%B1ltepe+Mardin"
+       target="_blank" rel="noopener"
+       style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;
+       background:#fff;border:1px solid #A5D6A7;border-radius:10px;padding:9px;text-decoration:none;
+       font-size:10.5px;font-weight:800;color:#1B5E20;">
+      ⭐ Google'da değerlendir / yorumları gör
+    </a>
+  </div>`;
+}
+
+/* ---------------- 7d) PWA: ANA EKRANA EKLE YÖNLENDİRMESİ ----------------
+   AI önerisi: "PWA iyi bir avantaj, 'Ana ekrana ekle' yönlendirmesini netleştir."
+   Kurallar:
+   • Uygulama zaten kurulu pencerede açıldıysa (standalone) GÖSTERME
+   • Kullanıcı bir kez kapattıysa 30 gün GÖSTERME
+   • Android/Chrome: gerçek kurulum istemini tetikle (beforeinstallprompt)
+   • iOS: tarayıcı istem veremez → "Paylaş → Ana Ekrana Ekle" tarifi göster
+   ------------------------------------------------------------------- */
+
+var _pwaIstem = null;
+
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  _pwaIstem = e;
+  var k = document.getElementById("pwa-ekle-kap");
+  if (k && !k.innerHTML.trim()) k.innerHTML = pwaEkleHTML();
+});
+
+function pwaKuruluMu() {
+  try {
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    if (window.navigator.standalone === true) return true;      /* iOS Safari */
+  } catch (e) {}
+  return false;
+}
+
+function pwaKapattiMi() {
+  try {
+    var t = parseInt(localStorage.getItem("nurdis_pwa_kapat") || "0", 10);
+    if (!t) return false;
+    return (Date.now() - t) < (30 * 24 * 60 * 60 * 1000);       /* 30 gün */
+  } catch (e) { return false; }
+}
+
+function pwaEkleHTML() {
+  if (pwaKuruluMu() || pwaKapattiMi()) return "";
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  var tarif = ios
+    ? 'Safari’de alttaki <b>Paylaş</b> simgesine dokun → <b>Ana Ekrana Ekle</b>.'
+    : 'Tarayıcı menüsünden <b>Uygulamayı yükle</b> / <b>Ana ekrana ekle</b> seçeneğini kullan.';
+  return `
+  <div class="card p4 mb4" style="background:linear-gradient(135deg,#E0F7FA,#E8F5E9);border:1px solid #4DD0E1;position:relative;">
+    <button data-action="pwa-kapat" aria-label="Kapat"
+      style="position:absolute;top:8px;right:10px;background:none;border:none;font-size:16px;color:#00838F;cursor:pointer;">✕</button>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img src="icon-192.png" alt="Nur Diş uygulama simgesi" style="width:38px;height:38px;border-radius:9px;flex-shrink:0;" />
+      <div style="flex:1;">
+        <p style="font-size:11.5px;font-weight:800;color:#006064;margin:0 0 3px;">Uygulamayı telefonuna ekle</p>
+        <p style="font-size:9.5px;color:#00838F;margin:0;line-height:1.55;">${tarif}</p>
+      </div>
+    </div>
+    ${!ios ? `<button data-action="pwa-kur" style="margin-top:9px;width:100%;background:#00838F;color:#fff;border:none;
+      border-radius:10px;padding:10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">📲 Ana Ekrana Ekle</button>` : ""}
+  </div>`;
+}
+
+document.addEventListener("click", function (ev) {
+  var el = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
+  if (!el) return;
+  var a = el.getAttribute("data-action");
+
+  if (a === "pwa-kur") {
+    if (_pwaIstem && _pwaIstem.prompt) {
+      _pwaIstem.prompt();
+      _pwaIstem.userChoice && _pwaIstem.userChoice.then(function () { _pwaIstem = null; });
+    }
+    return;
+  }
+  if (a === "pwa-kapat") {
+    try { localStorage.setItem("nurdis_pwa_kapat", String(Date.now())); } catch (e) {}
+    var k = document.getElementById("pwa-ekle-kap");
+    if (k) k.innerHTML = "";
+    return;
+  }
+}, true);
+
 /* ---------------- 8) CIHAZLAR BANDI (ana sayfa) ---------------- */
 
 function cihazlarBandiHTML() {
