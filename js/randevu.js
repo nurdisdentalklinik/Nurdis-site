@@ -14,7 +14,13 @@
 /* ---------------- KLİNİK KONUM ---------------- */
 
 const KLINIK_KONUM = {
-  adres: "Mardin, Kızıltepe, TOKİ Mahallesi",
+  /* Adres vergi levhasından okunur (tek kaynak: js/vergi-kunye.js) */
+  get adres() {
+    try {
+      if (typeof vergiKunyeOku === "function") return vergiKunyeOku().adres;
+    } catch (e) {}
+    return "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN";
+  },
   lat: null, lon: null,
   telefon: "05051050302"
 };
@@ -36,7 +42,7 @@ function konumLinki() {
 /* Konumun kısa önizlemesi */
 function konumKisa() {
   const k = klinikKonumAyar();
-  return k.adres || "Mardin, Kızıltepe, TOKİ";
+  return k.adres || "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN";
 }
 
 /* ---------------- RANDEVU DURUMLARI ---------------- */

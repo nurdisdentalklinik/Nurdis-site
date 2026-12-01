@@ -134,7 +134,10 @@ function accUblTR(fatura) {
   const matrah = brut;
   const toplam = matrah + kdv;
   const vknTckn = (fatura.tcNo || fatura.vkn || "").replace(/\D/g, "");
-  const saticiVkn = (state.firmaBilgi && state.firmaBilgi.vergiNo ? state.firmaBilgi.vergiNo : "").replace(/\D/g, "");
+  const _vkEf = (typeof vergiKunyeOku === "function") ? vergiKunyeOku() : {};
+  const saticiVkn = (state.firmaBilgi && state.firmaBilgi.vergiNo
+    ? state.firmaBilgi.vergiNo
+    : (_vkEf.vkn || "")).replace(/\D/g, "");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
@@ -162,7 +165,7 @@ function accUblTR(fatura) {
         <cbc:Name>${escapeHtml((state.firmaBilgi && state.firmaBilgi.unvan) || "NUR DIS & DENTAL KLINIK")}</cbc:Name>
       </cac:PartyName>
       <cac:PostalAddress>
-        <cbc:StreetName>${escapeHtml((state.firmaBilgi && state.firmaBilgi.adres) || "Mardin Kiziltepe TOKI")}</cbc:StreetName>
+        <cbc:StreetName>${escapeHtml((state.firmaBilgi && state.firmaBilgi.adres) || _vkEf.adres || "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G")}</cbc:StreetName>
         <cbc:CitySubdivisionName>${escapeHtml((state.firmaBilgi && state.firmaBilgi.ilce) || "Kiziltepe")}</cbc:CitySubdivisionName>
         <cbc:CityName>${escapeHtml((state.firmaBilgi && state.firmaBilgi.il) || "Mardin")}</cbc:CityName>
         <cac:Country>
@@ -171,7 +174,7 @@ function accUblTR(fatura) {
       </cac:PostalAddress>
       <cac:PartyTaxScheme>
         <cac:TaxScheme>
-          <cbc:Name>Kiziltepe</cbc:Name>
+          <cbc:Name>${escapeHtml(_vkEf.vergiDairesi || "Kiziltepe")}</cbc:Name>
         </cac:TaxScheme>
       </cac:PartyTaxScheme>
       <cac:Contact>
@@ -275,16 +278,19 @@ function renderAccEFatura() {
       </div>
     </div>
 
+    ${(() => { window.__vk = (typeof vergiKunyeOku === "function") ? vergiKunyeOku() : {}; return ""; })()}
     <div class="card p4 mb3" style="background:#E8EAF6;border:1px solid #9FA8DA;">
-      <p style="font-size:12px;font-weight:700;color:#283593;margin:0 0 8px;">🏢 Firma Bilgileri (faturada kullanılır)</p>
+      <p style="font-size:12px;font-weight:700;color:#283593;margin:0 0 4px;">🏢 Firma Bilgileri (faturada kullanılır)</p>
+      <p style="font-size:9.5px;color:#3949AB;margin:0 0 8px;">🔒 Vergi levhasından otomatik dolduruldu — değiştirmek için aşağıdaki <b>Vergi Künyesi → Düzenle</b>.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <input class="input" id="fb-unvan" placeholder="Ünvan" value="${escapeAttr(fb.unvan || "NUR DİŞ & DENTAL KLİNİK")}" style="font-size:11px;padding:6px;" />
-        <input class="input" id="fb-vergi" placeholder="Vergi / TC No" value="${escapeAttr(fb.vergiNo || "")}" style="font-size:11px;padding:6px;" />
-        <input class="input" id="fb-vergiDaire" placeholder="Vergi Dairesi" value="${escapeAttr(fb.vergiDaire || "")}" style="font-size:11px;padding:6px;" />
-        <input class="input" id="fb-telefon" placeholder="Telefon" value="${escapeAttr(fb.telefon || "")}" style="font-size:11px;padding:6px;" />
+        <input class="input" id="fb-vergi" placeholder="Vergi Kimlik No" value="${escapeAttr(fb.vergiNo || __vk.vkn || "")}" style="font-size:11px;padding:6px;" />
+        <input class="input" id="fb-vergiDaire" placeholder="Vergi Dairesi" value="${escapeAttr(fb.vergiDaire || __vk.vergiDairesi || "")}" style="font-size:11px;padding:6px;" />
+        <input class="input" id="fb-telefon" placeholder="Telefon" value="${escapeAttr(fb.telefon || "0505 105 03 02")}" style="font-size:11px;padding:6px;" />
         <input class="input" id="fb-il" placeholder="İl" value="${escapeAttr(fb.il || "Mardin")}" style="font-size:11px;padding:6px;" />
         <input class="input" id="fb-ilce" placeholder="İlçe" value="${escapeAttr(fb.ilce || "Kızıltepe")}" style="font-size:11px;padding:6px;" />
       </div>
+      <input class="input" id="fb-adres" placeholder="İş yeri adresi (levha)" value="${escapeAttr(fb.adres || __vk.adres || "")}" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:11px;padding:6px;" />
       <button class="btn-primary" style="margin-top:8px;background:#283593;font-size:11.5px;padding:10px;" data-action="firma-save">💾 Kaydet</button>
       <p style="font-size:9.5px;color:#5C6BC0;margin:6px 0 0;">Bu bilgiler e-Fatura XML'ine ve yazdırılan belgelere otomatik eklenir.</p>
     </div>
@@ -292,7 +298,11 @@ function renderAccEFatura() {
     ${(typeof vergiKunyeKartiHTML === "function")
       ? (window.__vergiDuzenleAcik && typeof vergiKunyeDuzenleHTML === "function"
           ? vergiKunyeDuzenleHTML()
-          : vergiKunyeKartiHTML())
+          : vergiKunyeKartiHTML() +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-6px 0 12px;">' +
+              '<a href="' + ACC_LINKS.gibLevha + '" target="_blank" rel="noopener" class="btn-primary" style="text-decoration:none;background:#3949AB;font-size:11px;padding:10px;">🔍 Levha Doğrula</a>' +
+              '<a href="https://www.turkiye.gov.tr/gib-intvrg-vergi-levhasi-sorgulama" target="_blank" rel="noopener" class="btn-primary" style="text-decoration:none;background:#00838F;font-size:11px;padding:10px;">🏛️ e-Devlet</a>' +
+            '</div>')
       : ""}
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
@@ -2818,11 +2828,13 @@ function accAction(action, el) {
 
   /* ---- e-FATURA ---- */
   if (A("firma-save")) {
+    const _vk = (typeof vergiKunyeOku === "function") ? vergiKunyeOku() : {};
     state.firmaBilgi = {
       unvan: document.getElementById("fb-unvan")?.value?.trim() || "NUR DİŞ & DENTAL KLİNİK",
-      vergiNo: document.getElementById("fb-vergi")?.value?.trim() || "",
-      vergiDaire: document.getElementById("fb-vergiDaire")?.value?.trim() || "",
-      telefon: document.getElementById("fb-telefon")?.value?.trim() || "",
+      vergiNo: document.getElementById("fb-vergi")?.value?.trim() || _vk.vkn || "",
+      vergiDaire: document.getElementById("fb-vergiDaire")?.value?.trim() || _vk.vergiDairesi || "",
+      telefon: document.getElementById("fb-telefon")?.value?.trim() || "0505 105 03 02",
+      adres: document.getElementById("fb-adres")?.value?.trim() || _vk.adres || "",
       il: document.getElementById("fb-il")?.value?.trim() || "Mardin",
       ilce: document.getElementById("fb-ilce")?.value?.trim() || "Kızıltepe"
     };

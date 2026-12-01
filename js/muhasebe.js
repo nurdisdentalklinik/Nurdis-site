@@ -175,7 +175,9 @@ const ACC_LINKS = {
   sgkEDevlet: "https://www.turkiye.gov.tr/",
   gibEBeyanname: "https://ebeyanname.gib.gov.tr/",
   gibDijital: "https://dijital.gib.gov.tr/",
-  gibInteraktif: "https://ivd.gib.gov.tr/"
+  gibInteraktif: "https://ivd.gib.gov.tr/",
+  /* Vergi levhası doğrulama (intvd.gib.gov.tr) — levha üzerindeki adres */
+  gibLevha: "https://intvd.gib.gov.tr/"
 };
 
 function accCopy(text) {

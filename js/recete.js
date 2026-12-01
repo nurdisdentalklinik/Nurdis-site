@@ -244,7 +244,7 @@ function receteYazdirilabilir(recete, hastaAdi, tedaviAdi, tarih) {
   <div class="baslik">
     <div>
       <p class="klinik">Nur Diş &amp; Dental Klinik</p>
-      <p class="alt">Mardin, Kızıltepe, TOKİ Mah. · Tel: 0505 105 03 02<br/>nurdisdentalklinik@gmail.com</p>
+      <p class="alt">${(typeof belgeAltBilgi === "function" ? belgeAltBilgi() : "Mardin, Kızıltepe")} · Tel: 0505 105 03 02<br/>nurdisdentalklinik@gmail.com</p>
     </div>
     <div class="rx">℞</div>
   </div>

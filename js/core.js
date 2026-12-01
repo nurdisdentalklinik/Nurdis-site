@@ -279,7 +279,7 @@ const CHATBOT_KB = [
   { keys:["randevu","muayene ol","görüşmek istiyorum"], reply:"Hemen Randevu sekmesine yönlendiriyorum, 60 saniyede ücretsiz muayene randevunu oluşturabilirsin.", goto:"booking" },
   { keys:["çocuk","bebek","çocuğum"], reply:"Çocuklarda ilk diş hekimi ziyareti genelde ilk dişin çıkmasıyla ya da 1 yaş civarında önerilir. Kliniğimizde çocuklara özel, ürkütmeyen bir yaklaşımımız var. Bilgi sekmesinde çocuk diş sağlığı hakkında yazılarımız da var.", goto:"info" },
   { keys:["korku","korkuyorum","panik","kaygı"], reply:"Diş hekimi korkusu çok yaygın, yalnız değilsin. Kliniğimizde adım adım anlatarak, acele etmeden ilerliyoruz. İstersen önce sadece tanışma/muayene için gel, hiçbir işlem baskısı olmadan." },
-  { keys:["adres","nerede","konum"], reply:"Kliniğimiz Mardin, Kızıltepe, TOKİ'de. Adresimiz sekmesinden QR kodla harita konumuna direkt ulaşabilirsin.", goto:"address" },
+  { keys:["adres","nerede","konum"], reply:() => "Kliniğimiz " + ((typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN")) + ". Adresimiz sekmesinden QR kodla harita konumuna direkt ulaşabilirsin.", goto:"address" },
   { keys:["telefon","iletişim","numara"], reply:"Bize 0505 105 03 02 numarasından ulaşabilirsin, ya da İletişim sekmesinden mesaj bırakabilirsin.", goto:"contact" },
   { keys:["zirkonyum"], reply:"Zirkonyum kaplama doğal diş görünümüne çok yakın, dayanıklı ve estetik bir çözümdür. Detaylı bilgi için randevu alabilirsin.", goto:"services", expand:"zirkonyum" },
   { keys:["şeffaf plak","plak","invisalign"], reply:"Şeffaf plaklar görünmez şekilde diş düzeltir, günde 20-22 saat takılması gerekir. Tel tedavisine göre daha konforlu bir alternatiftir.", goto:"services", expand:"seffafplak" },
@@ -664,7 +664,7 @@ function renderHome() {
           <img src="icon-192.png" class="logo-badge-img" alt="Nur Diş logo" />
           <p class="eyebrow">Nur Diş &amp; Dental Klinik</p>
           <h1 class="title" style="font-size:26px;">Gülümsemenin adresi</h1>
-          <p class="subtitle">Mardin, Kızıltepe TOKİ'de güven veren bakım.</p>
+          <p class="subtitle">Mardin, Kızıltepe'de güven veren bakım.</p>
 
           ${(typeof yorumRozetiHTML === "function") ? `<div style="margin-top:12px;">${yorumRozetiHTML()}</div>` : ""}
 
@@ -1484,16 +1484,26 @@ function renderCheckout() {
 /* ---------------- ADRES ---------------- */
 
 function renderAddress() {
-  const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Nur+Di%C5%9F+%26+Dental+Klinik+K%C4%B1z%C4%B1ltepe+Mardin";
+  /* Harita sorgusu vergi levhasındaki iş yeri adresinden üretilir (tek kaynak) */
+  const _levhaAdres = (typeof vergiKunyeOku === "function")
+    ? vergiKunyeOku().adres
+    : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN";
+  const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent("Nur Diş & Dental Klinik, " + _levhaAdres);
   const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(mapsUrl);
   return `${topbar("Adresimiz","Bizi haritada bulun veya QR kodu okutun.", {back:"home"})}
     <div class="content">
-      <div class="card p4 mb4 row"><div>${icon("pin",18)}</div><p style="margin:0;font-size:14px;">Mardin, Kızıltepe, TOKİ Mahallesi</p></div>
+      <div class="card p4 mb4 row"><div>${icon("pin",18)}</div>
+        <div>
+          <p style="margin:0;font-size:13.5px;font-weight:700;">${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN")}</p>
+          <p style="margin:4px 0 0;font-size:11.5px;opacity:.75;">Mardin / Kızıltepe · Tel: 0505 105 03 02</p>
+        </div>
+      </div>
       <!-- GÖMÜLÜ HARİTA — Google Maps embed (API anahtarı gerekmez) -->
       <div class="card p2 mb4" style="padding:0;overflow:hidden;border-radius:14px;">
         <iframe
           title="Nur Diş & Dental Klinik konumu"
-          src="https://maps.google.com/maps?q=Nur%20Di%C5%9F%20%26%20Dental%20Klinik%20K%C4%B1z%C4%B1ltepe%20Mardin&z=15&output=embed"
+          src="https://maps.google.com/maps?q=${encodeURIComponent("Nur Diş & Dental Klinik, " + _levhaAdres)}&z=16&output=embed"
           width="100%" height="300" style="border:0;display:block;"
           loading="lazy" referrerpolicy="no-referrer-when-downgrade"
           allowfullscreen></iframe>
@@ -1518,7 +1528,7 @@ function renderContact() {
   return `${topbar("İletişim","Bize ulaş, ya da mesaj bırak.", {back:"home"})}
     <div class="content">
       <div class="mb5">
-        <div class="card p4 mb3 row"><div>${icon("pin",18)}</div><p style="margin:0;font-size:14px;">Mardin, Kızıltepe, TOKİ</p></div>
+        <div class="card p4 mb3 row"><div>${icon("pin",18)}</div><p style="margin:0;font-size:13px;">${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN")}</p></div>
         <a href="tel:+905051050302" class="card p4 mb3 row" style="text-decoration:none;color:var(--ink);">
           <div>${icon("mail",18)}</div>
           <p style="margin:0;font-size:14px;flex:1;">0505 105 03 02</p>
@@ -1561,7 +1571,16 @@ function renderContact() {
 function findChatReply(text) {
   const lower = text.toLocaleLowerCase("tr");
   for (const item of CHATBOT_KB) {
-    for (const k of item.keys) if (lower.includes(k)) return item;
+    for (const k of item.keys) if (lower.includes(k)) {
+      /* reply bazen fonksiyon olabilir (ör. adres vergi levhasından okunur).
+         Metne çevirmeden dönersek ekranda "function..." yazar — burada çöz. */
+      if (typeof item.reply === "function") {
+        let cozulen = "";
+        try { cozulen = String(item.reply() || ""); } catch (e) { cozulen = ""; }
+        return Object.assign({}, item, { reply: cozulen || CHATBOT_FALLBACK });
+      }
+      return item;
+    }
   }
   return { reply: CHATBOT_FALLBACK };
 }
