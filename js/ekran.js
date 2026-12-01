@@ -38,15 +38,23 @@ function renderMoreSheet() {
   const yonetici = `
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);">
       <button data-action="goto" data-screen="admin-login"
-        style="width:100%;background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;padding:10px;display:flex;align-items:center;justify-content:center;gap:7px;">
-        🔒 Yönetici Girişi
+        style="width:100%;background:#fff;border:1.5px solid #0B6E86;border-radius:12px;
+        color:#0B6E86;font-size:13px;font-weight:800;cursor:pointer;padding:13px 12px;
+        display:flex;align-items:center;justify-content:center;gap:8px;
+        box-shadow:0 2px 10px rgba(11,110,134,.16);">
+        🔒 YÖNETİCİ GİRİŞİ
       </button>
+      <p style="font-size:9.5px;color:var(--muted);text-align:center;margin:7px 0 0;line-height:1.5;">
+        Klinik yöneticisi için — muhasebe, randevular, ölçüm paneli
+      </p>
     </div>`;
 
-  return `<div class="sheet-overlay" data-action="toggle-more">
-    <div class="sheet" style="max-height:88vh;overflow-y:auto;">
-      <div class="sheet-handle"></div>
-      <p class="section-label" style="margin-top:2px;">TÜM MENÜ</p>
+  /* ⚠️ z-index 9700: alt menü (9600) ve sabit Ara/WhatsApp çubuğu (9500)
+     TÜM MENÜ'nün ÜSTÜNDE kalıyordu; sayfanın son satırı (Yönetici Girişi)
+     bu yüzden görünmüyordu. Menü artık hepsinin üstünde açılır ve
+     okunabilmesi için alt menü yüksekliği kadar alt boşluk bırakır. */
+  return `<div class="sheet-overlay" data-action="toggle-more" style="z-index:9700;">
+    <div class="sheet" style="max-height:78vh;overflow-y:auto;padding-bottom:calc(92px + env(safe-area-inset-bottom, 0px));">
       <p style="font-size:10px;color:var(--muted);margin:0 0 4px;line-height:1.5;">
         Sık kullanılanlar ana sayfada — burada tekrar edilmez.
       </p>
@@ -96,10 +104,16 @@ function render() {
     if (waKap && typeof yuzenWhatsAppHTML === "function") waKap.innerHTML = yuzenWhatsAppHTML();
   } catch (e) {}
 
-  /* Sabit hızlı iletişim çubuğu — alt menünün hemen üstünde */
+  /* Sabit hızlı iletişim çubuğu — alt menünün hemen üstünde.
+     ⚠️ TÜM MENÜ açıkken GİZLENİR: menünün son satırını (Yönetici Girişi)
+     kapatıyordu. Menü kapanınca kendiliğinden geri gelir. */
   try {
     const siKap = document.getElementById("sabit-iletisim-kap");
-    if (siKap && typeof sabitIletisimHTML === "function") siKap.innerHTML = sabitIletisimHTML();
+    if (siKap) {
+      siKap.innerHTML = (state.moreOpen || typeof sabitIletisimHTML !== "function")
+        ? ""
+        : sabitIletisimHTML();
+    }
   } catch (e) {}
 
   if (state.screen === "smile") initSmile();
