@@ -19,7 +19,7 @@ const KLINIK_KONUM = {
     try {
       if (typeof vergiKunyeOku === "function") return vergiKunyeOku().adres;
     } catch (e) {}
-    return "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN";
+    return "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
   },
   lat: null, lon: null,
   telefon: "05051050302"
@@ -42,7 +42,7 @@ function konumLinki() {
 /* Konumun kısa önizlemesi */
 function konumKisa() {
   const k = klinikKonumAyar();
-  return k.adres || "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN";
+  return k.adres || "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
 }
 
 /* ---------------- RANDEVU DURUMLARI ---------------- */

@@ -8,7 +8,7 @@
    LEVHADAKİ RESMİ BİLGİLER (birebir):
    • Adı Soyadı       : RAMAZAN DAĞ
    • Ticaret Ünvanı   : (boş — şahıs işletmesi)
-   • İş Yeri Adresi   : YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G
+   • İş Yeri Adresi   : YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G (KIZILTEPE DEVLET HASTANESİ KARŞISI)
                         KIZILTEPE/MARDİN
    • Vergi Türü       : YILLIK GELİR VERGİSİ
    • Vergi Dairesi    : KIZILTEPE
@@ -35,7 +35,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 
 /* Levhadaki resmi adres — tek noktadan yönetilir */
-var LEVHA_ADRES = "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN";
+var LEVHA_ADRES = "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
 
 /* Varsayılan künye — vergi levhasındaki bilgiler sabit yazıldı */
 var VARSAYILAN_KUNYE = {

@@ -118,7 +118,7 @@ function kargoEtiketiHTML(siparis) {
 <div class="etiket">
   <div class="ust">
     <h1>NUR DİŞ &amp; DENTAL KLİNİK</h1>
-    <p>${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. KIZILTEPE/MARDİN")} · 0505 105 03 02</p>
+    <p>${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)")} · 0505 105 03 02</p>
   </div>
 
   <div class="blok">

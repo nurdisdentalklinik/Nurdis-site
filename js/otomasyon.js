@@ -156,7 +156,7 @@ function googleYorumLinki() {
   if (k.googleYorum) return k.googleYorum;
   // Google Maps arama linki (klinik adı + adres)
   return "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent((k.adres || ((typeof vergiKunyeOku === "function" && vergiKunyeOku().adres) ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. KIZILTEPE/MARDİN")) + " diş kliniği");
+    encodeURIComponent((k.adres || ((typeof vergiKunyeOku === "function" && vergiKunyeOku().adres) ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)")) + " diş kliniği");
 }
 
 function googleYorumMesaji(ad) {

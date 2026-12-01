@@ -279,7 +279,7 @@ const CHATBOT_KB = [
   { keys:["randevu","muayene ol","görüşmek istiyorum"], reply:"Hemen Randevu sekmesine yönlendiriyorum, 60 saniyede ücretsiz muayene randevunu oluşturabilirsin.", goto:"booking" },
   { keys:["çocuk","bebek","çocuğum"], reply:"Çocuklarda ilk diş hekimi ziyareti genelde ilk dişin çıkmasıyla ya da 1 yaş civarında önerilir. Kliniğimizde çocuklara özel, ürkütmeyen bir yaklaşımımız var. Bilgi sekmesinde çocuk diş sağlığı hakkında yazılarımız da var.", goto:"info" },
   { keys:["korku","korkuyorum","panik","kaygı"], reply:"Diş hekimi korkusu çok yaygın, yalnız değilsin. Kliniğimizde adım adım anlatarak, acele etmeden ilerliyoruz. İstersen önce sadece tanışma/muayene için gel, hiçbir işlem baskısı olmadan." },
-  { keys:["adres","nerede","konum"], reply:() => "Kliniğimiz " + ((typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN")) + ". Adresimiz sekmesinden QR kodla harita konumuna direkt ulaşabilirsin.", goto:"address" },
+  { keys:["adres","nerede","konum"], reply:() => "Kliniğimiz " + ((typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)")) + ". Adresimiz sekmesinden QR kodla harita konumuna direkt ulaşabilirsin.", goto:"address" },
   { keys:["telefon","iletişim","numara"], reply:"Bize 0505 105 03 02 numarasından ulaşabilirsin, ya da İletişim sekmesinden mesaj bırakabilirsin.", goto:"contact" },
   { keys:["zirkonyum"], reply:"Zirkonyum kaplama doğal diş görünümüne çok yakın, dayanıklı ve estetik bir çözümdür. Detaylı bilgi için randevu alabilirsin.", goto:"services", expand:"zirkonyum" },
   { keys:["şeffaf plak","plak","invisalign"], reply:"Şeffaf plaklar görünmez şekilde diş düzeltir, günde 20-22 saat takılması gerekir. Tel tedavisine göre daha konforlu bir alternatiftir.", goto:"services", expand:"seffafplak" },
@@ -688,7 +688,7 @@ function renderHome() {
             font-family:inherit;cursor:pointer;max-width:330px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
             <span style="font-size:9px;font-weight:700;color:#fff;line-height:1.45;opacity:.96;">
-              ${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN")}
+              ${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)")}
             </span>
           </button>
 
@@ -1558,7 +1558,7 @@ function renderAddress() {
   /* Harita sorgusu vergi levhasındaki iş yeri adresinden üretilir (tek kaynak) */
   const _levhaAdres = (typeof vergiKunyeOku === "function")
     ? vergiKunyeOku().adres
-    : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN";
+    : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
   const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" +
     encodeURIComponent("Nur Diş & Dental Klinik, " + _levhaAdres);
   const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(mapsUrl);
@@ -1566,7 +1566,7 @@ function renderAddress() {
     <div class="content">
       <div class="card p4 mb4 row"><div>${icon("pin",18)}</div>
         <div>
-          <p style="margin:0;font-size:13.5px;font-weight:700;">${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN")}</p>
+          <p style="margin:0;font-size:13.5px;font-weight:700;">${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)")}</p>
           <p style="margin:4px 0 0;font-size:11.5px;opacity:.75;">Mardin / Kızıltepe · Tel: 0505 105 03 02</p>
         </div>
       </div>
@@ -1599,7 +1599,7 @@ function renderContact() {
   return `${topbar("İletişim","Bize ulaş, ya da mesaj bırak.", {back:"home"})}
     <div class="content">
       <div class="mb5">
-        <div class="card p4 mb3 row"><div>${icon("pin",18)}</div><p style="margin:0;font-size:13px;">${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN")}</p></div>
+        <div class="card p4 mb3 row"><div>${icon("pin",18)}</div><p style="margin:0;font-size:13px;">${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)")}</p></div>
         <a href="tel:+905051050302" class="card p4 mb3 row" style="text-decoration:none;color:var(--ink);">
           <div>${icon("mail",18)}</div>
           <p style="margin:0;font-size:14px;flex:1;">0505 105 03 02</p>
