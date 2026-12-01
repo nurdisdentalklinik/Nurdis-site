@@ -70,6 +70,71 @@ function olcumYaz(tur, ek) {
       window.gtag("event", tur, { ekran: ek || "", value: 1 });
     }
   } catch (e) {}
+  /* 🌍 SİTE GENELİ: Firebase'e de yaz (tüm cihazlar toplansın) */
+  olcumFirebaseYaz(tur);
+}
+
+/* 🌍 Firebase'e yaz — rıza zaten olcumYaz'da kontrol edildi.
+   Aynı oturumda her tür için 1 kez yazar (spam olmasın). */
+var _olcumFbYazilan = {};
+function olcumFirebaseYaz(tur) {
+  try {
+    if (!tur) return;
+    var alan = tur === "ekran" ? "ekran" : tur;      /* telefonn/whatsapp/harita/randevu/hizmet */
+    if (_olcumFbYazilan[alan]) return;
+    _olcumFbYazilan[alan] = 1;
+    if (window.fb && typeof window.fb.olcumYaz === "function") {
+      window.fb.olcumYaz(alan);
+    }
+  } catch (e) {}
+}
+
+/* 🌍 Site geneli kartı doldur */
+var OLSUM_SITE_KAP = "olcum-site-icerik";
+function olcumSiteGeneliDoldur() {
+  var kap = document.getElementById(OLSUM_SITE_KAP);
+  if (!kap) return;
+  kap.innerHTML = '<p style="font-size:10px;color:#7E57C2;margin:0;">⏳ Tüm cihazların verisi getiriliyor…</p>';
+  if (!(window.fb && typeof window.fb.olcumOku === "function")) {
+    kap.innerHTML = '<p style="font-size:10px;color:#B39DDB;margin:0;">Bağlantı yok. Site geneli verisi şu an okunamıyor.</p>';
+    return;
+  }
+  window.fb.olcumOku().then(function (v) {
+    var k = document.getElementById(OLSUM_SITE_KAP);
+    if (!k) return;
+    if (!v) {
+      k.innerHTML = '<p style="font-size:10px;color:#7E57C2;margin:0;line-height:1.6;">' +
+        'Bugün henüz tüm cihazlardan veri gelmedi.<br>' +
+        '<span style="font-size:9px;color:#9575CD;">(Firestore <b>gunluk_olcum</b> kuralı eklenmemişse bu alan boş kalır — cihaz sayacın yukarıda çalışmaya devam eder.)</span></p>';
+      return;
+    }
+    function hucre(et, deger) {
+      return '<div style="background:#fff;border-radius:9px;padding:8px;text-align:center;border:1px solid #D1C4E9;">' +
+        '<p style="font-size:8.5px;color:#673AB7;margin:0 0 2px;font-weight:800;">' + et + '</p>' +
+        '<p style="font-size:15px;font-weight:800;color:#4527A0;margin:0;">' + (Number(deger) || 0) + '</p></div>';
+    }
+    var toplam = 0;
+    ["ekran", "telefon", "whatsapp", "harita", "randevu", "hizmet"].forEach(function (a) {
+      toplam += Number(v[a]) || 0;
+    });
+    k.innerHTML =
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' +
+        hucre("👁️ Görüntüleme", v.ekran) +
+        hucre("📞 Ara", v.telefon) +
+        hucre("💬 WhatsApp", v.whatsapp) +
+        hucre("🗺️ Harita", v.harita) +
+        hucre("📅 Randevu", v.randevu) +
+        hucre("🎯 Tedavi detayı", v.hizmet) +
+      '</div>' +
+      '<p style="font-size:9px;color:#5E35B1;margin:7px 0 0;line-height:1.5;">' +
+        '📅 <b>' + (v.gun || new Date().toISOString().slice(0, 10)) + '</b> tarihli, ' +
+        '<b>' + toplam + '</b> toplam hareket · tüm cihazlar (anonim)' +
+      '</p>';
+    return;
+  }).catch(function () {
+    var k = document.getElementById(OLSUM_SITE_KAP);
+    if (k) k.innerHTML = '<p style="font-size:10px;color:#B39DDB;margin:0;">Veri alınamadı. Sonra tekrar dene.</p>';
+  });
 }
 
 /* Olayları oku */
@@ -173,6 +238,19 @@ function olcumPanelHTML() {
   }).join("") || '<p style="font-size:10px;color:#90A4AE;margin:0;">Henüz veri yok.</p>';
 
   return '' +
+
+  /* 🌍 SİTE GENELİ — tüm cihazlar */
+  '<div class="card p4 mb3" style="background:linear-gradient(135deg,#EDE7F6,#E1D5F7);border:1px solid #B39DDB;">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
+      '<p style="font-size:12px;font-weight:800;color:#4527A0;margin:0;">🌍 TÜM CİHAZLAR (site geneli)</p>' +
+      '<button class="btn-primary" style="background:#673AB7;font-size:9.5px;padding:5px 9px;" data-action="olcum-site-yenile">🔄</button>' +
+    '</div>' +
+    '<p style="font-size:9.5px;color:#5E35B1;margin:0 0 9px;line-height:1.55;">' +
+      'Sitenin tamamında (senin telefonun + ziyaretçiler) bugün kaç kez bakıldı/tıklandı. ' +
+      'Kişisel veri yok — sadece sayı.' +
+    '</p>' +
+    '<div id="olcum-site-icerik"><p style="font-size:10px;color:#7E57C2;margin:0;">⏳ Yükleniyor…</p></div>' +
+  '</div>' +
   '<div class="card p4 mb3" style="background:linear-gradient(135deg,#FFF3E0,#FBE9E7);border:1px solid #FFB74D;">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
       '<p style="font-size:12px;font-weight:800;color:#E65100;margin:0;">📈 Ziyaret & Tıklama Raporu</p>' +
@@ -225,6 +303,10 @@ document.addEventListener("click", function (ev) {
     if (typeof render === "function") render();
     return;
   }
+  if (a === "olcum-site-yenile") {
+    olcumSiteGeneliDoldur();
+    return;
+  }
   if (a === "olcum-temizle") {
     if (!confirm("Bu cihazdaki tüm ölçüm kayıtları silinsin mi?")) return;
     window.__olcumSifirlandi = Date.now();      /* render'ın tekrar yazmasını engelle */
@@ -233,6 +315,23 @@ document.addEventListener("click", function (ev) {
     return;
   }
 }, true);
+
+/* ══════════ DIŞA AÇ (diğer dosyalar kullanır) ══════════ */
+window.olcumSiteGeneliDoldur = olcumSiteGeneliDoldur;
+
+/* Panel ekrana geldiğinde site geneli verisini kendiliğinden getir */
+(function () {
+  var denendi = 0;
+  var z = setInterval(function () {
+    denendi++;
+    if (document.getElementById(OLSUM_SITE_KAP)) {
+      clearInterval(z);
+      setTimeout(olcumSiteGeneliDoldur, 1200);
+    } else if (denendi > 40) {
+      clearInterval(z);
+    }
+  }, 400);
+})();
 
 /* ══════════ DIŞA AÇ (diğer dosyalar kullanır) ══════════ */
 window.olcumYaz = olcumYaz;

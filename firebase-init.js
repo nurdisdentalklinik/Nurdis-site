@@ -17,7 +17,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp,
-  doc, setDoc, updateDoc, deleteDoc, getDocs, getDoc, where, deleteField
+  doc, setDoc, updateDoc, deleteDoc, getDocs, getDoc, where, deleteField,
+  increment
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   initializeAppCheck, ReCaptchaV3Provider, ReCaptchaEnterpriseProvider
@@ -687,6 +688,53 @@ window.fb = {
      GİZLİLİK: Sadece rastgele oturum kimliği tutulur, IP/ad yok.
      KVKK: meşru menfaat kapsamında anonim istatistik, çerez gerektirmez.
      ================================================================= */
+  /* ─── SİTE GENELİ ZİYARET ÖLÇÜMÜ (v92) ───────────────────────
+     Aynı gün belgesine atomik sayaç yazar. Koleksiyon: gunluk_olcum
+     Belge: YYYY-MM-DD  →  { ekran:3, telefon:1, gun:"2026-07-24" }
+     Kişisel veri YOK: sadece sayı. Rıza kapısı olcum-panel.js'te.
+     Firestore kuralı yoksa yazım sessizce başarısız olur (site bozulmaz).
+  ─────────────────────────────────────────────────────────────── */
+  olcumYaz: async (alan) => {
+    try {
+      const gun = new Date().toISOString().slice(0, 10);
+      const ref = doc(db, "gunluk_olcum", gun);
+      /* ⏱️ ZAMAN AŞIMI: ağ yoksa/yavaşsa arayüz TAKILMASIN. */
+      const yazim = setDoc(ref, { [String(alan)] : increment(1), gun }, { merge: true });
+      const sinir = new Promise((res) => setTimeout(() => res("zaman-asimi"), 5000));
+      const sonuc = await Promise.race([yazim.then(() => "tamam"), sinir]);
+      return sonuc === "tamam";
+    } catch (e) { return false; }
+  },
+
+  olcumOku: async () => {
+    try {
+      const gun = new Date().toISOString().slice(0, 10);
+      const okuma = getDoc(doc(db, "gunluk_olcum", gun));
+      const sinir = new Promise((res) => setTimeout(() => res(null), 6000));
+      const snap = await Promise.race([okuma, sinir]);
+      if (!snap || !snap.exists || !snap.exists()) return null;
+      return snap.data() || null;
+    } catch (e) { return null; }
+  },
+
+  olcumSonGunler: async (n) => {
+    try {
+      const adet = Math.max(1, Math.min(31, Number(n) || 7));
+      const gunler = [];
+      const simdi = new Date();
+      for (let i = 0; i < adet; i++) {
+        const d = new Date(simdi.getTime() - i * 86400000);
+        gunler.push(d.toISOString().slice(0, 10));
+      }
+      const okuma = Promise.all(gunler.map((g) => getDoc(doc(db, "gunluk_olcum", g))
+        .then((s) => ({ gun: g, veri: s && s.exists && s.exists() ? (s.data() || {}) : null }))
+        .catch(() => ({ gun: g, veri: null }))));
+      const sinir = new Promise((res) => setTimeout(() => res(null), 8000));
+      const sonuc = await Promise.race([okuma, sinir]);
+      return Array.isArray(sonuc) ? sonuc : [];
+    } catch (e) { return []; }
+  },
+
   canliNabiz: async (oturum) => {
     if (!oturum) return false;
     try {
