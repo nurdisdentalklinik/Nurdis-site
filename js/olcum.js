@@ -85,6 +85,12 @@
       misafir: !!(bilgi && bilgi.misafir),
       value: 1
     });
+    /* Kendi sayacımıza da yaz (GA4 gerekmez) */
+    try {
+      if (typeof window.olcumYaz === "function") {
+        window.olcumYaz("randevu", (bilgi && bilgi.misafir) ? "misafir" : "uyeli");
+      }
+    } catch (e) {}
   };
   /* Ara / WhatsApp tıklamaları */
   window.iletisimDonusum = function (tur) { olay("iletisim_tiklama", { tur: tur }); };

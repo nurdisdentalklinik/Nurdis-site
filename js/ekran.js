@@ -104,6 +104,12 @@ function render() {
 
   if (state.screen === "smile") initSmile();
   if (state.screen === "chatbot") { const log = document.getElementById("chat-log"); if (log) log.scrollTop = log.scrollHeight; }
+
+  /* ÖLÇÜM — ekran kesinleştikten SONRA kaydet (rıza varsa) */
+  try {
+    if (typeof olcumEkranGecikmeli === "function") olcumEkranGecikmeli();
+    else if (typeof olcumEkran === "function") olcumEkran();
+  } catch (e) {}
 }
 
 
@@ -425,9 +431,10 @@ document.addEventListener("click", (e) => {
   }
   if (action === "toggle-service") {
     state.expandedService = state.expandedService === el.dataset.id ? null : el.dataset.id;
-    /* Ölçüm: hangi tedaviye bakıldı (GA4 varsa) */
-    if (state.expandedService && typeof window.hizmetDonusum === "function") {
-      try { window.hizmetDonusum(state.expandedService); } catch (e) {}
+    /* Ölçüm: hangi tedaviye bakıldı (GA4 varsa + kendi sayacımıza) */
+    if (state.expandedService) {
+      try { if (typeof window.hizmetDonusum === "function") window.hizmetDonusum(state.expandedService); } catch (e) {}
+      try { if (typeof olcumYaz === "function") olcumYaz("hizmet", state.expandedService); } catch (e) {}
     }
     render();
   }

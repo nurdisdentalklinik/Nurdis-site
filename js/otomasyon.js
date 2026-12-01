@@ -192,7 +192,10 @@ function renderAccOtomasyon() {
   const receteli = Object.keys(state.tedaviMalzeme || {}).filter(k => (state.tedaviMalzeme[k] || []).length > 0);
 
   return `
-    <!-- 0) ÖLÇÜM (GA4) -->
+    <!-- 0a) KENDİ ÖLÇÜM RAPORUMUZ (Google gerekmez) -->
+    ${(typeof olcumPanelHTML === "function") ? olcumPanelHTML() : ""}
+
+    <!-- 0b) ÖLÇÜM (GA4) -->
     <div class="card p4 mb3" style="background:linear-gradient(135deg,#E8EAF6,#E3F2FD);border:1px solid #7986CB;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
         <p style="font-size:12px;font-weight:800;color:#283593;margin:0;">📊 Ziyaret Ölçümü (GA4)</p>
