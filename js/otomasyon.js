@@ -198,7 +198,9 @@ function renderAccOtomasyon() {
     <!-- 0b) ÖLÇÜM (GA4) -->
     <div class="card p4 mb3" style="background:linear-gradient(135deg,#E8EAF6,#E3F2FD);border:1px solid #7986CB;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-        <p style="font-size:12px;font-weight:800;color:#283593;margin:0;">📊 Ziyaret Ölçümü (GA4)</p>
+        <p style="font-size:12px;font-weight:800;color:#283593;margin:0;">📊 Ziyaret Ölçümü (GA4)
+        <span style="background:${(typeof gaAktifMi === "function" && gaAktifMi()) ? "#E8F5E9" : "#FFEBEE"};color:${(typeof gaAktifMi === "function" && gaAktifMi()) ? "#1B5E20" : "#C62828"};border-radius:6px;padding:2px 7px;font-size:9px;font-weight:800;margin-left:4px;">${(typeof gaAktifMi === "function" && gaAktifMi()) ? "✓ KURULU" : "KAPALI"}</span>
+      </p>
         <span style="background:${(typeof gaAktifMi === "function" && gaAktifMi()) ? "#E8F5E9" : "#FFF3E0"};color:${(typeof gaAktifMi === "function" && gaAktifMi()) ? "#1B5E20" : "#E65100"};border-radius:6px;padding:3px 8px;font-size:9px;font-weight:800;">
           ${(typeof gaAktifMi === "function" && gaAktifMi()) ? "AKTİF" : "KAPALI"}
         </span>
@@ -218,10 +220,10 @@ function renderAccOtomasyon() {
         <a href="https://analytics.google.com/" target="_blank" rel="noopener" class="btn-primary"
            style="text-decoration:none;background:#455A64;font-size:11px;padding:10px;text-align:center;">🔗 Analytics</a>
       </div>
-      <p style="font-size:9px;color:#5C6BC0;margin:8px 0 0;line-height:1.6;">
-        <b>Nereden alınır:</b> analytics.google.com → Yönetim (⚙️) → Veri akışları →
-        <i>nurdisdentalklinik.github.io</i> → <b>Ölçüm Kimliği</b>.
-        (Mülk kimliği <b>562963013</b> değil — aradığımız <b>G-</b> ile başlayan kimlik.)
+      <p style="font-size:9px;color:#2E7D32;margin:8px 0 0;line-height:1.6;background:#E8F5E9;border-radius:8px;padding:8px;">
+        ✅ <b>Kimlik koda gömüldü:</b> <code style="font-family:monospace;">G-RC01NY7QW4</code><br>
+        Başka bir şey yapman gerekmiyor — tüm cihazlarda otomatik ölçüm yapıyor.
+        Yukarıdaki alanı yalnızca <b>farklı bir mülke</b> geçmek istersen doldur.
       </p>
       <p style="font-size:9px;color:#2E7D32;margin:5px 0 0;line-height:1.6;">
         🔒 KVKK: Ziyaretçi çerez şeridinde "Kabul Et" demeden hiçbir ölçüm betiği yüklenmez.

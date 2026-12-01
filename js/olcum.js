@@ -26,7 +26,11 @@
   /* GA4 Ölçüm Kimliği (G-XXXXXXXXXX).
      Yönetici panelinden girilir → localStorage "nurdis_ga_id".
      Burada sabit değer yazmak gerekmez. */
-  var GA_ID = "";
+  /* ⭐ KLİNİK GA4 ÖLÇÜM KİMLİĞİ — nurdisdentalklinik.github.io
+     Kullanıcıdan alındı (2026-07). KODA GÖMÜLÜ: her cihazda kendiliğinden
+     çalışır, hiçbir yere yazmak gerekmez.
+     Yönetici panelinden farklı bir kimlik girilirse o geçerli olur. */
+  var GA_ID = "G-RC01NY7QW4";
   try {
     var _kayitliGa = (localStorage.getItem("nurdis_ga_id") || "").trim();
     if (_kayitliGa) GA_ID = _kayitliGa;
@@ -142,7 +146,8 @@
   };
 
   window.gaKimlikOku = function () {
-    try { return localStorage.getItem("nurdis_ga_id") || ""; } catch (e) { return ""; }
+    /* Panel boşsa gömülü klinik kimliği döndür → panelde görünür */
+    try { return localStorage.getItem("nurdis_ga_id") || "G-RC01NY7QW4"; } catch (e) { return "G-RC01NY7QW4"; }
   };
 
   /* GA4 kurulumda mı? (panelde durum göstermek için) */
@@ -213,6 +218,7 @@
 
   /* Test/yönetici için: window.__gaDurum() */
   window.__gaDurum = function () {
-    return { gaId: GA_ID, yuklendi: !!window.__gaYuklendi, riza: rizaOku() };
+    return { gaId: GA_ID, yuklendi: !!window.__gaYuklendi, riza: rizaOku(),
+             kaynak: (window.gaKimlikOku && window.gaKimlikOku()) ? "panel" : "gömülü" };
   };
 })();
