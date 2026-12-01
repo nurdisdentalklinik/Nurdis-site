@@ -250,6 +250,35 @@ function yuzenWhatsAppHTML() {
   </div>`;
 }
 
+/* ---------------- 7b) SABİT HIZLI İLETİŞİM ÇUBUĞU (mobil) ----------------
+   Alt menünün HEMEN üstünde sabit durur, her ekranda tek tıkla çalışır.
+   Alt menü 5 sekme olduğu için yüksekliği 58px kabul edildi.            */
+
+function sabitIletisimHTML() {
+  return `
+  <div id="sabit-iletisim" style="position:fixed;left:0;right:0;bottom:72px;z-index:9500;
+    display:flex;gap:7px;padding:6px 10px;background:linear-gradient(to top, rgba(255,255,255,.99), rgba(255,255,255,.92));
+    border-top:1px solid rgba(11,110,134,.14);backdrop-filter:blur(6px);">
+    <a href="${KLINIK_TEL_LINK}"
+      style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+      background:#0B6E86;color:#fff;border-radius:11px;padding:9px 8px;text-decoration:none;
+      font-size:11.5px;font-weight:800;box-shadow:0 2px 8px rgba(11,110,134,.28);">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>Hemen Ara
+    </a>
+    <a href="${waLinkMesaj("Merhaba, randevu almak istiyorum.")}" target="_blank" rel="noopener"
+      style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+      background:#25D366;color:#fff;border-radius:11px;padding:9px 8px;text-decoration:none;
+      font-size:11.5px;font-weight:800;box-shadow:0 2px 8px rgba(37,211,102,.32);">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff">
+        <path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.66.15-.2.3-.76.96-.93 1.16-.17.2-.34.22-.63.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.34.44-.51.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.51-.07-.15-.6-1.45-.83-1.98-.22-.53-.44-.46-.61-.47h-.52c-.17 0-.46.07-.7.34-.24.27-.9.9-.9 2.17s.93 2.5 1.06 2.67c.13.17 1.8 2.9 4.4 3.94 2.6 1.04 2.6.69 3.07.65.47-.05 1.5-.61 1.72-1.2.22-.6.22-1.1.15-1.2-.06-.1-.24-.17-.52-.3z"/>
+        <path d="M12 2C6.5 2 2 6.5 2 12c0 1.77.46 3.42 1.27 4.85L2 22l5.32-1.24A9.95 9.95 0 0 0 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2z"/>
+      </svg>WhatsApp
+    </a>
+  </div>`;
+}
+
 /* ---------------- 8) CIHAZLAR BANDI (ana sayfa) ---------------- */
 
 function cihazlarBandiHTML() {

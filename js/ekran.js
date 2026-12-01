@@ -14,7 +14,7 @@ function escapeAttr(s){ return escapeHtml(s); }
 function renderNav() {
   return NAV_TABS.map(tab => `
     <button class="navbtn ${state.screen===tab.id || (tab.id==='more' && state.moreOpen) ?'active':''}" data-action="${tab.id==='more'?'toggle-more':'goto'}" data-screen="${tab.id}">
-      <span class="icon">${tab.img ? `<img src="${tab.img}" style="width:30px;height:30px;border-radius:6px;object-fit:contain;" />` : icon(tab.icon,20)}</span><span>${t(tab.id)}</span>
+      <span class="icon">${tab.img ? `<img src="${tab.img}" alt="${t(tab.id)}" style="width:30px;height:30px;border-radius:6px;object-fit:contain;" />` : icon(tab.icon,20)}</span><span>${t(tab.id)}</span>
     </button>`).join("");
 }
 
@@ -80,7 +80,7 @@ function render() {
   const lightbox = document.getElementById("lightbox");
   if (lightbox) {
     lightbox.innerHTML = state.lightboxPhoto
-      ? `<div class="lightbox-overlay" data-action="close-lightbox"><img src="${state.lightboxPhoto}" class="lightbox-img" /></div>`
+      ? `<div class="lightbox-overlay" data-action="close-lightbox"><img src="${state.lightboxPhoto}" class="lightbox-img" alt="Büyütülmüş fotoğraf" /></div>`
       : "";
   }
   bindFieldEvents();
@@ -94,6 +94,12 @@ function render() {
   try {
     const waKap = document.getElementById("wa-yuzen-kap");
     if (waKap && typeof yuzenWhatsAppHTML === "function") waKap.innerHTML = yuzenWhatsAppHTML();
+  } catch (e) {}
+
+  /* Sabit hızlı iletişim çubuğu — alt menünün hemen üstünde */
+  try {
+    const siKap = document.getElementById("sabit-iletisim-kap");
+    if (siKap && typeof sabitIletisimHTML === "function") siKap.innerHTML = sabitIletisimHTML();
   } catch (e) {}
 
   if (state.screen === "smile") initSmile();

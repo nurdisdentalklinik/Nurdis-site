@@ -93,7 +93,7 @@
     var d = document.createElement("div");
     d.id = "cerez-serit";
     d.setAttribute("style",
-      "position:fixed;left:0;right:0;bottom:0;z-index:100002;background:#0B2E3A;color:#fff;" +
+      "position:fixed;left:0;right:0;bottom:0;z-index:100002;background:#0B2E3A;color:#fff;max-height:46vh;overflow-y:auto;" +
       "padding:14px 16px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:12.5px;" +
       "line-height:1.55;box-shadow:0 -3px 18px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:9px;");
     d.innerHTML =

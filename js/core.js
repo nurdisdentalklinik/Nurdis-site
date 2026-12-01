@@ -664,7 +664,52 @@ function renderHome() {
           <img src="icon-192.png" class="logo-badge-img" alt="Nur Diş logo" />
           <p class="eyebrow">Nur Diş &amp; Dental Klinik</p>
           <h1 class="title" style="font-size:26px;">Gülümsemenin adresi</h1>
-          <p class="subtitle">Mardin, Kızıltepe'de güven veren bakım.</p>
+
+          <!-- KONUM — ilk ekranda görünür -->
+          <p style="margin:6px 0 0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;font-weight:700;color:#fff;opacity:.95;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Kızıltepe / Mardin
+          </p>
+          <p class="subtitle" style="margin-top:4px;">Mardin, Kızıltepe'de güven veren bakım.</p>
+
+          <!-- TEMEL TEDAVİLER — ilk ekranda görünür, tek tıkla gider -->
+          <div style="margin-top:11px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:340px;">
+            ${["Muayene","İmplant","Kanal Tedavisi","Beyazlatma","Zirkonyum"].map(ted => `
+              <button data-action="goto" data-screen="services"
+                style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.42);color:#fff;
+                border-radius:14px;padding:5px 11px;font-family:inherit;font-size:10px;font-weight:800;
+                letter-spacing:.02em;cursor:pointer;backdrop-filter:blur(2px);">${ted}</button>`).join("")}
+          </div>
+
+          <!-- ADRES — ilk ekranda görünür -->
+          <button data-action="goto" data-screen="address"
+            style="margin-top:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+            border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:7px;text-align:left;
+            font-family:inherit;cursor:pointer;max-width:330px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+            <span style="font-size:9px;font-weight:700;color:#fff;line-height:1.45;opacity:.96;">
+              ${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN")}
+            </span>
+          </button>
+
+          <!-- HIZLI İLETİŞİM — ilk ekranda görünür -->
+          <div style="margin-top:10px;display:flex;gap:8px;width:100%;max-width:330px;">
+            <a href="tel:+905051050302"
+              style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;
+              color:#0B6E86;border-radius:12px;padding:10px 8px;text-decoration:none;font-size:11.5px;font-weight:800;
+              box-shadow:0 3px 12px rgba(0,0,0,.16);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B6E86" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Hemen Ara
+            </a>
+            <a href="${(typeof waLinkMesaj === "function" ? waLinkMesaj("Merhaba, randevu almak istiyorum.") : "https://wa.me/905051050302")}"
+              target="_blank" rel="noopener"
+              style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#25D366;
+              color:#fff;border-radius:12px;padding:10px 8px;text-decoration:none;font-size:11.5px;font-weight:800;
+              box-shadow:0 3px 12px rgba(37,211,102,.32);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.77.46 3.42 1.27 4.85L2 22l5.32-1.24A9.95 9.95 0 0 0 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>
+              WhatsApp
+            </a>
+          </div>
 
           ${(typeof yorumRozetiHTML === "function") ? `<div style="margin-top:12px;">${yorumRozetiHTML()}</div>` : ""}
 
@@ -684,7 +729,7 @@ function renderHome() {
     <div class="content">
       <div class="card p5 mb4" style="border-color:var(--cta);">
         <div class="row-start">
-          <img src="tab-quickbook.webp" style="width:48px;height:48px;border-radius:12px;object-fit:contain;" />
+          <img src="tab-quickbook.webp" alt="Hızlı randevu" style="width:48px;height:48px;border-radius:12px;object-fit:contain;" />
           <div>
             <p class="name" style="font-size:17px;">Hızlı randevu</p>
             <p class="desc">60 saniyede muayene randevusu oluştur, biz seni arayalım.</p>
@@ -716,7 +761,7 @@ function renderHome() {
       <div class="hscroll mb5">
         ${SERVICES.slice(0,6).map(s => `
           <div class="mini-card" data-action="goto-service" data-id="${s.id}">
-            ${s.img ? `<img src="${s.img}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" />` : `<div>${icon(s.icon,18)}</div>`}
+            ${s.img ? `<img src="${s.img}" alt="${s.name}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" />` : `<div>${icon(s.icon,18)}</div>`}
             <p class="name">${s.name}</p>
           </div>`).join("")}
       </div>
@@ -754,8 +799,8 @@ function renderServices() {
       let media = "";
       if (s.before || s.after) {
         media = `<div class="before-after">
-          ${s.before ? `<div><span class="ba-label">Öncesi/Örnek</span><img src="${s.before}" /></div>` : ""}
-          ${s.after ? `<div><span class="ba-label">Sonrası/Süreç</span><img src="${s.after}" /></div>` : ""}
+          ${s.before ? `<div><span class="ba-label">Öncesi/Örnek</span><img src="${s.before}" alt="${s.name} — öncesi/örnek görsel" /></div>` : ""}
+          ${s.after ? `<div><span class="ba-label">Sonrası/Süreç</span><img src="${s.after}" alt="${s.name} — sonrası/süreç görsel" /></div>` : ""}
         </div>`;
       }
       const ytUrl = state.serviceVideos[s.id];
@@ -774,7 +819,7 @@ function renderServices() {
     return `
     <div class="card p4 mb3">
       <div class="row" data-action="toggle-service" data-id="${s.id}" style="cursor:pointer;">
-        ${s.img ? `<img src="${s.img}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex-shrink:0;" />` : `<div class="badge ${s.tone==='blue'?'badge-blue':'badge-teal'}">${icon(s.icon,20)}</div>`}
+        ${s.img ? `<img src="${s.img}" alt="${s.name}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex-shrink:0;" />` : `<div class="badge ${s.tone==='blue'?'badge-blue':'badge-teal'}">${icon(s.icon,20)}</div>`}
         <div style="flex:1;padding-right:8px;">
           <p class="name">${s.name}</p>
           <p class="desc">${s.desc}</p>
@@ -833,7 +878,7 @@ function renderDevices() {
     return `
     <div class="card p4 mb3">
       <div class="row" data-action="toggle-device" data-id="${d.id}" style="cursor:pointer;">
-        ${d.img ? `<img src="${d.img}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex-shrink:0;" />` : `<div class="badge badge-blue">${icon(d.icon,22)}</div>`}
+        ${d.img ? `<img src="${d.img}" alt="${d.name || "Cihaz"}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex-shrink:0;" />` : `<div class="badge badge-blue">${icon(d.icon,22)}</div>`}
         <div><p class="name" style="font-size:15px;">${d.name}</p><p class="desc">${d.desc}</p></div>
       </div>
       ${detail}
@@ -1302,7 +1347,7 @@ function renderStoreEski() {
       ${cat.items.map(p => {
         const img = state.productImages[p.id];
         const thumb = img
-          ? `<img src="${img}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0;" />`
+          ? `<img src="${img}" alt="Görsel" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0;" />`
           : `<div class="badge badge-blue" style="width:52px;height:52px;">${icon("box",22)}</div>`;
         return `
         <div class="card p4 mb3 row" style="justify-content:space-between;">
@@ -1601,7 +1646,7 @@ function renderChatbot() {
       </div>`;
   }
   const msgs = state.chatLog.map(m => `
-    <div class="chat-msg ${m.from==='user' ? 'chat-user':'chat-bot'}">${m.image ? `<img src="${m.image}" style="width:100%;border-radius:10px;margin-bottom:6px;display:block;" />` : ""}${escapeHtml(m.text)}${m.bookingBtn ? `<br><button class="btn-primary" style="margin-top:10px;padding:10px 16px;font-size:13px;" data-action="goto" data-screen="booking">📅 Randevu Al</button>` : ""}</div>`).join("");
+    <div class="chat-msg ${m.from==='user' ? 'chat-user':'chat-bot'}">${m.image ? `<img src="${m.image}" alt="Sohbete gönderilen diş fotoğrafı" style="width:100%;border-radius:10px;margin-bottom:6px;display:block;" />` : ""}${escapeHtml(m.text)}${m.bookingBtn ? `<br><button class="btn-primary" style="margin-top:10px;padding:10px 16px;font-size:13px;" data-action="goto" data-screen="booking">📅 Randevu Al</button>` : ""}</div>`).join("");
   return `${topbar("DİJİ RAMO","Diş sağlığı hakkında soru sor, dişinin fotoğrafını da gönderebilirsin.")}
     <div class="content" style="padding-bottom:100px;">
       ${!AI_ENDPOINT_READY ? `<p class="footnote" style="margin-bottom:10px;">ℹ️ Şu an genişletilmiş bilgi tabanıyla cevap veriyorum. Yapay zeka bağlantısı aktif olunca (yönetici tarafından kurulacak) her konuya cevap verebileceğim.</p>` : ""}
