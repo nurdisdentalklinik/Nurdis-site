@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v101c";
+const CACHE_VERSION = "v102";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json",
@@ -10,7 +10,7 @@ const ASSETS = [
   "./icon-kampanya.webp",
   "./icon-kargo.webp",
 
-  "./js/core.js", "./js/vergi-kunye.js", "./js/ozet-filtre.js", "./js/olcum-panel.js", "./js/i18n.js", "./js/duyuru.js", "./js/guvenlik.js", "./js/donusum.js", "./js/splash.js", "./js/tembel.js", "./js/stok.js", "./js/crm.js", "./js/randevu.js",
+  "./js/core.js", "./js/vergi-kunye.js", "./js/ozet-filtre.js", "./js/olcum-panel.js", "./js/i18n.js", "./js/duyuru.js", "./js/guvenlik.js", "./js/donusum.js", "./js/splash.js", "./js/modul-yukleyici.js", "./splash-1-space.jpg", "./splash-2-continents.jpg", "./splash-3-turkey.jpg", "./splash-4-mardin.jpg", "./splash-5-toki.jpg", "./splash-6-clinic.jpg", "./js/tembel.js", "./js/stok.js", "./js/crm.js", "./js/randevu.js",
   "./js/ekran.js", "./js/kargo.js", "./js/hesap.js", "./js/iade.js", "./js/magaza-ek.js", "./js/hesap-sil.js", "./js/medya.js", "./js/doktorlar.js", "./js/magaza.js", "./js/magaza-ai.js", "./js/recete.js", "./js/senkron.js", "./js/portal.js", "./js/firebase.js",
   "./doctor-photo.webp", "./clinic-hero.webp", "./whitening-before-after.webp",
   "./treatment-process.webp", "./info-toothache.webp",

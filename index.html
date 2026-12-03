@@ -513,9 +513,110 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
 
 /* İlk kare iskeletinin yükleme çubuğu (splash'ten bağımsız) */
 @keyframes yukleCubuk{0%{transform:translateX(-100%);}100%{transform:translateX(320%);}}
+
+/* ══════════════════════════════════════════════════════════════════
+   AÇILIŞ (SPLASH) — v102
+   ──────────────────────────────────────────────────────────────────
+   KULLANICI İSTEĞİ (24 Temmuz 2026):
+   "Uzaydan dünyaya doğru bir hareket olsun, altta 'uzaydan bakış'
+   yazsın. Sonra dünyaya gelsin, dünya animasyonu görünsün. Oradan
+   Türkiye'ye, Türkiye haritası gerçekçi, altında 'Türkiye' yazsın.
+   Oradan Mardin'e, antik kent görüntüsü. Oradan Kızıltepe TOKİ'ye.
+   Oradan kliniğimize giriş. Açılış müziği. 7 saniye sürsün.
+   İLK DEFA girenlere tek görünsün, her seferinde çıkmasın."
+   ══════════════════════════════════════════════════════════════════ */
+.splash-screen{
+  position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#04070F;overflow:hidden;cursor:pointer;
+  transition:opacity .5s ease;
+}
+.splash-screen.hide{opacity:0;pointer-events:none;visibility:hidden;}
+
+/* ── SAHNELER ── */
+.splash-slide{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  background-size:cover;background-position:center;
+  opacity:0;transform:scale(1.12);
+  transition:opacity .75s ease-in-out, transform 1.6s ease-out;
+  will-change:opacity,transform;
+}
+.splash-slide.active{opacity:1;transform:scale(1.0);}
+/* yakınlaşma efekti — hedefe "uçuyoruz" hissi */
+.splash-slide.active.zoom{animation:spZoom 1.75s ease-out forwards;}
+@keyframes spZoom{from{transform:scale(1.0);}to{transform:scale(1.18);}}
+/* 1. sahne: uzaydan bakış — dünya büyüyerek yaklaşır */
+.splash-slide.s1{background-color:#04070F;}
+.splash-slide.s1.active{animation:spUzay 1.75s ease-out forwards;}
+@keyframes spUzay{from{transform:scale(1.0);}to{transform:scale(1.22);}}
+
+/* ── SAHNE ETİKETİ (altta yazı) ── */
+.splash-scene-label{
+  position:absolute;left:0;right:0;bottom:104px;text-align:center;
+  color:#fff;font-family:inherit;font-size:22px;font-weight:800;
+  letter-spacing:.14em;text-transform:uppercase;z-index:3;
+  text-shadow:0 2px 18px rgba(0,0,0,.85),0 1px 4px rgba(0,0,0,.9);
+  opacity:0;transform:translateY(10px);
+  transition:opacity .45s ease,transform .45s ease;
+  padding:0 20px;
+}
+.splash-scene-label.gorunur{opacity:1;transform:translateY(0);}
+.splash-scene-label small{
+  display:block;font-size:10.5px;font-weight:600;letter-spacing:.22em;
+  opacity:.72;margin-top:7px;text-transform:uppercase;
+}
+
+/* ── ÜST LOGO ── */
+.splash-logo{
+  width:74px;height:74px;border-radius:20px;object-fit:contain;
+  background:rgba(255,255,255,.14);padding:10px;
+  box-shadow:0 10px 40px rgba(0,0,0,.5);
+  position:absolute;top:38px;left:50%;transform:translateX(-50%);
+  z-index:3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.splash-title{
+  position:absolute;top:122px;left:0;right:0;text-align:center;
+  color:#fff;font-family:inherit;font-size:14.5px;font-weight:800;
+  letter-spacing:.09em;text-transform:uppercase;z-index:3;
+  text-shadow:0 2px 12px rgba(0,0,0,.7);margin:0;
+}
+
+/* ── ALT BANT: ilerleme + Geç ── */
+.splash-alt{
+  position:absolute;left:0;right:0;bottom:0;z-index:4;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;padding:18px 22px 24px;
+  background:linear-gradient(to top,rgba(0,0,0,.62) 0%,rgba(0,0,0,0) 100%);
+}
+.splash-loader{
+  flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.22);
+  overflow:hidden;max-width:180px;
+}
+.splash-loader-bar{
+  width:0%;height:100%;border-radius:99px;background:#fff;
+  transition:width .3s linear;
+}
+.splash-skip-btn{
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.42);
+  color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;
+  letter-spacing:.04em;padding:11px 22px;border-radius:99px;cursor:pointer;
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  min-height:44px;
+}
+.splash-skip-btn:active{transform:scale(.96);}
+
+/* ses düğmesi */
+.splash-ses-btn{
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.42);
+  color:#fff;font-family:inherit;font-size:12px;font-weight:800;
+  padding:11px 16px;border-radius:99px;cursor:pointer;min-height:44px;
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+}
+
 </style>
   <script defer src="js/core.js?v=101"></script>
   <script defer src="js/onbellek-kirici.js?v=73"></script>
+  <script defer src="js/splash.js?v=102"></script>
   <script defer src="js/modul-yukleyici.js?v=101"></script>
 </head>
 <body>
@@ -538,6 +639,50 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
 
 <!-- SABİT HIZLI İLETİŞİM ÇUBUĞU — alt menünün hemen üstünde, her ekranda -->
 <div id="sabit-iletisim-kap"></div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     AÇILIŞ (SPLASH) — v102
+     ──────────────────────────────────────────────────────────────────
+     KULLANICI İSTEĞİ: "Uzaydan dünyaya doğru bir hareket, altta
+     'uzaydan bakış' yazsın. Sonra dünyaya gelsin, dünya animasyonu
+     görünsün. Oradan Türkiye'ye, Türkiye haritası gerçekçi, altında
+     'Türkiye'. Oradan Mardin'e, antik kent görüntüsü. Oradan Kızıltepe
+     TOKİ'ye. Oradan kliniğimize giriş. Açılış müziği. 7 saniye sürsün.
+     İLK DEFA girenlere tek görünsün, her seferinde çıkmasın."
+
+     AKIŞ (6 sahne × ~1,17 sn = 7 sn):
+       1) splash-1-space.jpg   → UZAYDAN BAKIŞ   (dünya büyüyerek yaklaşır)
+       2) splash-2-continents.jpg → DÜNYA
+       3) splash-3-turkey.jpg  → TÜRKİYE
+       4) splash-4-mardin.jpg  → MARDİN
+       5) splash-5-toki.jpg    → KIZILTEPE TOKİ
+       6) splash-6-clinic.jpg  → KLİNİĞİMİZ
+     ⚠️ Klinik fotoğrafı kullanıcıdan gelecek → splash-6-clinic.jpg
+        değiştirilecek (aynı dosya adı, kod değişmez).
+
+     ⚠️ TEK SEFER: localStorage "nurdis_splash_gosterildi".
+        İlk ziyarette görünür, sonra bir daha ÇIKMAZ.
+     ══════════════════════════════════════════════════════════════════ -->
+<div class="splash-screen" id="splash-screen">
+  <div class="splash-slide s1"></div>
+  <div class="splash-slide s2"></div>
+  <div class="splash-slide s3"></div>
+  <div class="splash-slide s4"></div>
+  <div class="splash-slide s5"></div>
+  <div class="splash-slide s6"></div>
+
+  <img src="icon-192.png" class="splash-logo" alt="Nur Diş" />
+  <p class="splash-title">Nur Diş &amp; Dental Klinik</p>
+
+  <p class="splash-scene-label gorunur" id="splash-scene">Uzaydan Bakış</p>
+
+  <div class="splash-alt">
+    <div class="splash-loader"><div class="splash-loader-bar" id="splash-bar"></div></div>
+    <button class="splash-ses-btn" id="splash-ses" type="button">🔊 Ses</button>
+    <button class="splash-skip-btn" id="splash-skip" type="button">Geç →</button>
+  </div>
+</div>
+
 
 <div id="shell">
   <div id="update-bar" style="position:sticky;top:0;z-index:50;"></div>

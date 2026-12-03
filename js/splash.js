@@ -1,468 +1,318 @@
-/* Açılış (splash) ekranı — CSP uyumu için index.html'den taşındı.
-   Satır içi <script> yasak olduğundan ayrı dosyada çalışır. */
-(function() {
-  /* ═══════════════════════════════════════════════════════════════
-     KULLANICI ŞİKAYETİ: "Splash giriş çok ağır, giriş tekrar ediyor"
+/* =====================================================================
+   NUR DİŞ — AÇILIŞ (SPLASH) EKRANI · v102
+   =====================================================================
+   KULLANICI İSTEĞİ (24 Temmuz 2026):
+     "Uzaydan dünyaya doğru bir hareket olsun, altta 'uzaydan bakış'
+      yazsın. Sonra dünyaya gelsin, dünya animasyonu görünsün. Oradan
+      Türkiye'ye, Türkiye haritası görünsün, altında 'Türkiye' yazsın.
+      Oradan Mardin'e, antik kent görüntüsü. Oradan Kızıltepe TOKİ'ye.
+      Oradan kliniğimize giriş. Açılış müziği. 7 saniye sürsün.
+      İlk defa girenlere tek görünsün, her seferinde çıkmasın."
 
-     ÇÖZÜMLER:
-       1) Tek seferlik  : aynı OTURUMDA splash bir daha gösterilmez
-                          (sessionStorage). Uygulamayı her açışta 4 saniye
-                          beklemek zorunda kalmazsınız.
-       2) Hızlandırıldı : 5 sahne x 620 ms = 3.1 sn, kapanma 4.2 sn
-                          (önce 7 sahne x 800 ms = 5.6 sn / kapanma 7 sn)
-       3) 'Geç' + dokunma aynı: anında kapanır
+   DAVRANIŞ
+   --------
+   • 6 sahne × 1.166 ms ≈ 7 saniye
+   • Her sahnenin altında etiketi yazar (UZAYDAN BAKIŞ / DÜNYA / ...)
+   • Yakınlaşma (zoom) animasyonu: hedefe doğru uçuyoruz hissi
+   • Açılış müziği: C majör fanfar (Web Audio, dosya indirmesi YOK)
+   • "Geç" → anında kapanır, müzik anında kesilir
+   • TEK SEFER: localStorage nurdis_splash_gosterildi = 1
+     → ilk ziyarette görünür, sonra bir daha ÇIKMAZ
+   • Müzik: mobil tarayıcılar kullanıcı dokunmadan ses çalmaya izin
+     vermez → "🔊 Ses" düğmesi var. Dokununca müzik başlar, splash
+     KAPANMAZ.
 
-     ⚠️ Aynı oturumda bir kez gösterilir; tarayıcı/uygulama tamamen
-        kapatılıp açılırsa yeniden gösterilir (marka karşılaması).
-     ═══════════════════════════════════════════════════════════════ */
-  /* ⚠️ v75: sessionStorage yerine localStorage kullanılıyor.
-     KULLANICI: "Ben o geç sekmesini her seferinde izlemek zorunda
-     kalmayalım diye koydum. İLK DEFA GİRENLER GÖRSÜN YETER, isteyen
-     geçsin hemen ama beyaz ekran da beklemesin."
+   ⚠️ ESKİ SÜRÜMDEN FARKI
+   Eski splash 620 ms'lik 6 sahne (3,1 sn) kullanıyordu ve sahne
+   görselleri CSS'te tanımlıydı (hepsi birden iniyordu → açılış yavaş).
+   v102'de görseller js/tembel.js ile SIRAYLA yüklenir.
+   ===================================================================== */
+(function () {
+  "use strict";
 
-     • localStorage → splash yalnızca İLK ziyarette çıkar, sonra bir
-       daha çıkmaz (tarayıcı verisi silinmedikçe).
-     • "Geç" basıldığında hemen kapanır, beyaz ekran görünmez. */
   var ATLA_ANAHTAR = "nurdis_splash_gosterildi";
+
+  /* ── TEK SEFER KONTROLÜ ────────────────────────────────────────── */
+  var gosterildi = false;
+  try { gosterildi = localStorage.getItem(ATLA_ANAHTAR) === "1"; } catch (e) {}
+  if (gosterildi) {
+    var esk = document.getElementById("splash-screen");
+    if (esk && esk.parentNode) esk.parentNode.removeChild(esk);
+    /* modül yükleyiciye hemen başla (splash yok, beklemeyelim) */
+    try {
+      if (typeof window.__nurdisModulleriBaslat === "function") window.__nurdisModulleriBaslat();
+    } catch (e) {}
+    return;
+  }
+
+  var kap = document.getElementById("splash-screen");
+  if (!kap) return;
+
+  /* ── SAHNE TANIMLARI ──────────────────────────────────────────── */
+  var SAHNELER = [
+    { dosya: "splash-1-space.jpg",      etiket: "Uzaydan Bakış",    alt: "Dünya'ya yaklaşıyoruz" },
+    { dosya: "splash-2-continents.jpg", etiket: "Dünya",            alt: "Anadolu görünüyor" },
+    { dosya: "splash-3-turkey.jpg",     etiket: "Türkiye",          alt: "Mardin'e doğru" },
+    { dosya: "splash-4-mardin.jpg",     etiket: "Mardin",           alt: "Antik kent" },
+    { dosya: "splash-5-toki.jpg",       etiket: "Kızıltepe TOKİ",   alt: "İlçemiz" },
+    { dosya: "splash-6-clinic.jpg",     etiket: "Kliniğimiz",       alt: "Hoş geldiniz" }
+  ];
+
+  var SAHNE_SURESI = 1166;      /* 6 × 1.166 ≈ 7,0 saniye */
+  var TOPLAM = SAHNELER.length * SAHNE_SURESI;
+
+  var slaytlar = kap.querySelectorAll(".splash-slide");
+  var etiketEl = document.getElementById("splash-scene");
+  var barEl = document.getElementById("splash-bar");
+  var gecBtn = document.getElementById("splash-skip");
+  var sesBtn = document.getElementById("splash-ses");
+
+  var kapandi = false;
+  var sahne = 0;
+  var sahneTimer = null;
+  var kapatTimer = null;
+
+  /* ── KAPANIŞ ──────────────────────────────────────────────────── */
+  function kapat(aninda) {
+    if (kapandi) return;
+    kapandi = true;
+    try { clearInterval(sahneTimer); } catch (e) {}
+    try { clearTimeout(kapatTimer); } catch (e) {}
+    muzigiKes();
+
+    /* İlk kare arkada hazır olsun — beyaz/siyah boşluk olmasın */
+    var ekran = document.getElementById("screen");
+    if (ekran && ekran.innerHTML.length < 200) {
+      try {
+        var hedef = (typeof state !== "undefined" && state && state.screen) || "home";
+        var fn = (window.SCREEN_MAP && window.SCREEN_MAP[hedef]) || window.renderHome;
+        if (typeof fn === "function") {
+          ekran.innerHTML = fn();
+          var isk = document.getElementById("ilk-iskelet");
+          if (isk && isk.parentNode) isk.parentNode.removeChild(isk);
+        }
+      } catch (e) {}
+    }
+
+    /* "gösterildi" işaretini YALNIZCA splash gerçekten göründüyse koy */
+    try { localStorage.setItem(ATLA_ANAHTAR, "1"); } catch (e) {}
+
+    kap.classList.add("hide");
+    setTimeout(function () {
+      if (kap.parentNode) kap.remove();
+      /* modülleri şimdi hızla yükle */
+      try {
+        if (typeof window.__nurdisModulleriBaslat === "function") window.__nurdisModulleriBaslat();
+      } catch (e) {}
+    }, aninda ? 260 : 480);
+  }
+
+  /* ── SAHNE GEÇİŞİ ─────────────────────────────────────────────── */
+  function sahneGoster(i) {
+    if (kapandi) return;
+    sahne = i;
+    for (var k = 0; k < slaytlar.length; k++) slaytlar[k].classList.remove("active", "zoom");
+
+    var el = slaytlar[i];
+    if (el) {
+      /* görseli TALEP ANINDA yükle — hepsini baştan indirmeyelim */
+      if (!el.style.backgroundImage) {
+        el.style.backgroundImage = "url('" + SAHNELER[i].dosya + "')";
+      }
+      /* iki kare bekle: arka plan boyansın, sonra geçiş animasyonu */
+      void el.offsetWidth;
+      el.classList.add("active");
+      if (i > 0) el.classList.add("zoom");
+    }
+
+    /* etiket */
+    if (etiketEl) {
+      etiketEl.classList.remove("gorunur");
+      (function (idx) {
+        setTimeout(function () {
+          if (kapandi) return;
+          etiketEl.innerHTML = SAHNELER[idx].etiket +
+            "<small>" + SAHNELER[idx].alt + "</small>";
+          etiketEl.classList.add("gorunur");
+        }, 60);
+      })(i);
+    }
+
+    /* ilerleme çubuğu */
+    if (barEl) barEl.style.width = Math.round(((i + 1) / SAHNELER.length) * 100) + "%";
+
+    /* sıradaki sahne görselini önceden çek (geçiş takılmasın) */
+    if (i + 1 < SAHNELER.length) {
+      var on = new Image();
+      on.src = SAHNELER[i + 1].dosya;
+      var ileriEl = slaytlar[i + 1];
+      if (ileriEl && !ileriEl.style.backgroundImage) {
+        ileriEl.style.backgroundImage = "url('" + SAHNELER[i + 1].dosya + "')";
+      }
+    }
+
+    if (i + 1 < SAHNELER.length) {
+      sahneTimer = setTimeout(function () { sahneGoster(i + 1); }, SAHNE_SURESI);
+    }
+  }
+
+  /* ── MÜZİK — AÇILIŞ FANFARI ───────────────────────────────────────
+     Web Audio ile üretilir; hiçbir ses dosyası indirilmez (0 KB).
+     C majör arpej + yükselen melodi + pad + chime = "açılış" hissi. */
+  var audioCtx = null, oscKayit = [], anaGain = null, muzikBasladi = false;
+
+  function muzikBaslat() {
+    if (muzikBasladi || kapandi) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      muzikBasladi = true;
+
+      anaGain = audioCtx.createGain();
+      anaGain.gain.value = 0.9;
+      anaGain.connect(audioCtx.destination);
+      var t = audioCtx.currentTime;
+      var K = function (o) { oscKayit.push(o); return o; };
+
+      /* melodi — zamanlama 7 saniyeye yayıldı */
+      var melodi = [
+        { f: 523.25, s: 0.00, d: 0.55 },  /* C5  */
+        { f: 659.25, s: 0.16, d: 0.55 },  /* E5  */
+        { f: 783.99, s: 0.32, d: 0.55 },  /* G5  */
+        { f: 1046.5, s: 0.50, d: 0.95 },  /* C6  */
+        { f: 880.00, s: 1.35, d: 0.50 },  /* A5  */
+        { f: 783.99, s: 1.75, d: 0.45 },  /* G5  */
+        { f: 698.46, s: 2.15, d: 0.55 },  /* F5  */
+        { f: 659.25, s: 2.65, d: 0.50 },  /* E5  */
+        { f: 587.33, s: 3.25, d: 0.50 },  /* D5  */
+        { f: 523.25, s: 3.70, d: 0.65 },  /* C5  */
+        { f: 587.33, s: 4.30, d: 0.40 },  /* D5  */
+        { f: 659.25, s: 4.65, d: 0.50 },  /* E5  */
+        { f: 698.46, s: 5.15, d: 0.45 },  /* F5  */
+        { f: 783.99, s: 5.55, d: 0.45 },  /* G5  */
+        { f: 880.00, s: 5.95, d: 0.40 },  /* A5  */
+        { f: 1046.5, s: 6.30, d: 1.20 }   /* C6 final */
+      ];
+
+      melodi.forEach(function (n) {
+        var o = K(audioCtx.createOscillator());
+        var g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.value = n.f;
+        g.gain.setValueAtTime(0, t + n.s);
+        g.gain.linearRampToValueAtTime(0.13, t + n.s + 0.025);
+        g.gain.setValueAtTime(0.11, t + n.s + n.d * 0.4);
+        g.gain.exponentialRampToValueAtTime(0.001, t + n.s + n.d);
+        o.connect(g); g.connect(anaGain);
+        o.start(t + n.s); o.stop(t + n.s + n.d + 0.05);
+
+        /* oktav üstü ince parlaklık */
+        var o2 = K(audioCtx.createOscillator());
+        var g2 = audioCtx.createGain();
+        o2.type = "triangle";
+        o2.frequency.value = n.f * 2;
+        g2.gain.setValueAtTime(0, t + n.s);
+        g2.gain.linearRampToValueAtTime(0.022, t + n.s + 0.03);
+        g2.gain.exponentialRampToValueAtTime(0.001, t + n.s + n.d * 0.7);
+        o2.connect(g2); g2.connect(anaGain);
+        o2.start(t + n.s); o2.stop(t + n.s + n.d + 0.05);
+      });
+
+      /* pad — C majör akor, 7 sn boyunca */
+      [261.63, 329.63, 392.00].forEach(function (f) {
+        var o = K(audioCtx.createOscillator());
+        var g = audioCtx.createGain();
+        o.type = "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.028, t + 1.4);
+        g.gain.setValueAtTime(0.028, t + 5.6);
+        g.gain.linearRampToValueAtTime(0, t + 7.0);
+        o.connect(g); g.connect(anaGain);
+        o.start(t); o.stop(t + 7.1);
+      });
+
+      /* chime — parlak dokunuşlar */
+      [{ f: 2093, s: 0.5 }, { f: 1568, s: 2.1 }, { f: 1760, s: 4.4 }, { f: 2093, s: 6.3 }]
+        .forEach(function (c) {
+          var o = K(audioCtx.createOscillator());
+          var g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.value = c.f;
+          g.gain.setValueAtTime(0.055, t + c.s);
+          g.gain.exponentialRampToValueAtTime(0.001, t + c.s + 1.0);
+          o.connect(g); g.connect(anaGain);
+          o.start(t + c.s); o.stop(t + c.s + 1.1);
+        });
+
+      if (sesBtn) sesBtn.textContent = "🔊 Ses açık";
+    } catch (e) { /* ses çalınamazsa splash sessiz devam eder */ }
+  }
+
+  function muzigiKes() {
+    try {
+      if (anaGain && audioCtx) {
+        anaGain.gain.cancelScheduledValues(0);
+        anaGain.gain.setValueAtTime(0, audioCtx.currentTime);
+      }
+    } catch (e) {}
+    try {
+      oscKayit.forEach(function (o) { try { o.stop(0); } catch (e) {} try { o.disconnect(); } catch (e) {} });
+      oscKayit = [];
+    } catch (e) {}
+    try {
+      if (audioCtx && audioCtx.state !== "closed") audioCtx.close();
+      audioCtx = null;
+    } catch (e) {}
+  }
+
+  /* ── BAŞLAT ───────────────────────────────────────────────────── */
+  sahneGoster(0);
+
+  /* 7 saniye sonra kendiliğinden kapan */
+  kapatTimer = setTimeout(function () { kapat(false); }, TOPLAM + 120);
+
+  /* "Geç" → anında kapan, müzik kesilir */
+  if (gecBtn) {
+    gecBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      kapat(true);
+    });
+  }
+
+  /* Splash'in herhangi bir yerine dokunmak da atlar */
+  kap.addEventListener("click", function () { kapat(true); });
+
+  /* Ses düğmesi — splash KAPANMAZ, sadece müzik başlar */
+  if (sesBtn) {
+    sesBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (muzikBasladi) { muzigiKes(); muzikBasladi = false; sesBtn.textContent = "🔇 Ses"; }
+      else { muzikBasladi = false; muzikBaslat(); }
+    });
+  }
+
+  /* Tarayıcı otomatik çalmaya izin verdiyse müziği hemen başlat */
   try {
-    if (localStorage.getItem(ATLA_ANAHTAR) === "1") {
-      /* Bu oturumda zaten gösterildi → splash DOM'dan hemen kaldır.
-         (CSS yüzünden kısa bir an görünmemesi için anında silinir.) */
-      var esk = document.getElementById("splash-screen");
-      if (esk && esk.parentNode) esk.parentNode.removeChild(esk);
-      return;
+    var AC0 = window.AudioContext || window.webkitAudioContext;
+    if (AC0) {
+      var test = new AC0();
+      if (test.state === "running") { try { test.close(); } catch (e) {} muzikBaslat(); }
+      else { try { test.close(); } catch (e) {} }
     }
   } catch (e) {}
 
-  var splashClosed = false;
-  var currentSlide = 0;
-  var totalSlides = 6;
+  /* İlk kullanıcı dokunuşunda müziği başlatmayı dene (tek deneme) */
+  var ilkDokunus = function () {
+    document.removeEventListener("touchstart", ilkDokunus);
+    document.removeEventListener("click", ilkDokunus);
+    if (!kapandi && !muzikBasladi) muzikBaslat();
+  };
+  document.addEventListener("touchstart", ilkDokunus, { passive: true });
+  document.addEventListener("click", ilkDokunus);
 
-  /* ═══════════════════════════════════════════════════════════════
-     SAHNE AKIŞI — KULLANICI İSTEĞİ (24 Temmuz 2026)
-     "Uzaydan Dünya'ya, ordan Türkiye'ye, ordan Mardin'e,
-      ordan TOKİ'ye, ordan kliniğe"
-
-       1) splash-1-space.webp      → Uzaydan Dünya'ya
-       2) splash-3-turkey.jpg      → Türkiye
-       3) splash-4-mardin.jpg      → Mardin
-       4) splash-5-toki.jpg        → Kızıltepe TOKİ
-       5) splash-6-clinic.jpg      → Kliniğimiz
-       6) splash-7-door.webp       → Hoş geldiniz
-
-     ⚠️ Sahne sayısı = DOM'daki .splash-slide sayısı = görsel sayısı
-        ÜÇÜ EŞİT OLMAZSA SLASH TAKILIR. Sayı değiştirirken üçünü
-        birlikte güncelleyin.
-     ═══════════════════════════════════════════════════════════════ */
-  var sceneLabels = [
-    "Uzaydan Dünya'ya",
-    'Türkiye',
-    'Mardin',
-    'Kızıltepe TOKİ',
-    'Kliniğimiz',
-    'Hoş geldiniz'
-  ];
-
-
-  /* =====================================================================
-     "GEÇ" → ANINDA KAPAN (v65)
-     ---------------------------------------------------------------------
-     KULLANICI İSTEĞİ: "Hazırlanıyor ekranı çıkmasın, sadece splash kalsın,
-     geç deyince hemen açılsın, müzik de kesilsin."
-
-     ESKİ DAVRANIŞ (kaldırıldı): Geç'e basınca uygulama henüz çizilmemişse
-     splash kaybolmuyor, yerine "Hazırlanıyor…" yazan ayrı bir markalı
-     bekleme ekranı geliyordu. Kullanıcı iki aşamalı bekleme görüyordu.
-
-     YENİ DAVRANIŞ:
-       1) Geç / dokunma → splash 180 ms içinde kaybolur, HİÇBİR ara ekran yok
-       2) Müzik anında kesilir (AudioContext.close + tüm osilatörler durur)
-       3) Uygulama çizilmemişse splash'in arkasında zaten hazırlanıyor olur;
-          splash saydamlaşarak kaybolduğu için boş ekran görünmez
-     ===================================================================== */
-  /* ═══════════════════════════════════════════════════════════════
-     BEYAZ EKRAN — KESİN ÇÖZÜM (v76)
-     ═══════════════════════════════════════════════════════════════
-     KULLANICI: "Geç tuşuna basınca ekran beyazda bekliyor."
-
-     ÖNCEKİ DENEME YETMEDİ çünkü:
-       • render() hazır olduğunda bile ekran boyanana kadar bir kare
-         BOŞ görünebiliyor (tarayıcı repaint gecikmesi).
-       • iOS'ta ağır DOM kurulumu sırasında tarayıcı beyaz kare atar.
-
-     KESİN ÇÖZÜM — 3 katman:
-       1) İLK ANDAN İTİBAREN ARKA PLAN BOYALI
-          body/html zaten açık mavi gradyan. Splash kalkınca da ekran
-          BEYAZ OLMAZ, marka renginde kalır.
-       2) SPLASH "ANINDA" DEĞİL, EKRAN HAZIRKEN KALKAR
-          Önce gerçek ekran çizilir, BİR SONRAKİ KAREDE (double
-          requestAnimationFrame) splash kaldırılır. Böylece splash
-          kalktığı anda arkada dolu ekran vardır — boşluk imkânsız.
-       3) EKRAN HAZIR DEĞİLSE YÜKLEME EKRANI
-          Yine de çizilemezse #screen'e markalı yükleme ekranı konur;
-          arka plan da marka rengi olduğu için beyazlık görülmez.
-     ═══════════════════════════════════════════════════════════════ */
-
-  /* Uygulama çizildi mi? */
-  function ekranHazirMi() {
-    var el = document.getElementById("screen");
-    return !!(el && el.innerHTML && el.innerHTML.length > 300);
-  }
-
-  /* Çizimi dene (render + SCREEN_MAP hazır olmalı) */
-  function gercekEkraniCiz() {
-    try {
-      if (typeof render === "function" &&
-          typeof SCREEN_MAP !== "undefined" && SCREEN_MAP) {
-        render();
-        return true;
-      }
-    } catch (e) {}
-    return false;
-  }
-
-  /* Markalı yükleme ekranı — beyaz DEĞİL, arka plan marka renginde */
-  function yuklemeGoster() {
-    var el = document.getElementById("screen");
-    if (!el || ekranHazirMi()) return;
-    el.innerHTML =
-      '<div style="min-height:78vh;display:flex;flex-direction:column;' +
-      'align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;">' +
-      '<img src="icon-192.png" alt="" style="width:66px;height:66px;border-radius:17px;' +
-      'box-shadow:0 6px 22px rgba(14,124,91,.22);" />' +
-      '<p style="font-size:16px;font-weight:800;color:#0E7C5B;margin:0;letter-spacing:.02em;">' +
-      'Nur Diş &amp; Dental Klinik</p>' +
-      '<p style="font-size:12.5px;color:#5A8794;margin:0;">Gülümsemenin adresi</p>' +
-      '<div style="width:130px;height:4px;border-radius:99px;background:rgba(14,124,91,.14);' +
-      'overflow:hidden;margin-top:4px;">' +
-      '<div style="width:42%;height:100%;background:#0E7C5B;border-radius:99px;' +
-      'animation:splashYukle 1.15s ease-in-out infinite;"></div></div>' +
-      '</div>';
-  }
-
-  /* Hazır olana kadar bekle; hazır olunca çağrılan fonksiyonu çalıştır */
-  function hazirOlunca(cb, dnm) {
-    dnm = dnm || 0;
-    if (gercekEkraniCiz()) { if (cb) cb(); return; }
-    if (dnm > 60) { if (cb) cb(); return; }      /* ~7.5 sn sonra yine de devam */
-    setTimeout(function () { hazirOlunca(cb, dnm + 1); }, 125);
-  }
-
-  function splashKaldir(splash, hizli) {
-    if (!splash) return;
-    splash.classList.add('hide');
-    setTimeout(function () { if (splash.parentNode) splash.remove(); }, hizli ? 140 : 400);
-  }
-
-  function closeSplash() {
-    if (splashClosed) return;
-    splashClosed = true;
-
-    /* İlk ziyaret işareti (bir daha gösterme) */
-    try { localStorage.setItem(ATLA_ANAHTAR, "1"); } catch (e) {}
-
-    /* 1) MÜZİK ANINDA KESİLSİN */
-    muzigiKes();
-
-    /* 2) Slayt döngüsünü durdur */
-    if (window.__splashInterval) {
-      clearInterval(window.__splashInterval);
-      window.__splashInterval = null;
-    }
-    if (window.__splashTimeout) {
-      clearTimeout(window.__splashTimeout);
-      window.__splashTimeout = null;
-    }
-
-    var splash = document.getElementById('splash-screen');
-
-    /* 3) EKRANI HAZIRLA, SONRA SPLASH'İ KALDIR.
-          Sıra önemli: önce çiz → bir kare bekle → sonra kaldır.
-          Böylece splash kaybolduğu ANDA arkada dolu ekran olur. */
-    hazirOlunca(function () {
-      /* Çizim tamamlandı. Ekran hâlâ boşsa markalı yükleme ekranı koy. */
-      if (!ekranHazirMi()) yuklemeGoster();
-
-      /* İKİ KARE BEKLE: tarayıcı yeni içeriği boyasın, ondan sonra
-         splash'i kaldır. Tek kare yeterli değil (iOS'ta boyama gecikir). */
-      var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
-      raf(function () {
-        raf(function () {
-          /* Splash yoksa (zaten kaldırılmış) çık */
-          if (!splash || !splash.parentNode) return;
-
-          /* Arka planın marka renginde olduğundan EMİN OL — beyazlık olmasın */
-          try {
-            var lg = "linear-gradient(160deg,#EDF9FC 0%,#E1F3FA 45%,#D8EFF7 100%)";
-            document.body.style.background = lg;
-            document.documentElement.style.background = lg;
-            document.body.style.backgroundAttachment = "fixed";
-          } catch (e) {}
-
-          splash.classList.add('hide');
-          setTimeout(function () {
-            if (splash.parentNode) splash.remove();
-          }, 130);
-        });
-      });
-    }, 0);
-  }
-
-  /* ═══════════════════════════════════════════════════════════════
-     MÜZİK KESME
-     ───────────────────────────────────────────────────────────────
-     "Geç"e basılınca müzik ANINDA kesilmeli; splash kapandıktan
-     sonra da piyano melodisi çalmamalı. Tüm osilatörler durdurulur
-     ve AudioContext tamamen kapatılır.
-     ═══════════════════════════════════════════════════════════════ */
-  function muzigiKes() {
-    /* (a) Ana ses düğümünü sıfırla — çalan her sesi ANINDA keser */
-    try {
-      var anaGain = window.__splashAnaGain;
-      var c0 = window.__splashAudioCtx;
-      if (anaGain && c0) {
-        try {
-          anaGain.gain.cancelScheduledValues(0);
-          anaGain.gain.value = 0;
-          anaGain.gain.setValueAtTime(0, c0.currentTime);
-        } catch (e) {}
-      }
-    } catch (e) {}
-
-    /* (b) Kayıtlı osilatörleri sustur */
-    try {
-      (window.__splashOsc || []).forEach(function (o) {
-        try { o.stop(0); } catch (e) {}
-        try { o.disconnect(); } catch (e) {}
-      });
-      window.__splashOsc = [];
-    } catch (e) {}
-
-    /* (c) Ses düğümünü kapat */
-    try {
-      var c = window.__splashAudioCtx;
-      if (c && c.state !== 'closed') { try { c.close(); } catch (e) {} }
-      window.__splashAudioCtx = null;
-    } catch (e) {}
-
-    /* (d) Müziği başlatan bekleyen dinleyicileri kaldır */
-    try {
-      if (window.__splashResume) {
-        document.removeEventListener('click', window.__splashResume);
-        document.removeEventListener('touchstart', window.__splashResume);
-        window.__splashResume = null;
-      }
-    } catch (e) {}
-  }
-
-  window.__splashMuzikKes = muzigiKes;
-
-  // "Geç" butonu
-  var skipBtn = document.getElementById('splash-skip');
-  if (skipBtn) {
-    skipBtn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      closeSplash();
-    });
-  }
-
-  // Slayt gösterisi - OTOMATIK BAŞLAR
-  var slides = document.querySelectorAll('.splash-slide');
-  var sceneLabel = document.getElementById('splash-scene');
-  var bar = document.getElementById('splash-bar');
-  if (slides[0]) slides[0].classList.add('active');
-  if (bar) bar.style.width = (1/totalSlides*100) + '%';
-
-  var slideInterval = setInterval(function() {
-    setTimeout(function(){ if (typeof ceviriUygula === 'function') { try { ceviriUygula(document.body); } catch(e){} } }, 60);
-    if (splashClosed) { clearInterval(slideInterval); return; }
-    if (currentSlide < totalSlides - 1) {
-      slides[currentSlide].classList.remove('active');
-      currentSlide++;
-      slides[currentSlide].classList.add('active');
-      if (sceneLabel) sceneLabel.textContent = sceneLabels[currentSlide];
-      if (bar) bar.style.width = ((currentSlide+1)/totalSlides*100) + '%';
-    }
-  }, 1100);
-  window.__splashInterval = slideInterval;
-
-  /* ═══════════════════════════════════════════════════════════════
-     7 SANİYE SAYACI — İLK BOYAMADAN BAŞLAR (v80)
-     ───────────────────────────────────────────────────────────────
-     ÖNCEKİ SORUN: sayaç script çalışır çalışmaz başlıyordu. Sayfa
-     1-2 saniyede yüklendiği için kullanıcı 7 değil 5 saniye görüyordu.
-     ÇÖZÜM: sayaç, splash EKRANA İLK ÇİZİLDİĞİ anda başlar.
-     ═══════════════════════════════════════════════════════════════ */
-  (function sayaciBaslat() {
-    var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
-    raf(function () {
-      raf(function () {
-        if (splashClosed) return;
-        window.__splashBasladi = Date.now();
-        window.__splashTimeout = setTimeout(closeSplash, 7000);
-      });
-    });
-  })();
-
-  // Dokunma ile atla
-  var splash = document.getElementById('splash-screen');
-  if (splash) {
-    splash.addEventListener('click', closeSplash);
-    splash.addEventListener('touchstart', closeSplash);
-  }
-
-  /* MÜZİK — tarayıcı izin verirse otomatik başlar.
-     NOT: AudioContext window.__splashAudioCtx'e, osilatörler
-     window.__splashOsc'e kaydedilir; böylece "Geç" denince
-     muzigiKes() hepsini anında susturup ses düğümünü kapatabilir. */
-  try {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      var ctx = new AC();
-      window.__splashAudioCtx = ctx;
-      if (ctx.state === 'suspended') {
-        /* Tarayıcı otomatik çalmayı engelledi → ilk dokunuşta başlat.
-           "Geç" butonuna basıldığında da bu dinleyici tetiklenir ama
-           closeSplash önce çalışıp splashClosed=true yaptığı için
-           müzik başlamaz (aşağıdaki kontrol). */
-        var resume = function () {
-          document.removeEventListener('click', resume);
-          document.removeEventListener('touchstart', resume);
-          window.__splashResume = null;
-          if (splashClosed) return;          /* splash kapandıysa müzik başlatma */
-          try { ctx.resume(); } catch (e) {}
-          startSplashMusic(ctx);
-        };
-        window.__splashResume = resume;
-        document.addEventListener('click', resume);
-        document.addEventListener('touchstart', resume);
-
-        /* ═══════════════════════════════════════════════════════
-           MÜZİK BUTONU (v80)
-           ───────────────────────────────────────────────────────
-           Mobil tarayıcılar (özellikle iOS Safari) kullanıcı
-           dokunmadan ses çalmaya izin VERMEZ. Bu yüzden müzik
-           kendiliğinden başlamıyordu.
-
-           ÇÖZÜM: splash'in altında küçük "🔊 Müziği aç" butonu
-           görünür. Dokununca müzik başlar, splash KAPANMAZ.
-           "Geç" ayrı buton — o hemen kapatır ve müziği keser.
-           ═══════════════════════════════════════════════════════ */
-        try {
-          var mb = document.createElement('button');
-          mb.id = 'splash-muzik-btn';
-          mb.type = 'button';
-          mb.textContent = '🔊 Müziği aç';
-          mb.setAttribute('style',
-            'position:absolute;bottom:76px;left:50%;transform:translateX(-50%);' +
-            'background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);' +
-            'color:#fff;font-family:inherit;font-size:11.5px;font-weight:700;' +
-            'letter-spacing:.03em;padding:8px 16px;border-radius:99px;cursor:pointer;' +
-            'backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:100001;');
-          mb.addEventListener('click', function (ev) {
-            ev.stopPropagation();          /* splash KAPANMASIN */
-            ev.preventDefault();
-            if (splashClosed) return;
-            try { ctx.resume(); } catch (e) {}
-            startSplashMusic(ctx);
-            mb.remove();
-          });
-          mb.addEventListener('touchstart', function (ev) {
-            ev.stopPropagation();          /* dokunma splash'e gitmesin */
-          }, { passive: true });
-          var kapEl = document.getElementById('splash-screen');
-          if (kapEl) kapEl.appendChild(mb);
-        } catch (e) {}
-      } else {
-        /* Tarayıcı otomatik çalmaya izin verdi → buton gerekmez */
-        startSplashMusic(ctx);
-        var mbb = document.getElementById('splash-muzik-btn');
-        if (mbb && mbb.parentNode) mbb.parentNode.removeChild(mbb);
-      }
-    }
-  } catch(e) {}
-
-  function startSplashMusic(ctx) {
-    if (ctx._started || splashClosed) return;
-    ctx._started = true;
-    if (!window.__splashOsc) window.__splashOsc = [];
-    var KAYDET = function (o) { window.__splashOsc.push(o); return o; };
-    /* TÜM sesler bu ana gain üzerinden geçer → tek hamlede susdurulabilir */
-    var anaGain = ctx.createGain();
-    anaGain.gain.value = 1;
-    anaGain.connect(ctx.destination);
-    window.__splashAnaGain = anaGain;
-    var HEDEF = anaGain;
-    var t = ctx.currentTime;
-    // Güzel piyano benzeri melodi - C majör arpej + melodi
-    var melody = [
-      // Arpej giriş (yumuşak, akan)
-      {f:523.25, s:0.0, d:0.6},  // C5
-      {f:659.25, s:0.15, d:0.5}, // E5
-      {f:783.99, s:0.3, d:0.5},  // G5
-      {f:1046.5, s:0.5, d:0.8},  // C6
-      // Melodi (duygusal, sıcak)
-      {f:880.0, s:1.3, d:0.5},   // A5
-      {f:783.99, s:1.7, d:0.4},  // G5
-      {f:698.46, s:2.1, d:0.6},  // F5
-      {f:659.25, s:2.6, d:0.5},  // E5
-      // Orta bölüm (huzur)
-      {f:587.33, s:3.2, d:0.5},  // D5
-      {f:523.25, s:3.6, d:0.6},  // C5
-      {f:587.33, s:4.1, d:0.4},  // D5
-      {f:659.25, s:4.4, d:0.5},  // E5
-      // Final (çözüm, yükseliş)
-      {f:698.46, s:5.0, d:0.4},  // F5
-      {f:783.99, s:5.3, d:0.5},  // G5
-      {f:880.0, s:5.7, d:0.4},   // A5
-      {f:1046.5, s:6.0, d:1.0},  // C6 (uzun final)
-    ];
-    melody.forEach(function(n) {
-      // Ana ton (piyano benzeri - sine + hafif triangle karışımı)
-      var osc = KAYDET(ctx.createOscillator());
-      var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = n.f;
-      gain.gain.setValueAtTime(0, t + n.s);
-      gain.gain.linearRampToValueAtTime(0.12, t + n.s + 0.03);
-      gain.gain.setValueAtTime(0.10, t + n.s + n.d * 0.4);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + n.s + n.d);
-      osc.connect(gain); gain.connect(HEDEF);
-      osc.start(t + n.s); osc.stop(t + n.s + n.d + 0.05);
-      // Harmonik (oktav üstü, çok hafif)
-      var osc2 = KAYDET(ctx.createOscillator());
-      var gain2 = ctx.createGain();
-      osc2.type = 'triangle';
-      osc2.frequency.value = n.f * 2;
-      gain2.gain.setValueAtTime(0, t + n.s);
-      gain2.gain.linearRampToValueAtTime(0.02, t + n.s + 0.03);
-      gain2.gain.exponentialRampToValueAtTime(0.001, t + n.s + n.d * 0.7);
-      osc2.connect(gain2); gain2.connect(HEDEF);
-      osc2.start(t + n.s); osc2.stop(t + n.s + n.d + 0.05);
-    });
-    // Pad (arka plan ambiyans - C majör akor)
-    [261.63, 329.63, 392.00].forEach(function(freq) {
-      var osc = KAYDET(ctx.createOscillator());
-      var gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.025, t + 1.5);
-      gain.gain.setValueAtTime(0.025, t + 5.5);
-      gain.gain.linearRampToValueAtTime(0, t + 7);
-      osc.connect(gain); gain.connect(HEDEF);
-      osc.start(t); osc.stop(t + 7.1);
-    });
-    // Chime (parlak dokunuşlar)
-    [{f:2093, s:0.5}, {f:1568, s:2.1}, {f:1760, s:4.4}, {f:2093, s:6.0}].forEach(function(c) {
-      var osc = KAYDET(ctx.createOscillator());
-      var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = c.f;
-      gain.gain.setValueAtTime(0.05, t + c.s);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + c.s + 1.0);
-      osc.connect(gain); gain.connect(HEDEF);
-      osc.start(t + c.s); osc.stop(t + c.s + 1.1);
-    });
-  }
+  /* Dışa aç (test için) */
+  window.__splashDurum = function () {
+    return { kapandi: kapandi, sahne: sahne, toplamSahne: SAHNELER.length, muzik: muzikBasladi };
+  };
 })();

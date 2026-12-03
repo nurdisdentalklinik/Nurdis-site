@@ -34,39 +34,24 @@
   /* v74 — SADECE 5 SAHNE (kullanıcı: uzaydan dünyaya → Türkiye → Mardin
      → klinik). Önce 7 görselin tamamı indiriliyordu; splash ağırlaşıyordu.
      Artık yalnız 5. görsel yükleniyor, süre kısaldı. */
-  var SPLASH_GORSELLERI = [
-    "splash-1-space.webp",      /* s1: Uzaydan Dünya'ya */
-    "splash-3-turkey.jpg",      /* s2: Türkiye */
-    "splash-4-mardin.jpg",      /* s3: Mardin */
-    "splash-5-toki.jpg",        /* s4: Kızıltepe TOKİ */
-    "splash-6-clinic.jpg",      /* s5: Kliniğimiz */
-    "splash-7-door.webp"        /* s6: Hoş geldiniz */
-  ];
+  /* ══════════════════════════════════════════════════════════════
+     v102 — SPLASH GÖRSEL YÜKLEMESİ KALDIRILDI
+     ──────────────────────────────────────────────────────────────
+     SORUN: Bu dosya splash görsellerini KENDİ sırasıyla atıyordu
+     (1-space, 3-turkey, 4-mardin, 5-toki, 6-clinic, 7-door).
+     v102'de splash.js sahne sırasını yönetiyor
+     (1-space, 2-continents, 3-turkey, 4-mardin, 5-toki, 6-clinic).
+     İkisi çakışınca ETİKET ile GÖRSEL uyuşmuyordu:
+     etiket "MARDİN" yazarken TOKİ fotoğrafı görünüyordu.
 
-  /* ---- 1) Splash: yalnizca 1. gorsel basta, digerleri sirayla ---- */
+     ÇÖZÜM: Buradaki splash kodu tamamen kaldırıldı.
+     Splash görsellerini artık YALNIZCA js/splash.js yükler.
+     ══════════════════════════════════════════════════════════════ */
+  var SPLASH_GORSELLERI = [];   /* v102: boş — splash.js yönetiyor */
+
   function splashGorselleriniYukle() {
-    /* v79 — SPLASH GERİ AÇILDI. 6 sahne sırayla yükleniyor:
-       uzay → Türkiye → Mardin → TOKİ → klinik → kapı
-       (v77'de splash kapalıyken bu fonksiyon boştu) */
-    var kap = document.getElementById("splash-screen");
-    if (!kap) return;
-    var slaytlar = kap.querySelectorAll(".splash-slide");
-    if (!slaytlar.length) return;
-
-    /* 2..6 slaytların arka planını temizle (CSS'te tanimli) */
-    for (var k = 1; k < slaytlar.length; k++) {
-      slaytlar[k].style.backgroundImage = "none";
-    }
-
-    var i = 1;
-    function siradaki() {
-      if (i >= SPLASH_GORSELLERI.length) return;
-      if (!document.getElementById("splash-screen")) return;   /* splash kapandi */
-      if (slaytlar[i]) slaytlar[i].style.backgroundImage = "url('" + SPLASH_GORSELLERI[i] + "')";
-      i++;
-      setTimeout(siradaki, 240);
-    }
-    setTimeout(siradaki, 320);
+    /* v102: NO-OP. Sahne görsellerini js/splash.js talep anında yükler. */
+    return;
   }
 
   /* ---- 2) Ekran bazli gorsel on yukleme (prefetch) ---- */

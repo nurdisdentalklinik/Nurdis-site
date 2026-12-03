@@ -91,8 +91,13 @@
     setTimeout(sonraki, 30);
   };
 
-  /* Emniyet supabı: core.js kancayı çağırmazsa kendiliğinden başla. */
-  setTimeout(window.__nurdisModulleriBaslat, 1200);
+  /* v102 — SPLASH VARKEN
+     Splash ekranı 7 saniye görünüyor. Modülleri hemen yüklersek
+     kullanıcı splash'i izlerken arka planda her şey hazır olur —
+     splash kapanınca uygulama ANINDA çalışır (bekleme yok).
+     Splash yoksa (tekrar gelen ziyaretçi) 900 ms sonra başlar. */
+  var splashVar = !!document.getElementById("splash-screen");
+  setTimeout(window.__nurdisModulleriBaslat, splashVar ? 2600 : 900);
 
   window.__nurdisModulDurum = function () {
     return { basladi: basladi, istenen: i, biten: biten, toplam: MODULLER.length };
