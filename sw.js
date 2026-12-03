@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v96";
+const CACHE_VERSION = "v97";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json",
@@ -14,6 +14,9 @@ const ASSETS = [
   "./js/ekran.js", "./js/kargo.js", "./js/hesap.js", "./js/iade.js", "./js/magaza-ek.js", "./js/hesap-sil.js", "./js/medya.js", "./js/doktorlar.js", "./js/magaza.js", "./js/magaza-ai.js", "./js/recete.js", "./js/senkron.js", "./js/portal.js", "./js/firebase.js",
   "./doctor-photo.webp", "./clinic-hero.webp", "./whitening-before-after.webp",
   "./treatment-process.webp", "./info-toothache.webp",
+  /* v97: GERÇEK klinik fotoğrafları (kullanıcının kendi çekimleri) */
+  "./foto/once-sonra-1.webp", "./foto/klinik-ekip.webp", "./foto/klinik-tedavi.webp",
+  "./foto/surec-kanal.webp", "./foto/surec-kamera.webp", "./foto/vaka-oncesi.webp",
   "./screenshot-1-home.png", "./screenshot-2-services.png", "./screenshot-3-booking.png"
 ];
 

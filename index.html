@@ -294,10 +294,13 @@ html,body{margin:0;padding:0;
   .footer-link{background:none;border:none;color:#BCE0EC;font-size:12px;cursor:pointer;padding:2px 0;}
   .footer-phone{color:#fff;font-size:12px;text-align:center;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;}
   .service-detail{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
-  .before-after{display:flex;gap:8px;margin-top:8px;}
-  .before-after > div{flex:1;}
-  .before-after img{width:100%;border-radius:10px;display:block;}
-  .ba-label{font-size:10px;color:var(--muted);display:block;margin-bottom:4px;}
+  /* ÖNCESİ/SONRASI GALERİSİ (v97)
+     Gerçek klinik fotoğrafları farklı en-boy oranlarında geliyor.
+     Hepsi aynı yükseklikte kırpılır → satır bozulmaz, taşma olmaz. */
+  .before-after{display:flex;gap:8px;margin-top:10px;align-items:flex-start;}
+  .before-after > div{flex:1 1 0;min-width:0;box-sizing:border-box;}
+  .before-after img{width:100%;height:150px;object-fit:cover;object-position:center;border-radius:12px;display:block;border:1px solid rgba(11,110,134,.14);background:#F5FAFC;}
+  .ba-label{font-size:9.5px;font-weight:800;color:#0B6E86;display:block;margin-bottom:4px;letter-spacing:.03em;text-transform:uppercase;}
   .video-box{margin-top:10px;}
   .video-placeholder{background:rgba(11,110,134,.06);border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;font-size:22px;color:var(--muted);}
   .video-placeholder span{font-size:11px;display:block;margin-top:6px;}
@@ -544,11 +547,11 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
   <div class="navbar" id="navbar"></div>
 </div>
 <script type="module" src="firebase-init.js?v=92"></script>
-  <script src="js/core.js?v=94"></script>
+  <script src="js/core.js?v=97"></script>
   <script src="js/i18n.js?v=94"></script>
   <script src="js/duyuru.js?v=62"></script>
   <script src="js/guvenlik.js?v=61"></script>
-  <script src="js/donusum.js?v=66"></script>
+  <script src="js/donusum.js?v=97"></script>
   <script src="js/olcum.js?v=95"></script>
   <script src="js/olcum-panel.js?v=92"></script>
   <script src="js/bilgi.js?v=63"></script>

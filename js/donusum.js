@@ -317,6 +317,15 @@ function guvenBolumuHTML() {
 
     </div>
 
+    <!-- GERÇEK KLİNİK FOTOĞRAFLARI (kullanıcının kendi çekimleri) -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;">
+      <img src="foto/klinik-ekip.webp" alt="Nur Diş klinik ekibi tedavi sırasında"
+        loading="lazy" style="width:100%;height:150px;object-fit:cover;object-position:center;border-radius:10px;border:1px solid #C8E6C9;" />
+      <img src="foto/klinik-tedavi.webp" alt="Dt. Ramazan DAĞ tedavi uygularken"
+        loading="lazy" style="width:100%;height:150px;object-fit:cover;object-position:center;border-radius:10px;border:1px solid #C8E6C9;" />
+    </div>
+    <p style="font-size:8.5px;color:#558B2F;margin:5px 0 0;text-align:center;">📷 Kliniğimizden gerçek kareler</p>
+
     <a href="https://www.google.com/maps/search/?api=1&query=Nur+Di%C5%9F+%26+Dental+Klinik+K%C4%B1z%C4%B1ltepe+Mardin"
        target="_blank" rel="noopener"
        style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;
