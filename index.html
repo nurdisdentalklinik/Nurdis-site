@@ -240,7 +240,15 @@ html,body{margin:0;padding:0;
   .btn-primary{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:14px;font-weight:500;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;background:var(--cta);color:#fff;cursor:pointer;transition:transform .1s;}
   .btn-primary:active{transform:scale(.98);}
   .btn-primary:disabled{background:#A0DCEF;opacity:.8;cursor:not-allowed;}
-  .linklike{background:none;border:none;color:var(--tealLight);font-size:13px;font-weight:500;padding:0;cursor:pointer;}
+  /* DOKUNMA HEDEFİ (v96): metin içi linkler 13px kalıyordu, parmakla
+     basmak zordu. Görsel boyut aynı kaldı ama gerçek dokunma alanı
+     44×44 px (Apple HIG / WCAG 2.5.5 önerisi). */
+  .linklike{background:none;border:none;color:var(--tealLight);font-size:14px;font-weight:700;padding:0;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;gap:4px;touch-action:manipulation;border-radius:8px;}
+  .linklike:active{background:rgba(11,110,134,.10);}
+  /* Satır içi küçük linkler (KVKK, "Tüm cihazları gör") için güvenli alan */
+  a[href*="#kvkk"],a[href*="kvkk"]{padding:6px 2px;display:inline-block;min-height:36px;line-height:1.6;}
+  /* Metin içindeki tüm tıklanır öğeler: en az 44px yükseklik */
+  .desc .linklike,.card .linklike{min-height:44px;}
   .field{display:block;margin-bottom:14px;}
   .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;}
   .input, select, textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--glassBorder);background:rgba(255,255,255,.5);color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;outline:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}

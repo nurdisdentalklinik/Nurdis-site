@@ -419,7 +419,7 @@ function cihazlarBandiHTML() {
           <span style="font-size:9.5px;font-weight:700;color:#0D47A1;line-height:1.3;">${escapeHtml((d.name || "").split("(")[0].trim())}</span>
         </div>`).join("")}
     </div>
-    <button class="linklike" style="margin-top:10px;font-size:11px;" data-action="goto" data-screen="devices">
+    <button class="linklike" style="margin-top:8px;font-size:13px;min-height:44px;padding:0 4px;" data-action="goto" data-screen="devices">
       Tüm cihazları gör &rarr;
     </button>
   </div>`;
