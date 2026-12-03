@@ -14,6 +14,9 @@
 /* ---------------- VERİ ---------------- */
 
 const SERVICES = [
+  { id:"acil", name:"Acil Diş Tedavisi", price:"Aynı gün", desc:"Diş ağrısı, kırık diş, şişlik — hemen gelin.", img:"icon-acil.webp", tone:"teal",
+    info:"Ağrı, kırık, apse veya travma durumunda aynı gün muayene edilir; ilk seansta ağrı ve iltihap kontrol altına alınır. Acil durumda beklemeden kliniğe başvurun.",
+    before:null, after:null, video:null, link:"/Nurdis-site/hizmet/acil.html" },
   { id:"muayene", name:"Diş Muayenesi & Kontrol", price:"Ücretsiz", desc:"Genel ağız sağlığı kontrolü ve yönlendirme.", img:"icon-muayene.webp", tone:"teal",
     info:"İlk muayenede ağız içi kontrol edilir, gerekiyorsa röntgen çekilir ve size özel tedavi planı çıkarılır.", before:null, after:null, video:null },
   { id:"temizlik", name:"Diş Temizliği (Detertraj)", price:"900 ₺", desc:"Diş taşı ve leke temizliği, parlatma.", img:"icon-temizlik.webp", tone:"teal",
@@ -674,7 +677,7 @@ function renderHome() {
 
           <!-- TEMEL TEDAVİLER — ilk ekranda görünür, tek tıkla gider -->
           <div style="margin-top:11px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:340px;">
-            ${["Muayene","İmplant","Kanal Tedavisi","Beyazlatma","Zirkonyum"].map(ted => `
+            ${["Acil Diş","Muayene","İmplant","Kanal Tedavisi","Beyazlatma","Zirkonyum"].map(ted => `
               <button data-action="goto" data-screen="services"
                 style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.42);color:#fff;
                 border-radius:14px;padding:5px 11px;font-family:inherit;font-size:10px;font-weight:800;
@@ -831,9 +834,15 @@ function renderServices() {
       } else {
         video = `<div class="video-box"><div class="video-placeholder">▶️<br/><span>Tanıtım videosu yakında eklenecek</span></div></div>`;
       }
+      const sayfaLinki = s.link
+        ? `<a href="${s.link}" data-action="noop" style="display:flex;align-items:center;justify-content:space-between;
+             background:#E8F5F7;border:1px solid #B2DFE5;border-radius:11px;padding:10px 12px;margin:0 0 10px;
+             text-decoration:none;color:#0B6E86;font-size:11.5px;font-weight:800;">
+             📄 Detaylı bilgi sayfasını aç <span style="font-size:13px;">›</span></a>`
+        : "";
       detail = `<div class="service-detail">
         <p class="desc" style="margin-bottom:10px;">${s.info}</p>
-        ${media}${video}
+        ${sayfaLinki}${media}${video}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px;">
           <button class="btn-primary" style="background:#0B6E86;font-size:11.5px;padding:11px;"
             data-action="goto" data-screen="booking">📅 Randevu Al</button>
