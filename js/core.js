@@ -27,7 +27,7 @@ const SERVICES = [
   { id:"beyazlatma", name:"Diş Beyazlatma", price:"3.000 ₺", desc:"Ofis tipi profesyonel beyazlatma.", img:"icon-beyazlatma.webp", tone:"teal",
     info:"Diş minesine zarar vermeyen özel jel ve ışık sistemi ile 1 seansta belirgin fark elde edilir.", before:"foto/beyazlatma-once-sonra.webp", after:null, temsili:true, video:null },
   { id:"implant", name:"İmplant", price:"12.000–18.000 ₺", desc:"Tek dişten tam çeneye implant çözümleri.", img:"icon-implant.webp", tone:"teal",
-    info:"Eksik diş kökünün yerine titanyum vida yerleştirilir, üzerine kalıcı diş yapılır. Süreç ortalama 3-6 ay sürer, ara dönemde geçici diş kullanılır.", before:"foto/temsili-implant.webp", after:null, temsili:true, video:"placeholder" },
+    info:"Eksik diş kökünün yerine titanyum vida yerleştirilir, üzerine kalıcı diş yapılır. Süreç ortalama 3-6 ay sürer, ara dönemde geçici diş kullanılır.", before:"foto/kopru-implant-once-sonra.webp", after:null, birlestirik:true, video:"placeholder" },
   { id:"zirkonyum", name:"Zirkonyum Kaplama", price:"4.500–7.000 ₺ / diş", desc:"Doğal görünümlü, dayanıklı diş kaplaması.", img:"icon-zirkonyum.webp", tone:"blue",
     info:"Diş az miktarda küçültülür, ölçü alınır, zirkonyum kaplama üretilip yapıştırılır. Işığı doğal diş gibi yansıtır.", before:"foto/once-sonra-1.webp", after:null, video:"placeholder" },
   { id:"ortodonti", name:"Ortodonti (Tel Tedavisi)", price:"Muayene sonrası", desc:"Şeffaf plak ve metal braket seçenekleri.", img:"icon-ortodonti.webp", tone:"blue",
@@ -35,7 +35,7 @@ const SERVICES = [
   { id:"seffafplak", name:"Şeffaf Plak", price:"Muayene sonrası", desc:"Görünmez, çıkarılabilir diş düzeltme plakları.", img:"icon-seffafplak.webp", tone:"blue",
     info:"Şeffaf, çıkarılabilir plaklar ile fark edilmeden diş düzeltme yapılır. Günde 20-22 saat takılması önerilir.", before:null, after:null, video:null },
   { id:"kopru", name:"Köprü", price:"4.000–9.000 ₺ / diş", desc:"Eksik dişler için sabit köprü protezi.", img:"icon-kopru.webp", tone:"blue",
-    info:"Eksik dişin iki yanındaki dişler destek alınarak köprü protezi yapılır, sabittir ve çıkarılmaz.", before:"foto/vaka-oncesi.webp", after:null, video:null },
+    info:"Eksik dişin iki yanındaki dişler destek alınarak köprü protezi yapılır, sabittir ve çıkarılmaz.", before:"foto/kopru-implant-once-sonra.webp", after:null, birlestirik:true, video:null },
 ];
 
 const DOCTORS = [
@@ -809,10 +809,19 @@ function renderServices() {
                ℹ️ <b>TEMSİLİ GÖRSEL</b> — tedavinin mantığını göstermek için hazırlanmıştır, kliniğimizin hastası değildir.
              </p>`
           : "";
-        media = temsili + `<div class="before-after">
-          ${s.before ? `<div><span class="ba-label">${s.temsili ? "Öncesi (temsili)" : "Öncesi"}</span><img src="${s.before}" alt="${s.name} — öncesi görsel" loading="lazy" /></div>` : ""}
-          ${s.after ? `<div><span class="ba-label">${s.temsili ? "Sonrası (temsili)" : "Sonrası"}</span><img src="${s.after}" alt="${s.name} — sonrası görsel" loading="lazy" /></div>` : ""}
-        </div>`;
+        /* BİRLEŞİK (öncesi → sonrası tek kare) — TEK SÜTUN, tam genişlik.
+           Çok geniş olan görseli .ba-tek kuralı kırpar (object-fit:cover),
+           yoksa 1684px genişlik 286px'e sıkışıp okunamaz hale geliyor. */
+        if (s.birlestirik && s.before) {
+          media = temsili +
+            `<p class="ba-label" style="margin:0 0 5px;">ÖNCESİ &rarr; SONRASI · gerçek vaka</p>` +
+            `<div class="ba-tek"><img src="${s.before}" alt="${s.name} — öncesi ve sonrası gerçek vaka" loading="lazy" /></div>`;
+        } else {
+          media = temsili + `<div class="before-after">
+            ${s.before ? `<div><span class="ba-label">${s.temsili ? "Öncesi (temsili)" : "Öncesi"}</span><img src="${s.before}" alt="${s.name} — öncesi görsel" loading="lazy" /></div>` : ""}
+            ${s.after ? `<div><span class="ba-label">${s.temsili ? "Sonrası (temsili)" : "Sonrası"}</span><img src="${s.after}" alt="${s.name} — sonrası görsel" loading="lazy" /></div>` : ""}
+          </div>`;
+        }
       }
       const ytUrl = state.serviceVideos[s.id];
       const embed = youtubeEmbedUrl(ytUrl);
