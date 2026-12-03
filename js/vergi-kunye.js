@@ -37,6 +37,29 @@
 /* Levhadaki resmi adres — tek noktadan yönetilir */
 var LEVHA_ADRES = "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
 
+/* ══════════ KLİNİĞİN TAM KOORDİNATI (v100) ══════════
+   Kullanıcıdan alındı: 24 Temmuz 2026 · Kızıltepe/Mardin
+   Google Maps paylaşım linki: https://maps.app.goo.gl/H8o9vxuzhCpWuPsP9
+   Bu iki sayı TÜM harita bağlantılarının, QR kodunun ve yol tarifinin
+   tek kaynağıdır. Adres metni değişse bile konum şaşmaz.            */
+var KLINIK_LAT = 37.228247;
+var KLINIK_LON = 40.626556;
+
+/* Google Maps'te konumu açan link (yol tarifi için kullanılır) */
+function klinikHaritaLinki() {
+  return "https://www.google.com/maps/search/?api=1&query=" + KLINIK_LAT + "," + KLINIK_LON;
+}
+
+/* Yol tarifi (navigasyon) linki — "Yol tarifi al" butonu için */
+function klinikYolTarifiLinki() {
+  return "https://www.google.com/maps/dir/?api=1&destination=" + KLINIK_LAT + "," + KLINIK_LON;
+}
+
+/* Haritada pin göstermek için embed linki (API anahtarı gerekmez) */
+function klinikHaritaEmbedLinki() {
+  return "https://maps.google.com/maps?q=" + KLINIK_LAT + "," + KLINIK_LON + "&z=17&output=embed";
+}
+
 /* Varsayılan künye — vergi levhasındaki bilgiler sabit yazıldı */
 var VARSAYILAN_KUNYE = {
   adSoyad: "RAMAZAN DAĞ",

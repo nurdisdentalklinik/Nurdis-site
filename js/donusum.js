@@ -326,7 +326,7 @@ function guvenBolumuHTML() {
     </div>
     <p style="font-size:8.5px;color:#558B2F;margin:5px 0 0;text-align:center;">📷 Kliniğimizden gerçek kareler</p>
 
-    <a href="https://www.google.com/maps/search/?api=1&query=Nur+Di%C5%9F+%26+Dental+Klinik+K%C4%B1z%C4%B1ltepe+Mardin"
+    <a href="${(typeof klinikHaritaLinki === "function") ? klinikHaritaLinki() : "https://www.google.com/maps/search/?api=1&query=37.228247,40.626556"}"
        target="_blank" rel="noopener"
        style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;
        background:#fff;border:1px solid #A5D6A7;border-radius:10px;padding:9px;text-decoration:none;

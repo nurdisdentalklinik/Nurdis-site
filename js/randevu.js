@@ -21,7 +21,15 @@ const KLINIK_KONUM = {
     } catch (e) {}
     return "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
   },
-  lat: null, lon: null,
+  /* v100: kliniğin TAM koordinatı — tek kaynak js/vergi-kunye.js */
+  get lat() {
+    try { if (typeof KLINIK_LAT === "number") return KLINIK_LAT; } catch (e) {}
+    return 37.228247;
+  },
+  get lon() {
+    try { if (typeof KLINIK_LON === "number") return KLINIK_LON; } catch (e) {}
+    return 40.626556;
+  },
   telefon: "05051050302"
 };
 

@@ -1571,13 +1571,28 @@ function renderCheckout() {
 /* ---------------- ADRES ---------------- */
 
 function renderAddress() {
-  /* Harita sorgusu vergi levhasındaki iş yeri adresinden üretilir (tek kaynak) */
+  /* ══════════ v100: TAM KOORDİNAT (37.228247, 40.626556) ══════════
+     Önce adres METNİ aranıyordu; Google bazen Plaza'yı bulamıyordu.
+     Artık enlem/boylam kullanılıyor → her zaman kliniğin tam kapısı.
+     Tek kaynak: js/vergi-kunye.js (KLINIK_LAT / KLINIK_LON).        */
   const _levhaAdres = (typeof vergiKunyeOku === "function")
     ? vergiKunyeOku().adres
     : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
-  const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent("Nur Diş & Dental Klinik, " + _levhaAdres);
-  const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(mapsUrl);
+
+  const mapsUrl = (typeof klinikHaritaLinki === "function")
+    ? klinikHaritaLinki()
+    : "https://www.google.com/maps/search/?api=1&query=37.228247,40.626556";
+  const yolTarifi = (typeof klinikYolTarifiLinki === "function")
+    ? klinikYolTarifiLinki()
+    : "https://www.google.com/maps/dir/?api=1&destination=37.228247,40.626556";
+  const embedSrc = (typeof klinikHaritaEmbedLinki === "function")
+    ? klinikHaritaEmbedLinki()
+    : "https://maps.google.com/maps?q=37.228247,40.626556&z=17&output=embed";
+
+  /* QR kod — KENDİ dosyamız (v100). Dış servise bağımlı değil, çevrimdışı
+     da çalışır, API anahtarı gerekmez. İçeriği koordinattır:
+     https://www.google.com/maps/search/?api=1&query=37.228247,40.626556 */
+  const qrUrl = "qr-konum-stil.png";
   return `${topbar("Adresimiz","Bizi haritada bulun veya QR kodu okutun.", {back:"home"})}
     <div class="content">
       <div class="card p4 mb4 row"><div>${icon("pin",18)}</div>
@@ -1590,17 +1605,23 @@ function renderAddress() {
       <div class="card p2 mb4" style="padding:0;overflow:hidden;border-radius:14px;">
         <iframe
           title="Nur Diş & Dental Klinik konumu"
-          src="https://maps.google.com/maps?q=${encodeURIComponent("Nur Diş & Dental Klinik, " + _levhaAdres)}&z=16&output=embed"
+          src="${embedSrc}"
           width="100%" height="300" style="border:0;display:block;"
           loading="lazy" referrerpolicy="no-referrer-when-downgrade"
           allowfullscreen></iframe>
       </div>
 
       <div class="card p5 mb4" style="text-align:center;">
-        <img src="${qrUrl}" alt="Konum QR kodu" style="width:200px;height:200px;margin:0 auto;display:block;border-radius:12px;" />
-        <p class="footnote">QR kodu okutunca doğrudan harita konumumuz açılır.</p>
+        <img src="${qrUrl}" alt="Konum QR kodu — kliniğin tam yeri" style="width:200px;height:200px;margin:0 auto;display:block;border-radius:12px;" />
+        <p class="footnote">QR kodu okutunca <b>kliniğin tam kapısı</b> haritada açılır.<br/>
+        <span style="font-size:9.5px;opacity:.7;">Konum: 37.228247, 40.626556 · Kızıltepe / Mardin</span></p>
       </div>
-      <a href="${mapsUrl}" target="_blank" class="btn-primary" style="text-decoration:none;display:flex;">🗺️ Haritada Aç</a>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <a href="${yolTarifi}" target="_blank" rel="noopener" class="btn-primary"
+           style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;">🧭 Yol Tarifi</a>
+        <a href="${mapsUrl}" target="_blank" rel="noopener" class="btn-primary"
+           style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;background:#455A64;">🗺️ Haritada Aç</a>
+      </div>
     </div>`;
 }
 

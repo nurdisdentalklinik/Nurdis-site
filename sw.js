@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v99";
+const CACHE_VERSION = "v100";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json",
@@ -21,6 +21,8 @@ const ASSETS = [
   "./foto/beyazlatma-once-sonra.webp", "./foto/temizlik-once-sonra.webp", "./foto/temsili-implant.webp",
   /* v99: köprü + implant GERÇEK önce→sonra (aynı hasta) */
   "./foto/kopru-implant-once-sonra.webp",
+  /* v100: konum QR kodu (koordinat gömülü) */
+  "./qr-konum-stil.png", "./qr-konum.png",
   "./screenshot-1-home.png", "./screenshot-2-services.png", "./screenshot-3-booking.png"
 ];
 
