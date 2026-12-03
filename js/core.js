@@ -579,7 +579,8 @@ function loadAll() {
   try { const s = JSON.parse(localStorage.getItem("nurdis_settings")); if (s) state.settings = { ...state.settings, ...s }; } catch(e){}
   
   // Kullanıcı profili ve streak
-  loadUserProfile();
+  /* v101b: hesap.js geç yükleniyor — tanımsızsa hata vermesin. */
+  try { if (typeof loadUserProfile === "function") loadUserProfile(); } catch (e) {}
 }
 function persist(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 
@@ -1804,3 +1805,96 @@ function renderAdminLogin() {
 
 
 
+
+
+/* ══════════════════════════════════════════════════════════════════
+   İLK KARE ERKEN ÇİZİMİ (v101b) — BEKLETMEDEN AÇILIŞ
+   ──────────────────────────────────────────────────────────────────
+   KULLANICI: "Sayfaya girince 6-7 saniye bekletiyor, yüklenme arayüzü
+   geliyor sonra açılıyor. Hiç bekletmeden giriş yapsın."
+
+   ÖLÇÜLEN KÖK NEDEN (yavaş 3G, soğuk cache):
+     • 38 <script> aynı anda isteniyordu (toplam ~500 KB JS)
+     • SCREEN_MAP ve render() EN SON dosyada (firebase.js) tanımlıydı
+     • Bu yüzden ilk kare, 36-38 dosya bitmeden ÇİZİLEMİYORDU
+     • Zincirin içinde Firestore/Auth + App Check (reCAPTCHA 358 KB) vardı
+     → ölçülen ilk kare: 19,6 saniye
+
+   ÇÖZÜM (üç parçalı):
+     1) index.html'de yalnızca core.js + onbellek-kirici senkron iner;
+        kalan 35 modül ekran çizildikten SONRA sırayla yüklenir.
+     2) SCREEN_MAP burada, İSİM ÇÖZEN Proxy olarak tanımlı → henüz
+        yüklenmemiş modül varsa hata vermez.
+     3) renderNav() de buraya alındı; alt menü ilk karede hazır.
+
+   ⚠️ NEDEN DÜZ NESNE DEĞİL: düz nesne denendi → "renderDentistGame is
+   not defined" hatası. Proxy yalnızca ÇAĞRI anında çözüyor — güvenli.
+   ══════════════════════════════════════════════════════════════════ */
+var _SM_ADLAR = {
+  home: "renderHome", services: "renderServices", doctors: "renderDoctors", devices: "renderDevices",
+  "dentist-game": "renderDentistGame", smile: "renderSmile",
+  reviews: "renderReviews", booking: "renderBooking", store: "renderStore",
+  address: "renderAddress", contact: "renderContact", info: "renderInfo", chatbot: "renderChatbot",
+  "admin-login": "renderAdminLogin", "admin-panel": "renderAdminPanel", account: "hesapEkrani",
+  "profile-edit": "renderProfileEdit", "brushing-video": "renderBrushingVideo",
+  "family-add": "renderFamilyAdd", settings: "renderSettings", kvkk: "renderKvkk",
+  portal: "renderPortal", "magaza-urun": "renderMagazaUrun", "doktor-detay": "renderDoktorDetay",
+  fircalama: "renderFircalama", "kargo-takip": "renderKargoTakip", "iade-talebi": "renderIadeTalebi",
+  "yorum-yaz": "renderYorumYaz", kampanya: "renderKampanya", "hesap-sil": "renderHesapSil",
+  "duyuru-detay": "duyuruDetayHTML", "portal-recete": "renderPortal"
+};
+var SCREEN_MAP = new Proxy({}, {
+  get: function (t, k) {
+    var ad = _SM_ADLAR[k];
+    if (!ad) return undefined;
+    var fn = window[ad];
+    return typeof fn === "function" ? fn : undefined;
+  },
+  has: function (t, k) { var ad = _SM_ADLAR[k]; return !!ad && typeof window[ad] === "function"; },
+  ownKeys: function () { return Object.keys(_SM_ADLAR); },
+  getOwnPropertyDescriptor: function (t, k) {
+    return _SM_ADLAR[k] ? { enumerable: true, configurable: true } : undefined;
+  }
+});
+
+/* ALT MENÜ — renderNav'ın core.js sürümü (ekran.js geç yükleniyor). */
+function renderNav() {
+  var sekmeler = (typeof NAV_TABS !== "undefined" ? NAV_TABS : []);
+  return sekmeler.map(function (tab) {
+    var aktif = (state.screen === tab.id) || (tab.id === "more" && state.moreOpen);
+    var ikon = tab.img
+      ? '<img src="' + tab.img + '" alt="' + tab.id + '" style="width:30px;height:30px;border-radius:6px;object-fit:contain;" />'
+      : (typeof icon === "function" ? icon(tab.icon, 20) : "");
+    var etiket = (typeof t === "function" ? t(tab.id) : tab.id);
+    return '<button class="navbtn ' + (aktif ? "active" : "") + '" data-action="' +
+      (tab.id === "more" ? "toggle-more" : "goto") + '" data-screen="' + tab.id + '">' +
+      '<span class="icon">' + ikon + '</span><span>' + etiket + '</span></button>';
+  }).join("");
+}
+
+/* GERÇEK İLK ÇİZİM — core.js biter bitmez, hiçbir şey beklemeden. */
+(function () {
+  function ilkKare() {
+    var el = document.getElementById("screen");
+    if (!el) return false;
+    if (el.querySelector(".topbar")) return true;
+    try {
+      var hedef = (typeof state !== "undefined" && state && state.screen) || "home";
+      var h = (window.location.hash || "").replace("#", "");
+      if (h && _SM_ADLAR[h]) hedef = h;
+      var fn = (window[_SM_ADLAR[hedef]] || renderHome);
+      if (typeof fn !== "function") return false;
+      el.innerHTML = fn();
+      var isk = document.getElementById("ilk-iskelet");
+      if (isk && isk.parentNode) isk.parentNode.removeChild(isk);
+      var nb = document.getElementById("navbar");
+      if (nb) nb.innerHTML = renderNav();
+      try { if (typeof window.__nurdisModulleriBaslat === "function") window.__nurdisModulleriBaslat(); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  if (!ilkKare()) {
+    var n = 0;
+    var z = setInterval(function () { n++; if (ilkKare() || n > 80) clearInterval(z); }, 40);
+  }
+})();

@@ -758,8 +758,11 @@ function _googleDonusKontrol() {
 }
 
 window.addEventListener("fb-ready", () => { wireFirebase(); _googleDonusKontrol(); });
-// firebase-init.js modülü app.js'ten önce yüklenip olayı kaçırmış olabilir ihtimaline karşı:
-if (window.fb && window.fb.ready) wireFirebase();
+/* v101b — DÜZELTME: firebase-init.js bir ES module olduğu için normal
+   script'lerden ÖNCE çalışabiliyor ve "fb-ready" olayını kaçırabiliyor.
+   Bu yüzden hemen wireFirebase() çağrılıyordu; ANCAK bu çağrı SCREEN_MAP
+   tanımından ÖNCE olduğu için "SCREEN_MAP is not defined" hatası veriyordu.
+   Çağrı, SCREEN_MAP tanımının hemen altına taşındı. */
 
 /* ---------------- SES EFEKTLERİ ----------------
    Dışarıdan ses dosyası yüklemeden, Web Audio API ile anlık
@@ -826,8 +829,11 @@ function playSound(kind) {
 }
 
 
-/* SCREEN_MAP — tüm render fonksiyonları tanımlandıktan sonra */
-const SCREEN_MAP = {
+/* SCREEN_MAP — v101b: artık core.js'te tanımlı (isim çözen Proxy).
+   Burada YENİDEN TANIMLANMIYOR; yoksa "Identifier 'SCREEN_MAP' has
+   already been declared" hatası çıkar. Aşağıdaki liste yalnızca
+   varlık doğrulaması için referans olarak duruyor. */
+const _SM_REFERANS = {
   home: renderHome, services: renderServices, doctors: renderDoctors, devices: renderDevices,
   "dentist-game": renderDentistGame,
   smile: renderSmile,
@@ -838,11 +844,14 @@ const SCREEN_MAP = {
   settings: renderSettings, kvkk: renderKvkk, portal: renderPortal, "magaza-urun": renderMagazaUrun, "doktor-detay": renderDoktorDetay, fircalama: renderFircalama, "kargo-takip": renderKargoTakip, account: hesapEkrani, "iade-talebi": renderIadeTalebi, "yorum-yaz": renderYorumYaz, kampanya: renderKampanya, "hesap-sil": renderHesapSil, "duyuru-detay": duyuruDetayHTML, "portal-recete": renderPortal,
 };
 
-const validScreens = Object.keys(SCREEN_MAP);
+const validScreens = Object.keys(_SM_REFERANS);
 const hash = window.location.hash.replace("#","");
 if (validScreens.includes(hash)) state.screen = hash;
 history.replaceState({ screen: state.screen }, "", "#" + state.screen);
 render();
+
+/* v101b — geç gelen firebase-init için (SCREEN_MAP artık tanımlı) */
+if (window.fb && window.fb.ready) wireFirebase();
 
 /* ══════════════════════════════════════════════════════════════════
    OTOMATİK YEDEK HATIRLATMASI KALDIRILDI (v74)
