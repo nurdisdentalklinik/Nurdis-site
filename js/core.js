@@ -17,7 +17,7 @@ const SERVICES = [
   { id:"muayene", name:"Diş Muayenesi & Kontrol", price:"Ücretsiz", desc:"Genel ağız sağlığı kontrolü ve yönlendirme.", img:"icon-muayene.webp", tone:"teal",
     info:"İlk muayenede ağız içi kontrol edilir, gerekiyorsa röntgen çekilir ve size özel tedavi planı çıkarılır.", before:null, after:null, video:null },
   { id:"temizlik", name:"Diş Temizliği (Detertraj)", price:"900 ₺", desc:"Diş taşı ve leke temizliği, parlatma.", img:"icon-temizlik.webp", tone:"teal",
-    info:"Ultrasonik cihazla diş taşları temizlenir, ardından parlatma işlemi yapılır. Ortalama 20-30 dakika sürer, ağrısızdır.", before:null, after:null, video:null },
+    info:"Ultrasonik cihazla diş taşları temizlenir, ardından parlatma işlemi yapılır. Ortalama 20-30 dakika sürer, ağrısızdır.", before:"foto/temizlik-once-sonra.webp", after:null, temsili:true, video:null },
   { id:"dolgu", name:"Dolgu", price:"700–1.500 ₺", desc:"Estetik kompozit dolgu uygulamaları.", img:"icon-dolgu.webp", tone:"teal",
     info:"Çürük temizlenir, diş rengiyle uyumlu kompozit malzeme ile doldurulur. Tek seansta tamamlanır.", before:null, after:null, video:null },
   { id:"kanal", name:"Kanal Tedavisi", price:"2.500–4.000 ₺", desc:"Ağrısız kanal tedavisi, tek/çok seans.", img:"icon-kanal.webp", tone:"teal",
@@ -25,9 +25,9 @@ const SERVICES = [
   { id:"cekim", name:"Diş Çekimi", price:"800–2.000 ₺", desc:"Basit ve cerrahi çekim işlemleri.", img:"icon-cekim.webp", tone:"teal",
     info:"Lokal anestezi altında yapılır. Gömülü/yirmilik diş gibi zor vakalarda cerrahi yöntem uygulanabilir.", before:null, after:null, video:null },
   { id:"beyazlatma", name:"Diş Beyazlatma", price:"3.000 ₺", desc:"Ofis tipi profesyonel beyazlatma.", img:"icon-beyazlatma.webp", tone:"teal",
-    info:"Diş minesine zarar vermeyen özel jel ve ışık sistemi ile 1 seansta belirgin fark elde edilir.", before:null, after:null, video:null },
+    info:"Diş minesine zarar vermeyen özel jel ve ışık sistemi ile 1 seansta belirgin fark elde edilir.", before:"foto/beyazlatma-once-sonra.webp", after:null, temsili:true, video:null },
   { id:"implant", name:"İmplant", price:"12.000–18.000 ₺", desc:"Tek dişten tam çeneye implant çözümleri.", img:"icon-implant.webp", tone:"teal",
-    info:"Eksik diş kökünün yerine titanyum vida yerleştirilir, üzerine kalıcı diş yapılır. Süreç ortalama 3-6 ay sürer, ara dönemde geçici diş kullanılır.", before:null, after:null, video:"placeholder" },
+    info:"Eksik diş kökünün yerine titanyum vida yerleştirilir, üzerine kalıcı diş yapılır. Süreç ortalama 3-6 ay sürer, ara dönemde geçici diş kullanılır.", before:"foto/temsili-implant.webp", after:null, temsili:true, video:"placeholder" },
   { id:"zirkonyum", name:"Zirkonyum Kaplama", price:"4.500–7.000 ₺ / diş", desc:"Doğal görünümlü, dayanıklı diş kaplaması.", img:"icon-zirkonyum.webp", tone:"blue",
     info:"Diş az miktarda küçültülür, ölçü alınır, zirkonyum kaplama üretilip yapıştırılır. Işığı doğal diş gibi yansıtır.", before:"foto/once-sonra-1.webp", after:null, video:"placeholder" },
   { id:"ortodonti", name:"Ortodonti (Tel Tedavisi)", price:"Muayene sonrası", desc:"Şeffaf plak ve metal braket seçenekleri.", img:"icon-ortodonti.webp", tone:"blue",
@@ -802,9 +802,16 @@ function renderServices() {
     if (expanded) {
       let media = "";
       if (s.before || s.after) {
-        media = `<div class="before-after">
-          ${s.before ? `<div><span class="ba-label">Öncesi/Örnek</span><img src="${s.before}" alt="${s.name} — öncesi/örnek görsel" /></div>` : ""}
-          ${s.after ? `<div><span class="ba-label">Sonrası/Süreç</span><img src="${s.after}" alt="${s.name} — sonrası/süreç görsel" /></div>` : ""}
+        /* ⚠️ DÜRÜSTLÜK KURALI: görsel kliniğe ait değilse "TEMSİLİ GÖRSEL"
+           etiketi ZORUNLU. Hasta fotoğrafı uydurulmaz (kullanıcı talimatı). */
+        const temsili = s.temsili
+          ? `<p style="font-size:8.5px;color:#8D6E63;background:#FFF8E1;border:1px solid #FFE082;border-radius:8px;padding:5px 7px;margin:0 0 5px;line-height:1.45;">
+               ℹ️ <b>TEMSİLİ GÖRSEL</b> — tedavinin mantığını göstermek için hazırlanmıştır, kliniğimizin hastası değildir.
+             </p>`
+          : "";
+        media = temsili + `<div class="before-after">
+          ${s.before ? `<div><span class="ba-label">${s.temsili ? "Öncesi (temsili)" : "Öncesi"}</span><img src="${s.before}" alt="${s.name} — öncesi görsel" loading="lazy" /></div>` : ""}
+          ${s.after ? `<div><span class="ba-label">${s.temsili ? "Sonrası (temsili)" : "Sonrası"}</span><img src="${s.after}" alt="${s.name} — sonrası görsel" loading="lazy" /></div>` : ""}
         </div>`;
       }
       const ytUrl = state.serviceVideos[s.id];

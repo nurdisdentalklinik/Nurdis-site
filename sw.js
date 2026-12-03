@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v97";
+const CACHE_VERSION = "v98";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json",
@@ -17,6 +17,8 @@ const ASSETS = [
   /* v97: GERÇEK klinik fotoğrafları (kullanıcının kendi çekimleri) */
   "./foto/once-sonra-1.webp", "./foto/klinik-ekip.webp", "./foto/klinik-tedavi.webp",
   "./foto/surec-kanal.webp", "./foto/surec-kamera.webp", "./foto/vaka-oncesi.webp",
+  /* v98: TEMSİLİ görseller (kliniğe ait değil, etiketli) */
+  "./foto/beyazlatma-once-sonra.webp", "./foto/temizlik-once-sonra.webp", "./foto/temsili-implant.webp",
   "./screenshot-1-home.png", "./screenshot-2-services.png", "./screenshot-3-booking.png"
 ];
 
