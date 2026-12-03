@@ -2,6 +2,26 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8" />
+<!-- ══════════════════════════════════════════════════════════════════
+     v101c — İLK BOYAMA (BEYAZ KARE KORUMASI)
+     ──────────────────────────────────────────────────────────────────
+     KULLANICI: "Sayfaya girince bir tekliyor, bir salise beyaz olup
+     düzeliyor."
+
+     ÖLÇÜM (screencast, kare kare): ilk kare %100 BEYAZ, süre
+     WiFi'de ~190 ms, yavaş 3G'de ~460 ms.
+
+     KÖK NEDEN: arka plan rengi kuralı (html,body{background:...})
+     HTML'in 12. KB'ında, <style> bloğunun içindeydi. Tarayıcı o kuralı
+     görene kadar VARSAYILAN BEYAZI boyuyor.
+
+     ÇÖZÜM: Aynı renk burada, <head>'in EN BAŞINDA tanımlanıyor.
+     Böylece ilk boyama anında marka rengi devrede — beyaz kare yok.
+     ══════════════════════════════════════════════════════════════════ -->
+<style>
+  html{background:#E5F4FA;background-image:linear-gradient(160deg,#EDF9FC 0%,#E1F3FA 45%,#D8EFF7 100%);background-attachment:fixed;min-height:100%;}
+  body{margin:0;padding:0;background:transparent;min-height:100%;}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>Nur Diş & Dental Klinik | Mardin Kızıltepe Diş Hekimi</title>
 <meta name="description" content="Nur Diş & Dental Klinik — Mardin Kızıltepe'de diş hekimi Dt. Ramazan DAĞ ile kanal tedavisi, implant, zirkonyum, diş beyazlatma, şeffaf plak ve daha fazlası. Online randevu alın." />
@@ -496,6 +516,7 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
 </style>
   <script defer src="js/core.js?v=101"></script>
   <script defer src="js/onbellek-kirici.js?v=73"></script>
+  <script defer src="js/modul-yukleyici.js?v=101"></script>
 </head>
 <body>
 
@@ -569,6 +590,5 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
      ÇÖZÜM: Önce YALNIZCA core.js + onbellek-kirici iner → ana ekran
      çizilir. Kalan 36 modül ekran göründükten sonra SIRAYLA yüklenir.
      ══════════════════════════════════════════════════════════════════ -->
-  <script defer src="js/modul-yukleyici.js?v=101"></script>
 </body>
 </html>
