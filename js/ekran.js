@@ -98,10 +98,19 @@ function render() {
      "Tüm menü" sayfası da dahil. Türkçe seçiliyse sıfır maliyet. */
   if (typeof ceviriUygula === "function") { try { ceviriUygula(document.body); } catch (e) {} }
 
-  /* Yüzen WhatsApp butonu — her ekranda tazele */
+  /* Yüzen WhatsApp butonu — her ekranda tazele
+     ⚠️ v105b: SOHBET EKRANINDA GÖSTERİLMEZ. Yüzen buton (right:14px,
+     bottom:88px, 56px) sohbet giriş çubuğunun (bottom:76px) sağındaki
+     GÖNDER butonunun tam üstüne biniyordu — kullanıcı mesaj gönderemiyordu.
+     Sohbette zaten WhatsApp ihtiyacı yok (DİJİ RAMO var). */
   try {
     const waKap = document.getElementById("wa-yuzen-kap");
-    if (waKap && typeof yuzenWhatsAppHTML === "function") waKap.innerHTML = yuzenWhatsAppHTML();
+    if (waKap) {
+      const sohbet = state.screen === "chatbot";
+      waKap.innerHTML = (!sohbet && typeof yuzenWhatsAppHTML === "function")
+        ? yuzenWhatsAppHTML()
+        : "";
+    }
   } catch (e) {}
 
   /* v105 — SABİT HIZLI İLETİŞİM ÇUBUĞU KALDIRILDI
