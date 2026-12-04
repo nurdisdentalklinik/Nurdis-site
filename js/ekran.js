@@ -104,16 +104,14 @@ function render() {
     if (waKap && typeof yuzenWhatsAppHTML === "function") waKap.innerHTML = yuzenWhatsAppHTML();
   } catch (e) {}
 
-  /* Sabit hızlı iletişim çubuğu — alt menünün hemen üstünde.
-     ⚠️ TÜM MENÜ açıkken GİZLENİR: menünün son satırını (Yönetici Girişi)
-     kapatıyordu. Menü kapanınca kendiliğinden geri gelir. */
+  /* v105 — SABİT HIZLI İLETİŞİM ÇUBUĞU KALDIRILDI
+     Kullanıcı: "Hemen Ara ile WhatsApp sekmesi alttaki sekmelere engel
+     oluyor, DİJİ RAMO'ya tıklanılmıyor. Buradan kaldır, ana sayfada var."
+     Çubuk alt menünün üzerine biniyordu (fixed bottom:72px vs menü 58-64px).
+     Artık hiç basılmıyor — kapsayıcı boş kalıyor. */
   try {
     const siKap = document.getElementById("sabit-iletisim-kap");
-    if (siKap) {
-      siKap.innerHTML = (state.moreOpen || typeof sabitIletisimHTML !== "function")
-        ? ""
-        : sabitIletisimHTML();
-    }
+    if (siKap) siKap.innerHTML = "";
   } catch (e) {}
 
   if (state.screen === "smile") initSmile();
