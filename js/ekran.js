@@ -394,6 +394,30 @@ document.addEventListener("change", (e) => {
     }
     return;
   }
+
+  /* v106: duyuru görseli seçilince KART ÖNİZLEMESİ anında çıksın
+     (kullanıcı odak ayarını kaydetmeden önce görebilsin) */
+  if (tur === "duyuru-gorsel") {
+    const dosya = el.files && el.files[0];
+    const kap = document.getElementById("ann-onizleme-kap");
+    if (!dosya || !kap) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      /* Seçilen görseli state'te tut: odak butonuna basınca form yeniden
+         çizilse bile fotoğraf kaybolmasın (v106) */
+      state.duyuruFormImage = ev.target.result;
+      const odak = (typeof duyuruOdak === "function")
+        ? duyuruOdak({ imageOdak: state.duyuruFormOdak || "orta" })
+        : "center";
+      kap.innerHTML =
+        '<p style="margin:0 0 5px;font-size:10px;font-weight:800;color:var(--muted);">KART ÖNİZLEME</p>' +
+        '<div style="border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--line);">' +
+        '<img src="' + ev.target.result + '" alt="" style="width:100%;height:auto;max-height:190px;' +
+        'object-fit:cover;object-position:' + odak + ';display:block;" /></div>';
+    };
+    reader.readAsDataURL(dosya);
+    return;
+  }
 });
 
 /* ---------------- TIKLAMA OLAYLARI ---------------- */
@@ -1310,9 +1334,16 @@ document.addEventListener("click", (e) => {
 
     if (!title || !text) { alert("Başlık ve metin gerekli!"); return; }
 
+    /* v106: kapak görseli odağı (banner'da neresi görünsün) */
+    const imageOdak = state.duyuruFormOdak
+      || (state.duyuruDuzenle
+           ? ((state.announcements || []).find(a => a.id === state.duyuruDuzenle) || {}).imageOdak
+           : null)
+      || "orta";
+
     const veri = {
       title, text, videoUrl,
-      kategori, sabit, aktif,
+      kategori, sabit, aktif, imageOdak,
       baslangic: baslangic || "",
       bitis: bitis || "",
     };
@@ -1326,10 +1357,10 @@ document.addEventListener("click", (e) => {
         if (yerel) Object.assign(yerel, veri);
         if (window.fb && state.fbReady && window.fb.updateAnnouncement) {
           window.fb.updateAnnouncement(duzenlenenId, veri)
-            .then(() => { state.duyuruDuzenle = null; state.duyuruFormKat = null; alert("✅ Duyuru güncellendi."); render(); })
+            .then(() => { state.duyuruDuzenle = null; state.duyuruFormKat = null; state.duyuruFormOdak = null; state.duyuruFormImage = null; alert("✅ Duyuru güncellendi."); render(); })
             .catch(e => { alert("Güncellenemedi: " + (e.message || "")); render(); });
         } else {
-          state.duyuruDuzenle = null; state.duyuruFormKat = null; render();
+          state.duyuruDuzenle = null; state.duyuruFormKat = null; state.duyuruFormOdak = null; state.duyuruFormImage = null; render();
         }
         return;
       }
@@ -1338,7 +1369,7 @@ document.addEventListener("click", (e) => {
       if (window.fb && state.fbReady && window.fb.addAnnouncement) {
         window.fb.addAnnouncement(Object.assign({ createdAt: new Date().toISOString() }, veri))
           .then(() => {
-            state.duyuruFormKat = null;
+            state.duyuruFormKat = null; state.duyuruFormOdak = null; state.duyuruFormImage = null;
             alert("📢 Duyuru yayınlandı!");
             render();
           })
@@ -1354,6 +1385,10 @@ document.addEventListener("click", (e) => {
       const reader = new FileReader();
       reader.onload = (e) => kaydet(e.target.result);
       reader.readAsDataURL(imageFile);
+    } else if (state.duyuruFormImage) {
+      /* v106: dosya seçildikten sonra form yeniden çizildiyse (odak değişimi)
+         seçim kaybolmasın — state'teki görseli kullan */
+      kaydet(state.duyuruFormImage);
     } else {
       kaydet();
     }

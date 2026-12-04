@@ -41,6 +41,19 @@ const DUYURU_KATEGORI = {
   yeni:     { ad: "Yeni",           ikon: "✨", renk: "#1B5E20", arka: "#E8F5E9", kenar: "#A5D6A7" }
 };
 
+/* ---------------------------------------------------------------------
+   GÖRSEL ODAK (v106)
+   Kullanıcı: "duyuru paylaşınca resim yarım görünüyor"
+   Banner'da görselin hangi bölümünün görüneceğini yönetici seçer.
+   Eski duyurularda alan yok → varsayılan "center".
+   --------------------------------------------------------------------- */
+function duyuruOdak(a) {
+  const o = (a && a.imageOdak) || "center";
+  const izinli = { "ust": "center top", "orta": "center", "alt": "center bottom",
+                   "sol": "left center", "sag": "right center" };
+  return izinli[o] || "center";
+}
+
 function duyuruKat(k) {
   return DUYURU_KATEGORI[k] || DUYURU_KATEGORI.bilgi;
 }
@@ -112,8 +125,8 @@ function duyurularBolumuHTML() {
       class="card mb3" style="padding:0;overflow:hidden;border:none;border-radius:16px;text-align:left;width:100%;
       background:${oneKat.arka};cursor:pointer;display:block;box-shadow:0 2px 10px rgba(0,0,0,.06);">
       ${one.imageUrl
-        ? `<div style="position:relative;">
-             <img src="${escapeAttr(one.imageUrl)}" alt="" style="width:100%;height:150px;object-fit:cover;display:block;" />
+        ? `<div style="position:relative;background:var(--line);">
+             <img src="${escapeAttr(one.imageUrl)}" alt="" style="width:100%;height:auto;max-height:420px;object-fit:cover;object-position:${duyuruOdak(one)};display:block;" />
              <span style="position:absolute;top:10px;left:10px;background:${oneKat.renk};color:#fff;font-size:9px;font-weight:800;
                padding:4px 9px;border-radius:99px;letter-spacing:.04em;">${oneKat.ikon} ${oneKat.ad.toUpperCase()}</span>
              ${one.sabit ? `<span style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:9px;font-weight:800;padding:4px 8px;border-radius:99px;">📌 SABİT</span>` : ""}
@@ -196,7 +209,7 @@ function duyuruDetayHTML() {
   return `${topbar("Duyurular", k.ad, { back: "home" })}
     <div class="content">
       <div class="card mb3" style="padding:0;overflow:hidden;border-radius:16px;border:none;">
-        ${a.imageUrl ? `<img src="${escapeAttr(a.imageUrl)}" alt="" style="width:100%;display:block;" />`
+        ${a.imageUrl ? `<img src="${escapeAttr(a.imageUrl)}" alt="" style="width:100%;height:auto;display:block;object-fit:contain;background:#0B2E3A;" />`
                      : `<div style="height:7px;background:${k.renk};"></div>`}
         <div style="padding:16px;">
           <div style="display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap;">
@@ -235,7 +248,11 @@ function yoneticiDuyurularHTML() {
     (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
   );
   const duzenlenen = state.duyuruDuzenle ? hepsi.find((x) => x.id === state.duyuruDuzenle) : null;
-  const f = duzenlenen || {};
+  /* v106: odak seçimi — düzenlemede kayıtlı değer, yeni duyuruda canlı seçim */
+  const f = Object.assign({}, duzenlenen || {});
+  if (state.duyuruFormOdak) f.imageOdak = state.duyuruFormOdak;
+  /* v106: yeni seçilen görsel (henüz kaydedilmemiş) formda görünsün */
+  if (!f.imageUrl && state.duyuruFormImage) f.imageUrl = state.duyuruFormImage;
 
   const kategoriSecenekleri = Object.keys(DUYURU_KATEGORI).map((id) => {
     const k = DUYURU_KATEGORI[id];
@@ -301,7 +318,35 @@ function yoneticiDuyurularHTML() {
 
       <div class="field"><label>Görsel (isteğe bağlı)</label>
         ${f.imageUrl ? `<img src="${escapeAttr(f.imageUrl)}" style="width:100%;max-height:120px;object-fit:cover;border-radius:9px;margin-bottom:7px;" />` : ""}
-        <input type="file" id="ann-image" accept="image/*" style="font-size:11px;width:100%;" /></div>
+        <input type="file" id="ann-image" accept="image/*" data-change="duyuru-gorsel"
+          style="font-size:11px;width:100%;" /></div>
+
+      <!-- v106: GÖRSEL ODAK — banner'da görselin neresi görünsün -->
+      <div class="field"><label>🎯 Kapak görselinde neresi görünsün?</label>
+        <p style="margin:0 0 7px;font-size:10.5px;line-height:1.5;color:var(--muted);">
+          Ana sayfa kartında görselin hangi bölümü görüneceğini seç.
+          Görselde yazı/insan yüzü varsa ona göre ayarla.
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          ${[["ust","⬆️ Üst"],["orta","⏺️ Orta"],["alt","⬇️ Alt"],["sol","⬅️ Sol"],["sag","➡️ Sağ"]]
+            .map(([k,etiket]) => {
+              const sec = (f.imageOdak || "orta") === k;
+              return `<button type="button" data-action="duyuru-odak" data-o="${k}"
+                style="padding:10px 4px;border-radius:9px;cursor:pointer;
+                border:2px solid ${sec ? "var(--teal)" : "var(--line)"};
+                background:${sec ? "var(--teal)" : "#fff"};color:${sec ? "#fff" : "var(--ink)"};
+                font-size:11px;font-weight:800;font-family:inherit;">${etiket}</button>`;
+            }).join("")}
+        </div>
+        <div id="ann-onizleme-kap" style="margin-top:9px;">
+          ${f.imageUrl ? `<p style="margin:0 0 5px;font-size:10px;font-weight:800;color:var(--muted);">KART ÖNİZLEME</p>
+          <div style="border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--line);">
+            <img src="${escapeAttr(f.imageUrl)}" alt=""
+              style="width:100%;height:auto;max-height:190px;object-fit:cover;
+              object-position:${duyuruOdak(f)};display:block;" />
+          </div>` : ""}
+        </div>
+      </div>
 
       <div class="field"><label>Video linki (YouTube — isteğe bağlı)</label>
         <input class="input" id="ann-video" value="${escapeAttr(f.videoUrl || "")}" placeholder="https://youtube.com/watch?v=..." style="font-size:11.5px;" /></div>
@@ -366,6 +411,12 @@ function duyuruAction(el, action) {
     state.adminTab = "announcements";
     render();
     window.scrollTo(0, 0);
+    return true;
+  }
+
+  if (action === "duyuru-odak") {
+    state.duyuruFormOdak = el.dataset.o || "orta";
+    render();
     return true;
   }
 
