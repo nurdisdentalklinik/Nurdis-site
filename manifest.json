@@ -54,21 +54,21 @@
       "sizes": "860x1864",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Ana sayfa"
+      "label": "Ana sayfa — Hemen Ara, WhatsApp ve randevu"
     },
     {
       "src": "screenshot-2-services.png",
       "sizes": "860x1864",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Hizmetler"
+      "label": "Hizmetler — 11 tedavi sayfası"
     },
     {
       "src": "screenshot-3-booking.png",
       "sizes": "860x1864",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Randevu al"
+      "label": "60 saniyede randevu"
     }
   ],
   "shortcuts": [
