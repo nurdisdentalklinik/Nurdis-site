@@ -2165,10 +2165,22 @@ function accAction(action, el) {
 
     /* Durum da buluta yazılmalı — yoksa yenilenince eski hâline döner */
     if (window.fb && state.fbReady && window.fb.updateAppointment) {
-      window.fb.updateAppointment(r.id, { status: r.status }).catch(() => {
+      window.fb.updateAppointment(r.id, { status: r.status }).catch((e) => {
         r.status = eskiDurum;
         persist("nurdis_appointments", state.appointments);
         render();
+        /* v103 — TUTARSIZLIK UYARISI
+           WhatsApp iptal mesajı GÖNDERİLDİKTEN sonra bulut yazımı
+           başarısız olursa durum geri alınır; hasta "iptal edildi"
+           mesajı almış olur ama sistemde randevu hâlâ durur.
+           Bu sessiz kalmamalı — yönetici hemen görsün. */
+        if (yeniDurum === "iptal") {
+          alert("⚠️ DİKKAT — Randevu durumu BULUTA kaydedilemedi.\n\n" +
+                "Hastaya iptal mesajı gönderilmiş olabilir, ancak randevu " +
+                "sistemde hâlâ \"" + ((RANDEVU_DURUM[eskiDurum] || RANDEVU_DURUM.bekliyor).ad) + "\" görünüyor.\n\n" +
+                "Lütfen internet bağlantınızı kontrol edip durumu TEKRAR iptal edin.\n\n" +
+                "Sebep: " + (e && e.message ? e.message : "bilinmeyen hata"));
+        }
       });
     }
     return true;
