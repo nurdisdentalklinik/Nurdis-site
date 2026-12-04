@@ -408,6 +408,12 @@ function renderAppointmentsAdmin() {
         <button data-action="rv-edit" data-id="${r.id}" style="background:#FFF3E0;border:none;border-radius:7px;padding:8px 2px;cursor:pointer;font-size:13px;">✏️</button>
         <button data-action="rv-delete" data-id="${r.id}" style="background:#FFEBEE;border:none;border-radius:7px;padding:8px 2px;cursor:pointer;font-size:13px;color:#C62828;">🗑️</button>
       </div>
+      ${r.status === "iptal" && telOk ? `
+      <button data-action="rv-iptal-bildir" data-id="${r.id}"
+        style="width:100%;margin-top:6px;background:#ECEFF1;border:1px solid #CFD8DC;border-radius:7px;
+        padding:7px;cursor:pointer;font-size:10px;font-weight:700;color:#37474F;font-family:inherit;">
+        💬 İptal bilgisini WhatsApp'tan gönder
+      </button>` : ""}
       <div style="display:flex;gap:4px;margin-top:4px;">
         ${Object.entries(RANDEVU_DURUM).filter(([k]) => k !== r.status).map(([k, v]) =>
           `<button data-action="rv-durum" data-id="${r.id}" data-st="${k}" style="flex:1;background:${v.bg};border:none;border-radius:6px;padding:5px 2px;cursor:pointer;font-size:9px;color:${v.renk};font-weight:600;">${v.ikon} ${v.ad}</button>`

@@ -1874,7 +1874,11 @@ function accAction(action, el) {
   if (A("rv-mesaj")) {
     const r = (state.appointments || []).find(x => x.id === el.dataset.id);
     if (!r) return true;
-    const res = guvenliWhatsApp(r.phone, randevuMesaj("onay", r), "Randevu bilgisi — " + r.name);
+    /* v103: randevunun DURUMUNA göre doğru mesaj gitsin.
+       "iptal" durumundaki hastaya "randevunuz oluşturuldu" gitmesi yanlıştı. */
+    const tip = (r.status === "iptal") ? "iptal" : "onay";
+    const baslik = (tip === "iptal" ? "İptal bilgisi — " : "Randevu bilgisi — ") + (r.name || "");
+    guvenliWhatsApp(r.phone, randevuMesaj(tip, r), baslik);
     render();
     return true;
   }
@@ -2140,14 +2144,24 @@ function accAction(action, el) {
     return true;
   }
 
+
   if (A("rv-durum")) {
     const r = (state.appointments || []).find(x => x.id === el.dataset.id);
     if (!r) return true;
     const eskiDurum = r.status;
-    r.status = el.dataset.st;
+    const yeniDurum = el.dataset.st;
+    r.status = yeniDurum;
     persist("nurdis_appointments", state.appointments);
     if (r.status === "geldi") anketOlustur(r);
     render();
+
+    /* v103 — İPTAL BİLDİRİMİ
+       Kullanıcı isteği: "Randevu yönetici tarafından iptal edilince kişiye
+       WhatsApp'tan bilgi gitsin."
+       Durum "iptal"e çekildiğinde hastaya WhatsApp mesajı hazırlanır. */
+    if (yeniDurum === "iptal" && eskiDurum !== "iptal") {
+      randevuIptalBildir(r);
+    }
 
     /* Durum da buluta yazılmalı — yoksa yenilenince eski hâline döner */
     if (window.fb && state.fbReady && window.fb.updateAppointment) {
@@ -2157,6 +2171,14 @@ function accAction(action, el) {
         render();
       });
     }
+    return true;
+  }
+
+  /* ---- İPTAL EDİLEN RANDEVUYU TEKRAR BİLDİR ---- */
+  if (A("rv-iptal-bildir")) {
+    const r = (state.appointments || []).find(x => x.id === el.dataset.id);
+    if (!r) return true;
+    randevuIptalBildir(r, true);
     return true;
   }
 
@@ -3947,3 +3969,92 @@ const KARGO_ASAMA = [
   { id:"teslim",        ad:"Teslim edildi" },
   { id:"iade",          ad:"İade" }
 ];
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   İPTAL BİLDİRİMİ (v103)
+   ──────────────────────────────────────────────────────────────────────
+   KULLANICI İSTEĞİ: "Randevu yönetici tarafından iptal edilince kişiye
+   WhatsApp'tan bilgi gitsin."
+
+   NE YAPAR
+   --------
+   1) Randevuyu "iptal" durumuna çeken yöneticiye ONAY sorar
+      (yanlışlıkla iptal edip hastaya mesaj gitmesin).
+   2) Onaylanırsa hastaya WhatsApp mesajı hazırlar:
+      tarih + saat + klinik adı + yeni randevu çağrısı.
+   3) GECE KURALI: mesajlar 09:00–21:00 arası gönderilir (guvenliWhatsApp).
+      Gece ise kuyruğa alınır ya da yönetici zorlayabilir.
+   4) TELEFON YOKSA: mesaj metnini kopyalama seçeneği sunar
+      (pano API'si yoksa elle seçtirir) — yönetici yine de ulaşabilir.
+
+   ⚠️ NEDEN ONAY: WhatsApp Web/masaüstü uygulaması açılır. Randevuyu
+   yanlışlıkla iptal eden yönetici, hastaya yanlışlıkla mesaj göndermesin.
+   ══════════════════════════════════════════════════════════════════════ */
+function randevuIptalBildir(r, tekrar) {
+  if (!r) return;
+
+  const tel = String(r.phone || "").replace(/\D/g, "");
+
+  /* Onay — yanlış iptali önle */
+  if (!tekrar) {
+    const onay = confirm(
+      "⚠️ RANDEVU İPTAL EDİLİYOR\n\n" +
+      "Hasta: " + (r.name || "-") + "\n" +
+      "Tarih: " + accTarihTR(r.date) + " " + (r.time || "") + "\n\n" +
+      "Hastaya WhatsApp'tan iptal bilgisi gönderilsin mi?"
+    );
+    if (!onay) return;
+  }
+
+  /* Mesaj metni — randevu.js'teki "iptal" şablonu (yönetici özelleştirebilir) */
+  let mesaj;
+  try {
+    mesaj = randevuMesaj("iptal", r);
+  } catch (e) {
+    mesaj = "Sayın " + (r.name || "hastamız") + "\n\n" +
+            accTarihTR(r.date) + " " + (r.time || "") +
+            " saatindeki randevunuz iptal edilmiştir.\n\n" +
+            "Yeni randevu için bize yazabilirsiniz.\n\nNur Diş & Dental Klinik";
+  }
+
+  /* Telefon yok → metni kopyalama sun */
+  if (tel.length < 10) {
+    _iptalMesajKopyala(mesaj, r);
+    return;
+  }
+
+  /* WhatsApp gönder (gece kuralı + kuyruk desteğiyle) */
+  try {
+    if (typeof guvenliWhatsApp === "function") {
+      guvenliWhatsApp(tel, mesaj, "İptal bildirimi — " + (r.name || ""));
+    } else if (typeof waLink === "function") {
+      window.open(waLink(tel, mesaj), "_blank");
+    } else {
+      _iptalMesajKopyala(mesaj, r);
+      return;
+    }
+    if (typeof gvDenetim === "function") {
+      gvDenetim("randevu-iptal-bildirim", (r.name || "") + " · " + r.date + " " + (r.time || ""));
+    }
+  } catch (e) {
+    _iptalMesajKopyala(mesaj, r);
+  }
+}
+
+/* Telefon yokken / gönderim başarısızken mesajı kopyalat */
+function _iptalMesajKopyala(mesaj, r) {
+  const metin =
+    "Hastanın telefon numarası kayıtlı değil.\n\n" +
+    "Aşağıdaki mesajı kopyalayıp hastaya kendiniz iletebilirsiniz:\n\n" +
+    "────────────────────\n" + mesaj + "\n────────────────────";
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(mesaj).then(function () {
+        alert(metin.replace("kopyalayıp hastaya kendiniz iletebilirsiniz:", "KOPYALANDI — hastaya kendiniz iletebilirsiniz:"));
+      }).catch(function () { alert(metin); });
+      return;
+    }
+  } catch (e) {}
+  alert(metin);
+}
