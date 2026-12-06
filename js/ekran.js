@@ -863,6 +863,18 @@ document.addEventListener("click", (e) => {
           try { stokDusumSiparis(entry); } catch (e) {}
         }
 
+        /* v107c: KLİNİĞE ANINDA BİLDİRİM (e-posta + push)
+           Panel kapalıyken de yöneticinin telefonuna düşsün. */
+        if (typeof olayBildir === "function") {
+          try {
+            olayBildir("siparis", {
+              name: entry.name, phone: entry.phone,
+              total: toplam, address: entry.address,
+              items: items, id: yeniId || ""
+            });
+          } catch (e) {}
+        }
+
         /* Puan kazan */
         if (typeof puanKazan === "function") {
           try {

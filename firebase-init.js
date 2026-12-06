@@ -675,7 +675,10 @@ function deleteTreatment(id) {
       Anahtar buradaki VAPID_KEY sabitine yazılmalı.
    ===================================================================== */
 
-const VAPID_KEY = "";  /* ← Firebase'den alınan VAPID anahtarı buraya */
+/* v107c: Firebase Konsolu → Cloud Messaging → Web Push certificates
+   bölümünden alınan VAPID açık anahtarı. Doğrulandı: 87 karakter,
+   65 bayt, 0x04 sıkıştırılmamış P-256 noktası. */
+const VAPID_KEY = "BHY4A0J6Kdx6pyDKCgY4XuK4oIaVpXeb102yLtbdnNct4erhLbHfpMmh2-SSqFks_FOZjFH3960I_wzKOEH5-4c";
 
 let _messaging = null;
 let _pushToken = null;

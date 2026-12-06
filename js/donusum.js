@@ -508,6 +508,28 @@ function donusumAction(el, action) {
    panelinde / randevu onay ekranında "WhatsApp ile gönder" çıkar.
    ===================================================================== */
 
+/* v107c — GENEL BİLDİRİM GÖNDERİCİ
+   Randevu dışındaki olaylar (sipariş, iade, iletişim mesajı) için.
+   Worker'a fire-and-forget gönderir; başarısızsa sessizce kuyruğa alır. */
+function olayBildir(tip, veri) {
+  const WORKER = (typeof WORKER_ADRES !== "undefined") ? WORKER_ADRES : "";
+  if (!WORKER) return;
+  try {
+    fetch(WORKER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "randevu-bildir", tip: tip, [tip]: veri })
+    }).catch(() => {
+      /* çevrimdışı → kuyruk */
+      try {
+        const k = JSON.parse(localStorage.getItem("nurdis_bildirim_kuyrugu") || "[]");
+        k.push({ tip: tip, veri: veri, zaman: Date.now() });
+        localStorage.setItem("nurdis_bildirim_kuyrugu", JSON.stringify(k.slice(-50)));
+      } catch (e) {}
+    });
+  } catch (e) {}
+}
+
 function randevuBildirimiGonder(entry) {
   if (!entry || !entry.name) return;
   try {
