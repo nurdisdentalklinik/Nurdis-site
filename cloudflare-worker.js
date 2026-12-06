@@ -710,23 +710,14 @@ async function handleBildirim(body, origin, env) {
     hata = "RESEND_KEY / BILDIRIM_EPOSTA tanımlı değil";
   }
 
-  /* v107c: PUSH BİLDİRİMİ — e-postadan bağımsız, telefon kapalıyken de düşer */
-  let pushGitti = 0;
-  try {
-    if (env && env.FCM_SA_EMAIL && env.FCM_SA_KEY && env.FCM_PROJECT_ID) {
-      const jeton = await erisimJetonu(env);
-      const tokenlar = await pushTokenlari(env, jeton);
-      for (const t of tokenlar) {
-        const ok = await fcmGonder(env, jeton, t,
-          "📅 Yeni Randevu: " + ad,
-          tarih + " " + saat + " · " + hizmet + " · " + tel,
-          "randevu");
-        if (ok) pushGitti++;
-      }
-    }
-  } catch (e) {
-    console.error("[bildirim] push hatasi:", e && e.message);
-  }
+  /* v107c: PUSH BİLDİRİMİ — e-postadan bağımsız, telefon kapalıyken de düşer.
+     Ortak gönderici kullanılır (tek yerde bakım). */
+  const pushGitti = await bildirimPushGonder(
+    env,
+    "📅 Yeni Randevu: " + ad,
+    tarih + " " + saat + " · " + hizmet + " · " + tel,
+    "randevu"
+  );
 
   return json({
     ok: true,
@@ -769,20 +760,8 @@ async function handleRandevuBildir(body, origin, env) {
   const temiz = satirlar.filter(x => x[1]);
   const ozet = temiz.map(x => x[1]).join(" · ").slice(0, 200);
 
-  /* PUSH */
-  let pushGitti = 0;
-  try {
-    if (env && env.FCM_SA_EMAIL && env.FCM_SA_KEY && env.FCM_PROJECT_ID) {
-      const jeton = await erisimJetonu(env);
-      const tokenlar = await pushTokenlari(env, jeton);
-      for (const tok of tokenlar) {
-        const ok = await fcmGonder(env, jeton, tok, baslik, ozet, t);
-        if (ok) pushGitti++;
-      }
-    }
-  } catch (e) {
-    console.error("[randevu-bildir] push:", e && e.message);
-  }
+  /* PUSH — ortak gönderici */
+  const pushGitti = await bildirimPushGonder(env, baslik, ozet, t);
 
   /* E-POSTA */
   let epostaGitti = false;
@@ -994,15 +973,20 @@ async function handlePush(request, env, origin) {
    ===================================================================== */
 
 async function bildirimPushGonder(env, baslik, govde, tur) {
+  /* Dönen değer: kaç cihaza başarıyla gönderildi */
   try {
-    if (!env.FCM_SA_EMAIL || !env.FCM_SA_KEY || !env.FCM_PROJECT_ID) return;
+    if (!env || !env.FCM_SA_EMAIL || !env.FCM_SA_KEY || !env.FCM_PROJECT_ID) return 0;
     const jeton = await erisimJetonu(env);
     const tokenlar = await pushTokenlari(env, jeton);
+    let sayi = 0;
     for (const t of tokenlar) {
-      await fcmGonder(env, jeton, t, baslik, govde, tur);
+      const ok = await fcmGonder(env, jeton, t, baslik, govde, tur);
+      if (ok) sayi++;
     }
+    return sayi;
   } catch (e) {
     console.error("[bildirim] push hatasi:", e && e.message);
+    return 0;
   }
 }
 
