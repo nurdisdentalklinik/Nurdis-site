@@ -14,9 +14,76 @@ let unsubReviews = null, unsubProducts = null, unsubAppointments = null, unsubOr
 let _notifFirstLoad = { reviews: true, appointments: true, orders: true };
 
 function requestNotifPermission() {
-  if ("Notification" in window && Notification.permission === "default") {
-    Notification.requestPermission();
+  if (!("Notification" in window)) return;
+  if (Notification.permission === "default") {
+    /* v107: izin isteği sessizce yutulmasın — sonucu state'e yaz ki
+       kullanıcıya "bildirimler kapalı" uyarısı gösterebilelim. */
+    try {
+      const p = Notification.requestPermission();
+      if (p && p.then) {
+        p.then((sonuc) => {
+          state.bildirimIzni = sonuc;
+          if (sonuc !== "granted" && typeof render === "function") render();
+        }).catch(() => {});
+      }
+    } catch (e) {}
+  } else {
+    state.bildirimIzni = Notification.permission;
   }
+}
+
+/* v107: bildirim gerçekten gösterilebiliyor mu?
+   - İzin verilmemişse (denied/default) → tarayıcı bildirimi ÇALIŞMAZ
+   - iOS Safari'de uygulama ana ekrana eklenmemişse → çalışmaz
+   Yöneticiye bunu AÇIKÇA söylemek için tek yerden kontrol edilir. */
+function bildirimDurumu() {
+  let izin = "yok";
+  try { izin = ("Notification" in window) ? Notification.permission : "yok"; } catch (e) {}
+  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const anaEkranda = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  return {
+    izin: izin,
+    calisiyor: izin === "granted" && (!iOS || anaEkranda),
+    ios: iOS,
+    anaEkranda: anaEkranda,
+    sebep: izin === "denied" ? "Tarayıcıda bildirim izni REDDEDİLMİŞ"
+         : izin === "default" ? "Bildirim izni henüz VERİLMEMİŞ"
+         : (iOS && !anaEkranda) ? "iPhone'da bildirim için uygulamayı Ana Ekrana eklemelisin"
+         : "Çalışıyor"
+  };
+}
+
+/* v107: yönetici panelinde bildirim durumu şeridi */
+function bildirimDurumSeridi() {
+  const d = bildirimDurumu();
+  const renk = d.calisiyor ? {arka:"#E8F7F1", kenar:"#0E7C5B", yazi:"#0B5D45"}
+                           : {arka:"#FFF3E0", kenar:"#FFB74D", yazi:"#7A4B00"};
+  const ikon = d.calisiyor ? "🔔" : "🔕";
+  return `<div class="card p3 mb3" style="background:${renk.arka};border:1px solid ${renk.kenar};">
+    <div style="display:flex;gap:9px;align-items:flex-start;">
+      <span style="font-size:18px;line-height:1;">${ikon}</span>
+      <div style="flex:1;">
+        <p style="margin:0 0 3px;font-size:12px;font-weight:800;color:${renk.yazi};">
+          Bildirimler: ${d.calisiyor ? "AÇIK" : "KAPALI"}
+        </p>
+        <p style="margin:0;font-size:10.5px;line-height:1.55;color:#5A6B66;">
+          ${d.calisiyor
+            ? "Yeni randevu, sipariş ve iade talebi geldiğinde sesli + ekran bildirimi alırsın."
+            : d.sebep + ". Yeni randevu/sipariş kaçırmamak için aşağıdaki adımı uygula."}
+        </p>
+        ${!d.calisiyor && d.izin !== "granted" ? `<button class="btn-primary" data-action="bildirim-izni-iste"
+          style="margin-top:8px;font-size:11.5px;padding:9px 14px;">🔔 Bildirim İznini Ver</button>` : ""}
+        ${d.calisiyor ? `<button class="btn-primary" data-action="push-kur"
+          style="margin-top:8px;font-size:11.5px;padding:9px 14px;background:#0B6E86;">📲 Bu Cihazı Kaydet (kapalıyken de bildirim)</button>` : ""}
+        ${!d.calisiyor && d.izin === "denied" ? `<p style="margin:7px 0 0;font-size:10px;line-height:1.5;color:#8A5A00;">
+          İzin reddedilmiş. Tarayıcı ayarlarından siteye bildirim izni vermen gerekir
+          (Chrome: adres çubuğundaki kilit → Bildirimler → İzin ver).</p>` : ""}
+        ${d.ios && !d.anaEkranda ? `<p style="margin:7px 0 0;font-size:10px;line-height:1.5;color:#8A5A00;">
+          iPhone: Safari → Paylaş → <b>Ana Ekrana Ekle</b> → eklenen uygulamadan bildirimleri aç.</p>` : ""}
+      </div>
+    </div>
+  </div>`;
 }
 
 function showNotif(title, body, sesTipi) {

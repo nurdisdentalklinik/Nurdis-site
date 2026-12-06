@@ -3183,6 +3183,13 @@ function renderAdminPanel() {
   `).join("");
 
   let tabContent = "";
+  /* v107: BİLDİRİM DURUM ŞERİDİ — her yönetici sekmesinde görünür.
+     Kullanıcı: "randevu/sipariş gelince bildirim düşmüyor" → önce
+     bildirim izninin gerçekten açık olup olmadığını göster. */
+  let bildirimSerit = "";
+  try {
+    if (typeof bildirimDurumSeridi === "function") bildirimSerit = bildirimDurumSeridi();
+  } catch (e) {}
 
   if (state.adminTab === "appointments") {
     tabContent = renderAppointmentsAdmin();
@@ -3423,6 +3430,7 @@ function renderAdminPanel() {
   return `${topbar("Yönetici Paneli","Menüden istediğiniz bölümü seçin.", {back:"home"})}
     <div class="content">
       <div class="admin-tabs">${tabButtons}</div>
+      ${typeof bildirimSerit !== "undefined" ? bildirimSerit : ""}
       ${tabContent}
       <button class="linklike" data-action="admin-logout">Çıkış yap</button>
       <p class="footnote" style="margin-top:14px;">${state.fbReady ? "✓ Firebase'e bağlı — bu liste tüm cihazlarda anlık günceldir." : "⚠ Firebase bağlantısı bekleniyor, geçici olarak yalnızca bu cihazdaki veriler görünüyor."}</p>

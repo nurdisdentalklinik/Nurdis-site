@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v106";
+const CACHE_VERSION = "v107b";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
@@ -82,5 +82,60 @@ self.addEventListener("fetch", (event) => {
   // Görseller ve diğer statik dosyalar: önce önbellek, sonra ağ (hızlı açılış).
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});
+
+/* =====================================================================
+   v107 — PUSH BİLDİRİM DESTEĞİ
+   ÖNCEKİ DURUM: sw.js'te "push" ve "notificationclick" dinleyicisi HİÇ
+   YOKTU. Bu yüzden uygulama kapalıyken/arka plandayken bildirim
+   gösterilemiyordu (yalnızca panel açıkken çalışan canlı abonelik vardı).
+
+   Bu dinleyiciler, sunucudan (Firebase Cloud Messaging) push geldiğinde
+   bildirimi gösterir; tıklanınca ilgili ekranı açar.
+   ===================================================================== */
+
+self.addEventListener("push", (event) => {
+  let veri = {};
+  try {
+    veri = event.data ? event.data.json() : {};
+  } catch (e) {
+    try { veri = { body: event.data ? event.data.text() : "" }; } catch (e2) {}
+  }
+
+  /* FCM "notification" biçimi gönderirse başlık/gövde farklı yerde olur */
+  const bildirim = veri.notification || {};
+  const baslik = veri.title || bildirim.title || "Nur Diş";
+  const govde = veri.body || bildirim.body || "";
+  const tur = (veri.data && veri.data.tur) || veri.tur || "genel";
+
+  const secenekler = {
+    body: govde,
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    tag: "nurdis-" + tur + "-" + Date.now(),
+    renotify: true,
+    vibrate: [300, 120, 300, 120, 300],
+    data: { tur: tur, url: (veri.data && veri.data.url) || veri.url || "./index.html" },
+  };
+
+  event.waitUntil(self.registration.showNotification(baslik, secenekler));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const tur = (event.notification.data && event.notification.data.tur) || "genel";
+
+  /* Bildirime tıklanınca uygulamayı aç (varsa öne getir) */
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((liste) => {
+      for (const c of liste) {
+        if (c.url.indexOf(self.registration.scope) === 0 && "focus" in c) {
+          c.postMessage({ type: "NURDIS_BILDIRIM_TIKLANDI", tur: tur });
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow("./index.html?bildirim=" + encodeURIComponent(tur));
+    })
   );
 });

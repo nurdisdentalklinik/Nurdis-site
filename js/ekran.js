@@ -1002,6 +1002,54 @@ document.addEventListener("click", (e) => {
     showNotif("🏥 Kontrol Kaydedildi", "6 ay sonra bir sonraki kontrol hatırlatması alacaksınız.");
   }
 
+  if (action === "push-kur") {
+    /* v107: cihazı FCM'e kaydet → uygulama KAPALIYKEN de bildirim gelsin */
+    if (!window.fb || typeof window.fb.pushBaslat !== "function") {
+      alert("Push altyapısı yüklenemedi. Sayfayı yenileyip tekrar dene.");
+      return;
+    }
+    el.disabled = true;
+    el.textContent = "Kaydediliyor…";
+    window.fb.pushBaslat().then((r) => {
+      el.disabled = false;
+      if (r.ok) {
+        el.textContent = "✅ Bu cihaz kayıtlı";
+        alert("✅ Bu cihaz bildirimlere kaydedildi.\n\nArtık uygulama kapalıyken bile yeni randevu ve sipariş bildirimi alacaksın.");
+      } else {
+        el.textContent = "📲 Bu Cihazı Kaydet";
+        alert("Kaydedilemedi: " + (r.sebep || "bilinmeyen hata") +
+              "\n\nNot: Bu özellik için Firebase Konsolu → Project settings → Cloud Messaging → Web Push certificates bölümünden VAPID anahtarı oluşturulmalı.");
+      }
+      render();
+    }).catch(() => { el.disabled = false; el.textContent = "📲 Bu Cihazı Kaydet"; });
+    return;
+  }
+
+  if (action === "bildirim-izni-iste") {
+    /* v107: yönetici panelinden tek dokunuşla bildirim izni */
+    if (!("Notification" in window)) {
+      alert("Bu tarayıcı bildirimi desteklemiyor.\n\nChrome veya Safari (iOS 16.4+) kullanın.");
+      return;
+    }
+    Notification.requestPermission().then((sonuc) => {
+      state.bildirimIzni = sonuc;
+      if (sonuc === "granted") {
+        render();
+        setTimeout(() => {
+          if (typeof showNotif === "function") {
+            showNotif("🔔 Bildirimler açıldı", "Yeni randevu ve siparişlerde haber vereceğim.", "notif");
+          }
+        }, 400);
+      } else if (sonuc === "denied") {
+        alert("Bildirim izni verilmedi.\n\nAdres çubuğundaki kilit simgesine dokun → Bildirimler → İzin ver.\n\niPhone'da önce Safari → Paylaş → Ana Ekrana Ekle yapmalısın.");
+        render();
+      } else {
+        render();
+      }
+    }).catch(() => {});
+    return;
+  }
+
   if (action === "toggle-notifications") {
     if (!state.userProfile) state.userProfile = {};
     state.userProfile.notificationsEnabled = el.checked;

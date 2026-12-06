@@ -23,6 +23,9 @@ import {
 import {
   initializeAppCheck, ReCaptchaV3Provider, ReCaptchaEnterpriseProvider
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+import {
+  getMessaging, getToken, onMessage, isSupported as messagingDestekli
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDbLNDyGs-9TQkdEwd85SeR464gIjNipog",
@@ -659,7 +662,86 @@ function deleteTreatment(id) {
 
 /* ---------------- window.fb üzerinden dışa aç ---------------- */
 
+/* =====================================================================
+   v107 — PUSH BİLDİRİM (FCM)
+   NEDEN: Randevu/sipariş bildirimleri yalnızca YÖNETİCİ PANELİ AÇIKKEN
+   çalışıyordu (Firestore canlı aboneliği). Telefon kilitliyken veya
+   uygulama kapalıyken hiçbir bildirim düşmüyordu. Bu bölüm, uygulama
+   kapalıyken de bildirim almayı sağlar.
+
+   ⚠️ SUNUCU TARAFI GEREKLİ (tek seferlik, Firebase Konsolu):
+      Firebase → Project settings → Cloud Messaging →
+      "Web Push certificates" → Generate key pair → VAPID anahtarı.
+      Anahtar buradaki VAPID_KEY sabitine yazılmalı.
+   ===================================================================== */
+
+const VAPID_KEY = "";  /* ← Firebase'den alınan VAPID anahtarı buraya */
+
+let _messaging = null;
+let _pushToken = null;
+
+async function pushBaslat() {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      return { ok: false, sebep: "Bu tarayıcı push bildirimi desteklemiyor" };
+    }
+    if (!VAPID_KEY) {
+      return { ok: false, sebep: "VAPID anahtarı tanımlı değil (Firebase Konsolu → Cloud Messaging)" };
+    }
+    const destek = await messagingDestekli();
+    if (!destek) return { ok: false, sebep: "Firebase Messaging bu tarayıcıda desteklenmiyor" };
+
+    _messaging = getMessaging(app);
+
+    /* ⚠️ sw.js Firebase'in beklediği ada sahip olmalı. Mevcut service
+       worker'ımız sw.js olduğu için kayıt elle veriliyor. */
+    const kayit = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+
+    if (Notification.permission !== "granted") {
+      const izin = await Notification.requestPermission();
+      if (izin !== "granted") return { ok: false, sebep: "Bildirim izni verilmedi" };
+    }
+
+    _pushToken = await getToken(_messaging, {
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: kayit
+    });
+
+    if (!_pushToken) return { ok: false, sebep: "Cihaz kaydı alınamadı" };
+
+    /* Token'ı Firestore'a yaz: admin_push_tokens/{token} — sunucu buradan
+       okuyup bildirim gönderecek. */
+    try {
+      await setDoc(doc(db, "admin_push_tokens", _pushToken), {
+        token: _pushToken,
+        platform: /iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios" : "android",
+        guncellendi: serverTimestamp()
+      }, { merge: true });
+    } catch (e) {
+      console.warn("push token yazılamadı:", e && e.message);
+    }
+
+    /* Uygulama AÇIKKEN gelen push → uygulama içi bildirim */
+    onMessage(_messaging, (payload) => {
+      const b = payload.notification || {};
+      const d = payload.data || {};
+      try {
+        if (typeof showNotif === "function") {
+          showNotif(b.title || "Nur Diş", b.body || "", d.tur || "notif");
+        }
+      } catch (e) {}
+    });
+
+    return { ok: true, token: _pushToken };
+  } catch (e) {
+    return { ok: false, sebep: (e && e.message) || "Bilinmeyen hata" };
+  }
+}
+
 window.fb = {
+  pushBaslat,
+  pushTokenAl: () => _pushToken,
   ready: true,
   musteriKayit, musteriGiris, sifreSifirla,
   silKullaniciVerileri, anonimlestirSiparis, hesapSilAuth,
