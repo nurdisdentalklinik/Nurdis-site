@@ -1,0 +1,31 @@
+name = "nurdis-worker"
+main = "cloudflare-worker.js"
+compatibility_date = "2025-06-01"
+
+[observability]
+enabled = true
+
+# ============================================================================
+#  BİLDİRİM KÖPRÜSÜ — push/e-posta ayrı worker'da ("nurdis-bildirim")
+#  Ana kod env.PUSH üzerinden çağırır. Bağ yoksa sessizce atlanır.
+# ============================================================================
+[[services]]
+binding = "PUSH"
+service = "nurdis-bildirim"
+
+# ============================================================================
+#  CANLI ZİYARETÇİ SAYACI (Durable Object)
+#  "Şu an kaç kişi sitede" bilgisini tutarlı saymak için tek örnek kullanılır.
+#  Deploy: npx wrangler deploy --config wrangler.toml
+# ============================================================================
+[[durable_objects.bindings]]
+name = "CANLI_SAYAC"
+class_name = "CanliSayac"
+
+# DİKKAT: Durable Object migration etiketi DEĞİŞTİRİLMEZ.
+# wrangler v3 (npx wrangler@3) kullanılıyorsa new_classes yazılmalı.
+# wrangler v4+ kullanılıyorsa new_sqlite_classes de çalışır.
+# Aynı isimle iki kez migration eklenirse deploy hata verir; tek blok kalmalı.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CanliSayac"]
