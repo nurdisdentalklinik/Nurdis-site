@@ -615,7 +615,11 @@
       telefon: veri.telefon || "",
       velayet: veri.velayet || "birlikte",
       uyeUid: "",
-      rizalar: veri.rizalar || { tedavi: true, tanitim: false, pazarlama: false, foto: false },
+      /* ⚠️ v110 HUKUK DÜZELTMESİ — varsayılan "tedavi: true" KALDIRILDI.
+         Açık rıza olumlu irade beyanıdır; VARSAYILAN EVET olamaz (KVKK m.3/1-a).
+         Ayrıca tedavi/bakım amacıyla işlemede rıza zaten ARANMAZ (m.6/3-e).
+         Bu alan artık yalnızca kayıt/denetim izi olarak false tutulur. */
+      rizalar: veri.rizalar || { tedavi: false, tanitim: false, pazarlama: false, foto: false, fotoYayin: false },
       brushReminderTime: veri.brushReminderTime || "20:00",
       streak: 0,
       lastBrushDate: null,
