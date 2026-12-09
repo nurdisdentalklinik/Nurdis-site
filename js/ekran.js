@@ -1067,6 +1067,56 @@ document.addEventListener("click", (e) => {
     return;
   }
 
+  if (action === "push-teshis") {
+    /* v111 — CİHAZ PUSH TEŞHİSİ
+       FCM "gönderdim" der ama cihaz göstermeyebilir; bu ekran cihazın
+       GERÇEK durumunu ölçer. Sunucu tarafı zaten doğrulandı. */
+    if (!window.fb || typeof window.fb.pushDurum !== "function") {
+      alert("Teşhis modülü yüklenemedi. Sayfayı yenileyin.");
+      return;
+    }
+    state._pushTeshisYukleniyor = true; render();
+    window.fb.pushDurum().then((d) => {
+      state._pushTeshisYukleniyor = false;
+      state._pushTeshis = d;
+      render();
+    }).catch(() => { state._pushTeshisYukleniyor = false; render(); });
+    return;
+  }
+
+  if (action === "push-onar") {
+    el.disabled = true; el.textContent = "Onarılıyor…";
+    window.fb.pushOnar().then((r) => {
+      el.disabled = false; el.textContent = "🔧 Aboneliği Onar";
+      if (r.ok) alert("✅ Abonelik yenilendi.\n\nYeni cihaz kaydı alındı. Şimdi 'Test Bildirimi Gönder' ile doğrulayın.");
+      else alert("Onarılamadı: " + (r.sebep || "bilinmeyen") + "\n\nTarayıcı ayarlarından bildirim iznini kontrol edin.");
+      state._pushTeshis = null;
+      render();
+    }).catch(() => { el.disabled = false; el.textContent = "🔧 Aboneliği Onar"; });
+    return;
+  }
+
+  if (action === "push-test-gonder") {
+    el.disabled = true; el.textContent = "Gönderiliyor…";
+    window.fb.pushTest().then((r) => {
+      el.disabled = false; el.textContent = "📨 Test Bildirimi Gönder";
+      if (r && r.ok) {
+        alert("✅ " + (r.not || "Test bildirimi gönderildi.") +
+          "\n\nBildirim 5 saniye içinde düşmezse:\n" +
+          "• Telefon Ayarlar → Bildirimler → Chrome → izin ver\n" +
+          "• Pil optimizasyonundan Chrome'u çıkar\n" +
+          "• '🔧 Aboneliği Onar' deneyin");
+      } else {
+        alert("❌ Gönderilemedi.\n\n" +
+          "Durum: " + (r.durum || "-") + "\n" +
+          "Hata: " + (r.hata || r.sebep || "bilinmeyen") + "\n" +
+          (r.fcmKod ? "FCM kodu: " + r.fcmKod : ""));
+      }
+      render();
+    }).catch(() => { el.disabled = false; el.textContent = "📨 Test Bildirimi Gönder"; });
+    return;
+  }
+
   if (action === "bildirim-izni-iste") {
     /* v107: yönetici panelinden tek dokunuşla bildirim izni */
     if (!("Notification" in window)) {

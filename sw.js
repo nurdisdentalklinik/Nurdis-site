@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v110";
+const CACHE_VERSION = "v111";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
@@ -120,6 +120,45 @@ self.addEventListener("push", (event) => {
   };
 
   event.waitUntil(self.registration.showNotification(baslik, secenekler));
+});
+
+
+/* =====================================================================
+   v111 — ABONELİK YENİLEME (pushsubscriptionchange)
+   ---------------------------------------------------------------------
+   SORUN: FCM token'ı Firestore'da duruyor ama cihazdaki push aboneliği
+   düşmüş olabilir (tarayıcı verisi temizlendi, süre doldu, OS aboneliği
+   iptal etti). Bu durumda FCM mesajı KABUL EDER ama cihaz GÖSTERMEZ —
+   sunucu 200 alır, kullanıcı hiçbir şey görmez. Sessiz arıza.
+
+   ÇÖZÜM: Abonelik değiştiğinde yeni aboneliği alıp açık sekmelere
+   bildir; sekme yeni FCM token'ını Firestore'a yazar.
+   ===================================================================== */
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil((async () => {
+    try {
+      const eski = event.oldSubscription || {};
+      const yeni = await self.registration.pushManager.subscribe(
+        event.newSubscription || eski.options || { userVisibleOnly: true }
+      );
+      const j = yeni.toJSON ? yeni.toJSON() : {};
+      const liste = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const c of liste) {
+        c.postMessage({ type: "NURDIS_PUSH_ABONELIK_YENILENDI", abonelik: j });
+      }
+      /* Açık sekme yoksa bir sonraki açılışta pushBaslat() zaten
+         token'ı tazeler; burada yalnızca kaydı tutuyoruz. */
+      try {
+        const cache = await caches.open("nurdis-push");
+        await cache.put("/push-abonelik", new Response(JSON.stringify({
+          abonelik: j, tarih: new Date().toISOString()
+        }), { headers: { "Content-Type": "application/json" } }));
+      } catch (e) {}
+      console.log("[sw] push aboneliği yenilendi");
+    } catch (e) {
+      console.error("[sw] abonelik yenileme hatası:", e && e.message);
+    }
+  })());
 });
 
 self.addEventListener("notificationclick", (event) => {

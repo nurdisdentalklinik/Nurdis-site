@@ -242,6 +242,7 @@ async function handleRequest(request, env) {
   if (body.action === "smile") action = "smile";
   else if (body.action === "magaza-ai") action = "magaza-ai";
   else if (body.action === "bildirim") action = "bildirim";
+  else if (body.action === "pushTest") action = "pushTest";   /* v111 — tek cihaz testi */
   else if (body.action === "randevu-bildir") action = "randevu-bildir";
 
   /* Hız limiti */
@@ -252,6 +253,29 @@ async function handleRequest(request, env) {
 
   try {
     if (action === "bildirim") return await handleBildirim(body, origin, env);
+    /* v111 — CİHAZ TEST BİLDİRİMİ
+       Kullanıcı "bildirim gelmiyor" dediğinde cihazın GERÇEK durumunu
+       ölçmenin tek yolu: o cihaza tek mesaj gönderip FCM yanıtını
+       OLDUĞU GİBİ döndürmek. Ölü token ise açıkça söylenir. */
+    if (action === "pushTest") {
+      try {
+        if (!env || !env.PUSH) return json({ ok: false, sebep: "Bildirim servisi bağlı değil (PUSH binding yok)." }, 200, origin);
+        const y = await env.PUSH.fetch("https://bildirim/pushTest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            islem: "pushTest",
+            token: String(body.token || ""),
+            baslik: String(body.baslik || "Nur Diş — Test").slice(0, 100),
+            metin: String(body.metin || "Test bildirimi").slice(0, 250)
+          })
+        });
+        const v = await y.json().catch(() => ({ ok: false, sebep: "yanıt okunamadı" }));
+        return json(v, 200, origin);
+      } catch (err) {
+        return json({ ok: false, sebep: (err && err.message) || "pushTest hatası" }, 200, origin);
+      }
+    }
     if (action === "randevu-bildir") return await handleRandevuBildir(body, origin, env);
     if (action === "smile") return await handleSmileDesign(body, origin, env);
     if (action === "magaza-ai") return await handleMagazaAI(body, origin, env);

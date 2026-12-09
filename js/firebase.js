@@ -76,6 +76,37 @@ function bildirimDurumSeridi() {
           style="margin-top:8px;font-size:11.5px;padding:9px 14px;">🔔 Bildirim İznini Ver</button>` : ""}
         ${d.calisiyor ? `<button class="btn-primary" data-action="push-kur"
           style="margin-top:8px;font-size:11.5px;padding:9px 14px;background:#0B6E86;">📲 Bu Cihazı Kaydet (kapalıyken de bildirim)</button>` : ""}
+
+        {/* v111 — PUSH TEŞHİS PANELİ
+            "Bildirim gelmiyor" şikâyetinin kökü: FCM mesajı KABUL eder
+            (HTTP 200) ama cihaz aboneliği ölmüşse GÖSTERMEZ. Sunucu
+            "gönderdim" der, telefon susar. Bu panel cihazın GERÇEK
+            durumunu ölçer ve onarır. */}
+        <button data-action="push-teshis"
+          style="margin-top:7px;width:100%;background:#fff;border:1px solid #90A4AE;border-radius:8px;padding:8px;font-size:11px;font-weight:700;color:#455A64;cursor:pointer;">
+          🔍 Bildirim Teşhisi ${state._pushTeshisYukleniyor ? "(ölçülüyor…)" : ""}
+        </button>
+        ${state._pushTeshis ? (() => {
+          const t = state._pushTeshis;
+          const sat = (etiket, deger, iyi) =>
+            `<div style="display:flex;justify-content:space-between;font-size:10.5px;padding:2px 0;">
+               <span style="color:#546E7A;">${etiket}</span>
+               <b style="color:${iyi === true ? "#2E7D32" : iyi === false ? "#C62828" : "#455A64"};">${deger}</b>
+             </div>`;
+          return `<div style="margin-top:7px;background:#fff;border-radius:8px;padding:9px;">
+            ${sat("Tarayıcı desteği", t.destek ? "VAR" : "YOK", t.destek)}
+            ${sat("Bildirim izni", t.izin, t.izin === "granted")}
+            ${sat("Service worker", t.sw, t.sw === "activated")}
+            ${sat("Push aboneliği", t.abonelik, t.abonelik === "var")}
+            ${sat("FCM token", t.token ? "ALINDI" : "YOK", !!t.token)}
+            ${sat("Sunucu kaydı", t.sonKayit || "—", t.sonKayit && t.sonKayit !== "YOK — sunucu bu cihazı tanımıyor")}
+            ${t.sebep ? `<p style="margin:6px 0 0;font-size:10px;color:#963A00;line-height:1.5;">⚠️ ${t.sebep}</p>` : ""}
+            ${t.saglikli
+              ? `<p style="margin:6px 0 0;font-size:10px;color:#2E7D32;line-height:1.5;">✅ Cihaz kaydı sağlıklı. Bildirim düşmüyorsa telefon ayarlarında Chrome bildirimlerini ve pil optimizasyonunu kontrol edin.</p>`
+              : `<button data-action="push-onar" style="margin-top:7px;width:100%;background:#EF6C00;color:#fff;border:none;border-radius:8px;padding:8px;font-size:11px;font-weight:700;cursor:pointer;">🔧 Aboneliği Onar</button>`}
+            <button data-action="push-test-gonder" style="margin-top:6px;width:100%;background:#fff;border:1px solid #0B6E86;border-radius:8px;padding:8px;font-size:11px;font-weight:700;color:#0B6E86;cursor:pointer;">📨 Test Bildirimi Gönder</button>
+          </div>`;
+        })() : ""}
         ${!d.calisiyor && d.izin === "denied" ? `<p style="margin:7px 0 0;font-size:10px;line-height:1.5;color:#8A5A00;">
           İzin reddedilmiş. Tarayıcı ayarlarından siteye bildirim izni vermen gerekir
           (Chrome: adres çubuğundaki kilit → Bildirimler → İzin ver).</p>` : ""}

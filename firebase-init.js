@@ -683,8 +683,10 @@ const VAPID_KEY = "BHY4A0J6Kdx6pyDKCgY4XuK4oIaVpXeb102yLtbdnNct4erhLbHfpMmh2-SSq
 let _messaging = null;
 let _pushToken = null;
 
-async function pushBaslat() {
+async function pushBaslat(zorla) {
   try {
+    /* zorla=true → eski token/abonelik atılıp yeniden alınır */
+    if (zorla) { _pushToken = null; _messaging = null; }
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
       return { ok: false, sebep: "Bu tarayıcı push bildirimi desteklemiyor" };
     }
@@ -742,8 +744,105 @@ async function pushBaslat() {
   }
 }
 
+
+/* =====================================================================
+   v111 — PUSH TEŞHİS ve OTOMATİK ONARIM
+   ---------------------------------------------------------------------
+   NEDEN: FCM mesajı KABUL EDİYOR (HTTP 200) ama telefon göstermiyorsa
+   sorun sunucuda değil, CİHAZDA:
+     • bildirim izni kapatılmış
+     • push aboneliği düşmüş (tarayıcı verisi silindi / OS iptal etti)
+     • service worker kaydı bozulmuş
+   FCM bunların hiçbirini bildirmez; "gönderdim" der. Bu fonksiyon
+   cihazın GERÇEK durumunu ölçer ve tek dokunuşla onarır.
+   ===================================================================== */
+async function pushDurum() {
+  const d = { destek: false, izin: "yok", sw: "yok", abonelik: "yok",
+              token: "", sonKayit: "", sebep: "" };
+  try {
+    d.destek = ("serviceWorker" in navigator) && ("PushManager" in window);
+    if (!d.destek) { d.sebep = "Tarayıcı push desteklemiyor"; return d; }
+
+    d.izin = (typeof Notification !== "undefined") ? Notification.permission : "yok";
+
+    const kayit = await navigator.serviceWorker.getRegistration();
+    if (!kayit) { d.sw = "kayıtsız"; d.sebep = "Service worker kayıtlı değil"; return d; }
+    d.sw = (kayit.active && kayit.active.state) || (kayit.installing ? "kuruluyor" : "bekliyor");
+    d.swKapsam = kayit.scope;
+
+    const ab = await kayit.pushManager.getSubscription();
+    if (!ab) { d.abonelik = "yok"; d.sebep = "Push aboneliği yok — yeniden kayıt gerekli"; return d; }
+    d.abonelik = "var";
+    d.abonelikSonu = ab.expirationTime ? new Date(ab.expirationTime).toISOString() : "süresiz";
+    d.endpoint = ab.endpoint;
+
+    const t = await getToken(_messaging || getMessaging(app), {
+      vapidKey: VAPID_KEY, serviceWorkerRegistration: kayit
+    }).catch(() => null);
+    d.token = t || "";
+    if (!t) d.sebep = "FCM token alınamadı";
+    /* Firestore'daki kayıtla eşleşiyor mu */
+    try {
+      const snap = await getDoc(doc(db, "admin_push_tokens", t));
+      if (snap.exists()) {
+        const v = snap.data() || {};
+        d.sonKayit = (v.guncellendi && v.guncellendi.toDate) ? v.guncellendi.toDate().toISOString() : "";
+      } else {
+        d.sonKayit = "YOK — sunucu bu cihazı tanımıyor";
+        d.sebep = "Token Firestore'da kayıtlı değil";
+      }
+    } catch (e) {}
+
+    if (d.izin === "granted" && d.abonelik === "var" && d.token && d.sonKayit && d.sonKayit !== "YOK — sunucu bu cihazı tanımıyor") {
+      d.saglikli = true;
+    }
+    return d;
+  } catch (e) {
+    d.sebep = (e && e.message) || "Bilinmeyen hata";
+    return d;
+  }
+}
+
+/* Aboneliği zorla yenile (bozuk durumda onarım) */
+async function pushOnar() {
+  try {
+    const kayit = await navigator.serviceWorker.getRegistration();
+    if (kayit) {
+      const ab = await kayit.pushManager.getSubscription();
+      if (ab) { try { await ab.unsubscribe(); } catch (e) {} }
+    }
+    _pushToken = null;
+    const r = await pushBaslat(true);
+    return r;
+  } catch (e) {
+    return { ok: false, sebep: (e && e.message) || "Onarım başarısız" };
+  }
+}
+
+/* Test bildirimi iste — Worker'daki /push ucundan kendine gönder */
+async function pushTest() {
+  try {
+    const r = await fetch(WORKER_ADRES, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "pushTest", token: _pushToken || "",
+        baslik: "✅ Nur Diş — Test Bildirimi",
+        metin: "Bu bildirimi görüyorsanız push çalışıyor."
+      })
+    });
+    const v = await r.json().catch(() => ({}));
+    return v;
+  } catch (e) {
+    return { ok: false, hata: (e && e.message) || "istek hatası" };
+  }
+}
+
 window.fb = {
   pushBaslat,
+  pushDurum,
+  pushOnar,
+  pushTest,
   pushTokenAl: () => _pushToken,
   ready: true,
   musteriKayit, musteriGiris, sifreSifirla,
