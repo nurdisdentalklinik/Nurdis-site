@@ -51,8 +51,13 @@
   /*  SABİTLER                                                          */
   /* ------------------------------------------------------------------ */
 
-  var ERGEN_YAS = 12;      /* 12-17: veli sınırlı erişim */
-  var YETISKIN_YAS = 18;   /* 18+   : veli erişimi yok  */
+  /* ⚠️ v110 — EŞİKLER ARTIK HUKUK MOTORUNDAN GELİR (tek kaynak).
+     js/hukuk.js → window.NurdisHukuk.YAS
+     Yüklenmemişse aşağıdaki yedek değerler kullanılır; ikisi AYNI olmalı. */
+  var HUKUK = window.NurdisHukuk || null;
+  var ERGEN_YAS = (HUKUK && HUKUK.YAS && HUKUK.YAS.ERGEN_RIZA) || 12;
+  var YETISKIN_YAS = (HUKUK && HUKUK.YAS && HUKUK.YAS.YETISKIN) || 18;
+  var GECERLI_IRADE_YAS = (HUKUK && HUKUK.YAS && HUKUK.YAS.GECERLI_IRADE) || 15;
 
   var YAKINLIKLAR = [
     { id: "cocuk",    ad: "Çocuğum",        ikon: "🧒" },
@@ -120,19 +125,38 @@
     return "yetiskin";
   }
 
-  /* Veli bu üyenin hangi verilerini görebilir? (12-17 kısıtlı) */
+  /* Veli bu üyenin hangi verilerini görebilir?
+     ⚠️ v110 — karar artık HUKUK MOTORUNDA (window.NurdisHukuk.erisimMatrisi).
+     Burada yalnızca eski "tam/sinirli/yok" sözlüğüne çevriliyor ki
+     v108 arayüzü bozulmasın. */
   function erisimSeviyesi(uye) {
     var yas = uye && uye.age != null ? uye.age : yasHesapla(uye && uye.dogumTarihi);
+    if (HUKUK && HUKUK.erisimMatrisi) {
+      var riza = !!(uye && uye.riza && uye.riza.verildi);
+      var m = HUKUK.erisimMatrisi(yas, riza);
+      if (m.katman === "veli") return "tam";        /* 0-11  */
+      if (m.katman === "bilinmiyor") return "yok";
+      if (m.katman === "yetiskin") return "yok";    /* 18+   */
+      return "sinirli";                             /* 12-17 */
+    }
+    /* yedek (hukuk.js yüklenmezse — v108 davranışı) */
     var kat = yasKatmani(yas);
-    if (kat === "bebek" || kat === "cocuk") return "tam";     /* 0-11  */
-    if (kat === "ergen") return "sinirli";                    /* 12-17 */
-    return "yok";                                             /* 18+   */
+    if (kat === "bebek" || kat === "cocuk") return "tam";
+    if (kat === "ergen") return "sinirli";
+    return "yok";
   }
 
   function katmanEtiket(uye) {
     var s = erisimSeviyesi(uye);
     if (s === "tam") return { ad: "Tam erişim", ikon: "✅", renk: "#2E7D32", not: "0-11 yaş: tüm kayıtları görürsünüz." };
-    if (s === "sinirli") return { ad: "Sınırlı erişim", ikon: "🔒", renk: "#E65100", not: "12-17 yaş: randevu oluşturabilirsiniz; tedavi detayları ergen mahremiyeti kapsamında gizlidir." };
+    if (s === "sinirli") {
+      var y = uye && uye.age != null ? uye.age : yasHesapla(uye && uye.dogumTarihi);
+      var onbes = (y != null && y >= GECERLI_IRADE_YAS);
+      return { ad: "Sınırlı erişim", ikon: "🔒", renk: "#E65100",
+               not: onbes
+                 ? "15-17 yaş: irade geçerli kabul edilir. Randevu alabilirsiniz; sağlık detayları yalnız üyenin izniyle görünür. Üye izni istediği an geri alabilir."
+                 : "12-14 yaş: randevu oluşturabilirsiniz; tedavi detayları ergen mahremiyeti kapsamında gizlidir." };
+    }
     if (s === "yok") return { ad: "Erişim yok", ikon: "🚫", renk: "#C62828", not: "18 yaş ve üzeri: kendi hesabıyla giriş yapmalı veya size davet göndermeli." };
     return { ad: "Yaş girilmedi", ikon: "❔", renk: "#757575", not: "Doğum tarihi girilirse erişim düzeyi hesaplanır." };
   }
@@ -217,18 +241,35 @@
       "</div>" +
 
       /* ---- KVKK: AYDINLATMA ve RIZA AYRI (Aydınlatma Tebliği) ---- */
-      '<div class="card p5 mt3" style="background:#F1F8E9;border:1px solid #C5E1A5;">' +
-        '<p style="font-size:11.5px;font-weight:800;color:#33691E;margin:0 0 8px;">⚖️ Kişisel Verilerin Korunması</p>' +
-        '<p style="font-size:10.5px;color:#33691E;line-height:1.6;margin:0 0 10px;">' +
-          'Aile profili <b>sağlık hizmetinin bir parçasıdır</b>: randevu oluşturma, tedavi takibi ve ' +
-          'bilgilendirme için verileriniz işlenir (KVKK m.6/3-e). Aşağıdaki kutucuklar <b>ayrı ayrı</b> ' +
-          'isteğe bağlıdır; işaretlemezseniz de hizmetten yararlanırsınız.' +
+      /* ⚠️ AYDINLATMA — Kurul 18.02.2026/2026/347: rıza İSTENMEZ */
+      '<div class="card p5 mt3" style="background:#E8F5E9;border:1px solid #A5D6A7;">' +
+        '<p style="font-size:11.5px;font-weight:800;color:#1B5E20;margin:0 0 8px;">📄 Aydınlatma Metni</p>' +
+        '<p style="font-size:10.5px;color:#1B5E20;line-height:1.65;margin:0 0 8px;">' +
+          '<b>Veri sorumlusu:</b> ' + (kvkk.unvan || "Nur Diş & Dental Klinik") + '<br/>' +
+          '<b>Amaç:</b> Randevu oluşturma, tedavi ve bakım hizmetinin yürütülmesi, ' +
+          'aile bireylerinin sağlık takibi.<br/>' +
+          '<b>Hukuki sebep:</b> KVKK m.6/3-e — sır saklama yükümlülüğü altındaki sağlık ' +
+          'kuruluşunca tedavi ve bakım amacıyla işleme. <b>Bu işlem için açık rızanız aranmaz.</b><br/>' +
+          '<b>Aktarım:</b> Yurt içinde, yalnızca hizmetin gerektirdiği ölçüde.<br/>' +
+          '<b>Süre:</b> Mevzuatta öngörülen saklama süresi.<br/>' +
+          '<b>Haklarınız:</b> KVKK m.11 — bilgi, düzeltme, silme, itiraz.' +
         "</p>" +
+        '<p style="font-size:9.5px;color:#2E7D32;margin:0;line-height:1.5;">' +
+          "Bu metin bilgilendirmedir; onay istemez. Okuduğunuzu teyit etmeniz yeterlidir." +
+        "</p>" +
+      "</div>" +
 
-        _rizaKutu("tedavi", "Tedavi ve bakım amacıyla veri işleme (aile profili için gerekli)", true, r.tedavi) +
+      /* ⚠️ AÇIK RIZA — ayrı başlık, ayrı metin, HEPSİ İSTEĞE BAĞLI */
+      '<div class="card p5 mt2" style="background:#F1F8E9;border:1px solid #C5E1A5;">' +
+        '<p style="font-size:11.5px;font-weight:800;color:#33691E;margin:0 0 6px;">✍️ Açık Rıza (isteğe bağlı)</p>' +
+        '<p style="font-size:10px;color:#33691E;line-height:1.6;margin:0 0 10px;">' +
+          "Aşağıdakiler <b>hizmetin şartı değildir</b>. İşaretlemezseniz de aile profili " +
+          "çalışır, randevu alabilirsiniz. Her birini ayrı ayrı, dilediğiniz zaman geri alabilirsiniz." +
+        "</p>" +
         _rizaKutu("tanitim", "Sağlığı koruyucu bilgi ve kontrol hatırlatmaları (6 ay)", false, r.tanitim) +
-        _rizaKutu("pazarlama", "Kampanya ve yenilik duyuruları (mağaza ürünleri)", false, r.pazarlama) +
+        _rizaKutu("pazarlama", "Mağaza ürün duyuruları (tedavi hizmetleri kapsam dışıdır)", false, r.pazarlama) +
         _rizaKutu("foto", "Tedavi öncesi/sonrası fotoğraf paylaşımı", false, r.foto) +
+        _rizaKutu("fotoYayin", "Fotoğrafın klinik tanıtımında (internet/sosyal medya) kullanımı", false, r.fotoYayin) +
 
         '<p style="font-size:9px;color:#558B2F;margin:8px 0 0;line-height:1.5;">' +
           (kvkk.unvan || "Nur Diş & Dental Klinik") + " · Aydınlatma metni için " +
@@ -407,7 +448,7 @@
       return '<div class="card p4 mb3" style="background:#FFF3E0;border:1px solid #FFB74D;">' +
         '<p class="section-label" style="margin:0 0 6px;">🎁 Mağaza Aile Avantajı</p>' +
         '<p class="footnote" style="margin:0 0 9px;line-height:1.6;">' +
-          "Ailenizi ekleyin, <b>mağaza ürünlerinde</b> aile indirimi ve ek puan kazanın." +
+          "Ailenizi ekleyin; <b>mağaza ürünlerinde</b> geçerli aile paketi avantajından yararlanın." +
         "</p>" +
         '<button class="btn-primary" data-action="family-ekle" style="width:100%;background:#EF6C00;font-size:12px;">👨‍👩‍👧 Aile Üyesi Ekle</button>' +
         '<p style="font-size:9px;color:#E65100;margin:8px 0 0;line-height:1.5;">ℹ️ Bu indirim yalnızca mağaza ürünleri içindir; tedavi hizmetlerinde uygulanmaz.</p>' +
@@ -645,13 +686,20 @@
         tedavi: !!(document.getElementById("fm-riza-tedavi") || {}).checked,
         tanitim: !!(document.getElementById("fm-riza-tanitim") || {}).checked,
         pazarlama: !!(document.getElementById("fm-riza-pazarlama") || {}).checked,
-        foto: !!(document.getElementById("fm-riza-foto") || {}).checked
+        foto: !!(document.getElementById("fm-riza-foto") || {}).checked,
+        fotoYayin: !!(document.getElementById("fm-riza-fotoYayin") || {}).checked
       };
-      if (!rizalar.tedavi) {
-        alert("Devam etmek için “Tedavi ve bakım amacıyla veri işleme” kutusunu işaretleyin.\n\nAile profili bu izinle çalışır.");
-        return true;
-      }
-
+      /* ⚠️ v110 HUKUK DÜZELTMESİ — ZORUNLU RIZA KALDIRILDI
+         v108'de burada "tedavi" kutusu zorunluydu. YANLIŞTI:
+           • KVKK m.6/3-e: sır saklama yükümlülüğü altındaki sağlık
+             kuruluşu tedavi/bakım için veri işlerken AÇIK RIZA ARANMAZ.
+           • Kurul 02.05.2023/2023/692: sağlık hizmetinin ön adımı olan
+             randevuyu rızaya bağlamak "özgür irade" unsurunu sakatlar.
+           • Kurul 18.02.2026/2026/347 (RG 24.03.2026/33203):
+             aydınlatma metni ile açık rıza metni AYRI olmalı; aydınlatma
+             için rıza İSTENEMEZ.
+         Artık: hizmet verilir, aydınlatma yapılır, rıza SADECE zorunlu
+         olmayan işlemler için (tanıtım/pazarlama/foto) alınır. */
       var veri = { ad: ad, yakinlik: yakinlik, dogumTarihi: dogum, telefon: telefon, velayet: velayet, brushReminderTime: firca, rizalar: rizalar };
       var mevcutId = _state()._editingFamilyMember;
       var uye;

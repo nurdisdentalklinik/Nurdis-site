@@ -71,8 +71,11 @@
 (function () {
   "use strict";
 
-  var YAS_RIZA = 12;       /* Yön. m.8/1 — ayırt etme gücü, ergen rıza kapısı */
-  var YAS_YETISKIN = 18;   /* TMK m.11 — erginlik */
+  /* ⚠️ v110 — eşikler HUKUK MOTORUNDAN (js/hukuk.js), tek kaynak */
+  var HUKUK = window.NurdisHukuk || null;
+  var YAS_RIZA = (HUKUK && HUKUK.YAS && HUKUK.YAS.ERGEN_RIZA) || 12;
+  var YAS_YETISKIN = (HUKUK && HUKUK.YAS && HUKUK.YAS.YETISKIN) || 18;
+  var YAS_GECERLI = (HUKUK && HUKUK.YAS && HUKUK.YAS.GECERLI_IRADE) || 15;
   var DAVET_GUN = 7;       /* davet bağlantısı geçerliliği */
   var BLOK_MAKS_UYE = 3;   /* aynı gün en çok 3 üye — üye başına ayrı onam */
 
@@ -183,12 +186,16 @@
   /* Ergen rızası yoksa veli sağlık detaylarını GÖREMEZ (randevu alabilir).
      Bu, Yön. m.8/1'in doğrudan uygulamasıdır. */
   function saglikDetayiGorunur(uye) {
-    var erisim = _erisim(uye);
-    if (erisim === "tam") return true;         /* 0-11: veli görür */
-    if (erisim === "sinirli") {                 /* 12-17: ergen izni şart */
-      return rizaDurumu(uye).verildi;
+    var yas = _yas(uye);
+    /* ⚠️ v110 — karar HUKUK MOTORUNDA; modül kendi kuralını uydurmaz. */
+    if (HUKUK && HUKUK.erisimMatrisi) {
+      var m = HUKUK.erisimMatrisi(yas, rizaDurumu(uye).verildi);
+      return !!m.saglikDetayiGorur;
     }
-    return false;                               /* 18+: veli göremez */
+    var erisim = _erisim(uye);
+    if (erisim === "tam") return true;
+    if (erisim === "sinirli") return rizaDurumu(uye).verildi;
+    return false;
   }
 
   function rizaHTML(uyeId) {
@@ -227,10 +234,17 @@
     var id = _state()._rizaOnayUyeId;
     var u = _uye(id);
     if (!u) return "";
-    var metin =
-      "Sağlık verilerime (randevu, muayene ve tedavi kayıtlarım) " +
-      "aileden birinin erişmesine izin veriyorum. " +
-      "Bu izni istediğim zaman geri alabilirim.";
+    var yas = _yas(u);
+    /* 15+ ise irade karine geçerli (Yargıtay CGK 11.03.2008, 253/52) →
+       onay metni "itiraz penceresi" olarak yazılır. */
+    var onbes = (yas != null && yas >= YAS_GECERLI);
+    var metin = onbes
+      ? "15 yaşını doldurdum. İrade beyanım geçerli kabul edilir. " +
+        "Sağlık verilerime ailemden birinin erişmesine İZİN VERİYORUM. " +
+        "Bu izni istediğim an geri alabilirim; geri aldığımda erişim derhal kesilir."
+      : "Sağlık verilerime (randevu, muayene ve tedavi kayıtlarım) " +
+        "aileden birinin erişmesine izin veriyorum. " +
+        "Bu izni istediğim zaman geri alabilirim.";
     return (typeof window.topbar === "function" ? window.topbar(
       "Onay", (u.ad || u.name) + " — bu ekranı üyenin kendisi onaylamalı", { back: "account" }
     ) : "") +
@@ -240,8 +254,11 @@
           "👋 " + _esc(u.ad || u.name) + ", bu ekranı senin doldurman gerekiyor.</p>" +
         '<p style="font-size:11.5px;line-height:1.7;color:#5D4037;margin:0 0 12px;">' + metin + "</p>" +
         '<p style="font-size:10px;line-height:1.6;color:#795548;margin:0 0 14px;">' +
-          "Onaylamazsan velin randevu alabilir ama muayene ve tedavi detaylarını göremez. " +
-          "Bu senin hakkın (Kişisel Sağlık Verileri Yönetmeliği m.8/1)." +
+          (onbes
+            ? "15 yaşını doldurduğun için irade beyanın geçerli kabul edilir. Onaylamazsan velin " +
+              "randevu alabilir ama muayene ve tedavi detaylarını göremez. İzni istediğin an geri alabilirsin."
+            : "Onaylamazsan velin randevu alabilir ama muayene ve tedavi detaylarını göremez. " +
+              "Bu senin hakkın (Kişisel Sağlık Verileri Yönetmeliği m.8/1).") +
         "</p>" +
         '<button class="btn-primary" data-action="f2-riza-onayla" data-id="' + _esc(u.id) + '" style="width:100%;">✅ İzin veriyorum</button>' +
         '<button data-action="f2-riza-vazgec" style="width:100%;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;">Şimdi değil</button>' +
@@ -252,7 +269,7 @@
   function rizaVer(uyeId) {
     var u = _uye(uyeId);
     if (!u) return { ok: false };
-    u.riza = { verildi: true, tarih: new Date().toISOString(), surum: "v109" };
+    u.riza = { verildi: true, tarih: new Date().toISOString(), surum: (HUKUK && HUKUK.SURUM) || "v110" };
     _kaydet();
     return { ok: true };
   }
@@ -260,9 +277,18 @@
   function rizaGeriAl(uyeId) {
     var u = _uye(uyeId);
     if (!u) return { ok: false };
-    u.riza = { verildi: false, tarih: new Date().toISOString(), geriAlindi: true, surum: "v109" };
+    /* ⚠️ Geri alma DERHAL etkili olmalı.
+       KVKK: açık rıza her zaman geri alınabilir; geri alma sonrası
+       işleme durdurulur. Bu yüzden yalnızca bayrak değil, geçmiş
+       görünürlüğü de aynı turda kapanır (saglikDetayiGorunur bunu okur). */
+    u.riza = {
+      verildi: false,
+      tarih: new Date().toISOString(),
+      geriAlindi: true,
+      surum: (HUKUK && HUKUK.SURUM) || "v110"
+    };
     _kaydet();
-    return { ok: true };
+    return { ok: true, mesaj: "İzin geri alındı; erişim derhal kesildi." };
   }
 
   /* ================================================================== */
@@ -689,7 +715,8 @@
     }
     var son = new Date(g[0].tarih);
     var ay = Math.round(_gunFark(son, new Date()) / 30);
-    var esik = (yas != null && yas < 18) ? 6 : 12;   /* çocukta 6 ay, yetişkinde 12 ay */
+    var ORAN = (HUKUK && HUKUK.KONTROL_ARALIGI_AY) || { cocuk: 6, yetiskin: 12 };
+    var esik = (yas != null && yas < YAS_YETISKIN) ? ORAN.cocuk : ORAN.yetiskin;
     return {
       durum: ay >= esik ? "gecikmis" : "normal",
       ay: ay,

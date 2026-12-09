@@ -50,6 +50,7 @@
     "js/ekran.js",
     "js/kargo.js",
     "js/hesap.js",
+    "js/hukuk.js",           /* v110 — hukuki esikler TEK KAYNAK, aile den once */
     "js/aile.js",
     "js/aile-faz2.js",
     "js/iade.js",
@@ -69,7 +70,7 @@
     "js/erken-cizim.js"
   ];
 
-  var V = "109";          /* cache-bust sürümü */
+  var V = "110";          /* cache-bust sürümü */
   var i = 0, basladi = false, biten = 0;
 
   function sonraki() {
