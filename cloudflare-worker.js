@@ -267,7 +267,8 @@ async function handleRequest(request, env) {
             islem: "pushTest",
             token: String(body.token || ""),
             baslik: String(body.baslik || "Nur Diş — Test").slice(0, 100),
-            metin: String(body.metin || "Test bildirimi").slice(0, 250)
+            metin: String(body.metin || "Test bildirimi").slice(0, 250),
+            testId: String(body.testId || "").slice(0, 64)
           })
         });
         const v = await y.json().catch(() => ({ ok: false, sebep: "yanıt okunamadı" }));

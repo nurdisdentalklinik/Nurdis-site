@@ -820,22 +820,121 @@ async function pushOnar() {
 }
 
 /* Test bildirimi iste — Worker'daki /push ucundan kendine gönder */
-async function pushTest() {
+/* =====================================================================
+   v111b — LOOPBACK PUSH TESTİ  (GERÇEK teslim kanıtı)
+   ---------------------------------------------------------------------
+   ESKİ HATA: pushTest() Worker'a token'ı gönderiyor, Worker FCM'e
+   gönderiyor, FCM "200" diyor ve panel "✅ gönderildi" yazıyordu.
+   Ama 200 = "kuyruğa aldım", "cihaz gösterdi" DEĞİL. Bu yüzden test
+   her seferinde "başarılı" görünüp telefon susuyordu.
+
+   YENİ YÖNTEM — KENDİNE GÖNDER, KENDİNİ DİNLE:
+     1) Bu tarayıcı kendi token'ını Worker'a verir.
+     2) Worker o token'a push atar.
+     3) Push YİNE BU tarayıcının service worker'ına düşer.
+     4) sw.js push olayını yakalar → sekmeye NURDIS_PUSH_ALINDI postalar.
+     5) Bu fonksiyon o mesajı bekler.
+   Mesaj gelmezse cevap DÜRÜST olur: "cihaza ULAŞMADI".
+   ===================================================================== */
+let _pushTestBekleyen = null;
+let _pushTestSayac = 0;
+
+/* sw.js'ten gelen "push alındı" mesajı; bir kez bağlanır */
+function _pushTestDinleyiciKur() {
+  if (!("serviceWorker" in navigator) || _pushTestDinleyiciKur.kuruldu) return;
+  _pushTestDinleyiciKur.kuruldu = true;
+  navigator.serviceWorker.addEventListener("message", (ev) => {
+    const d = ev && ev.data;
+    if (!d || d.tip !== "NURDIS_PUSH_ALINDI") return;
+    if (_pushTestBekleyen && _pushTestBekleyen.id === d.testId) {
+      _pushTestBekleyen.coz({ alindi: true, baslik: d.baslik || "", zaman: Date.now() });
+      _pushTestBekleyen = null;
+    }
+  });
+}
+
+async function pushTest(sessizToken) {
+  _pushTestDinleyiciKur();
+
+  /* 1) ÖN KOŞUL — cihaz gerçekten hazır mı? (göndermeden önce ölç) */
+  const durum = await pushDurum();
+  const onKosulSorunlari = [];
+  if (!durum.destek) onKosulSorunlari.push("Tarayıcı push desteklemiyor");
+  if (durum.izin !== "granted") onKosulSorunlari.push("Bildirim izni kapalı (" + durum.izin + ")");
+  if (!durum.abonelik) onKosulSorunlari.push("Push aboneliği YOK — düşmüş");
+  const tok = sessizToken || _pushToken || durum.token || "";
+  if (!tok) onKosulSorunlari.push("FCM token yok — 'Bu Cihazı Kaydet' gerekli");
+
+  if (onKosulSorunlari.length) {
+    /* Cihaz zaten hazır değilse göndermenin anlamı yok: DÜRÜST cevap */
+    return {
+      ok: false, durum: "cihaz-hazir-degil", alindi: false,
+      sebep: onKosulSorunlari.join(" · "),
+      onKosul: durum,
+      cozum: durum.izin !== "granted"
+        ? "Telefon/tarayıcı ayarlarından bildirim iznini açın."
+        : (!durum.abonelik ? "Panelden '🔧 Aboneliği Onar' basın." : "Panelden 'Bu Cihazı Kaydet' basın.")
+    };
+  }
+
+  /* 2) Loopback beklentisi kur */
+  const testId = "t" + Date.now() + "-" + (++_pushTestSayac);
+  const beklenti = new Promise((coz) => { _pushTestBekleyen = { id: testId, coz }; });
+
+  /* 3) Worker'a gönder */
+  let workerYanit = null, workerHata = null;
   try {
     const r = await fetch(WORKER_ADRES, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        action: "pushTest", token: _pushToken || "",
+        action: "pushTest", token: tok, testId: testId,
         baslik: "✅ Nur Diş — Test Bildirimi",
-        metin: "Bu bildirimi görüyorsanız push çalışıyor."
+        metin: "Bu bildirimi görüyorsanız bildirimler çalışıyor."
       })
     });
-    const v = await r.json().catch(() => ({}));
-    return v;
+    workerYanit = await r.json().catch(() => ({}));
   } catch (e) {
-    return { ok: false, hata: (e && e.message) || "istek hatası" };
+    workerHata = (e && e.message) || "istek hatası";
   }
+
+  /* 4) SW'nin push'u almasını bekle (en fazla 20 sn) */
+  const zamanAsimi = new Promise((coz) => setTimeout(() => coz({ alindi: false, zamanAsimi: true }), 20000));
+  const sonuc = await Promise.race([beklenti, zamanAsimi]);
+  _pushTestBekleyen = null;
+
+  /* 5) DÜRÜST RAPOR */
+  const fcmKabul = !!(workerYanit && (workerYanit.ok || workerYanit.durum === "gonderildi"));
+  if (sonuc.alindi) {
+    return {
+      ok: true, durum: "teslim-edildi", alindi: true, testId: testId,
+      sebep: "Cihaz bildirimi ALDI — push zinciri uçtan uca çalışıyor. ✅",
+      worker: workerYanit
+    };
+  }
+  let sebep, cozum;
+  if (workerHata) {
+    sebep = "Worker'a ulaşılamadı: " + workerHata;
+    cozum = "İnternet bağlantınızı kontrol edin.";
+  } else if (workerYanit && workerYanit.durum === "olu-token") {
+    sebep = "FCM token ÖLÜ (kodu: " + (workerYanit.fcmKod || "?") + ") — abonelik düşmüş.";
+    cozum = "Panelden '🔧 Aboneliği Onar' basın, sonra tekrar test edin.";
+  } else if (workerYanit && workerYanit.durum === "hata") {
+    sebep = "FCM hatası: " + (workerYanit.hata || "bilinmiyor");
+    cozum = "Worker yapılandırmasını kontrol edin.";
+  } else if (fcmKabul) {
+    sebep = "FCM mesajı KABUL ETTİ ama cihaz 20 saniyede ALMADI. "
+          + "Bu tam olarak 'sessiz arıza' — abonelik ölü veya bildirim izni kapalı.";
+    cozum = "Kesin çözüm sırası: 1) Bildirim iznini kontrol et  2) '🔧 Aboneliği Onar'  3) Chrome'u pil optimizasyonundan çıkar  4) Tekrar test et.";
+  } else {
+    sebep = "Bilinmeyen durum: cihaz almadı, FCM yanıtı okunamadı (eski Worker deploy'u).";
+    cozum = "Worker'ı güncelle, sonra tekrar test et.";
+  }
+  return {
+    ok: false, durum: "cihaza-ulasmadi", alindi: false, testId: testId,
+    sebep: sebep, cozum: cozum, worker: workerYanit,
+    not: fcmKabul ? "FCM 'kabul etti' cevabı TESLİM DEĞİLDİR." : undefined
+  };
 }
 
 window.fb = {

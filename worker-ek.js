@@ -106,7 +106,7 @@ async function fcmGonder(env, jeton, cihazToken, baslik, govde, tur) {
     message: {
       token: cihazToken,
       notification: { title: baslik, body: govde },
-      data: { tur: tur || "genel", url: "./index.html" },
+      data: Object.assign({ tur: tur || "genel", url: "./index.html" }, ekVeri || {}),
       webpush: {
         headers: { Urgency: "high", TTL: "86400" },
         fcm_options: { link: "https://nurdisdentalklinik.github.io/Nurdis-site/index.html" },
@@ -202,14 +202,14 @@ async function bildirimPushGonder(env, baslik, govde, tur) {
 }
 
 /* Tek cihaza test gönderimi */
-async function tekCihazTest(env, token, baslik, metin) {
+async function tekCihazTest(env, token, baslik, metin, testId) {
   try {
     if (!token) return { ok: false, sebep: "Cihaz token'ı yok — önce 'Bu Cihazı Kaydet' yapın." };
     const jeton = await erisimJetonu(env);
-    const r = await fcmGonder(env, jeton, token, baslik || "Nur Diş", metin || "Test", "test");
+    const r = await fcmGonder(env, jeton, token, baslik || "Nur Diş", metin || "Test", "test", testId ? { testId: testId } : null);
     if (r.durum === "gonderildi") {
       return { ok: true, durum: r.durum, mesajId: r.mesajId,
-               not: "FCM mesajı kabul etti. Bildirim birazdan düşmeli. Düşmezse cihaz tarafı: bildirim izni + pil optimizasyonu kontrol edin." };
+               not: "FCM mesajı kabul etti (teslim DEĞİL). Tarayıcı loopback dinliyor: push cihaza düşerse testId ile eşleşip \"cihaz ALDI\" sonucu döner." };
     }
     return { ok: false, durum: r.durum, hata: r.hata, fcmKod: r.fcmKod, mesaj: r.mesaj };
   } catch (e) {
@@ -242,7 +242,7 @@ export default {
     }
 
     if (islem === "pushTest") {
-      const r = await tekCihazTest(env, govde.token, baslik, metin);
+      const r = await tekCihazTest(env, govde.token, baslik, metin, govde.testId);
       return Response.json(r);
     }
 

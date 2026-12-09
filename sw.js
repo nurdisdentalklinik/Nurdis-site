@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v111";
+const CACHE_VERSION = "v111b";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
@@ -116,10 +116,35 @@ self.addEventListener("push", (event) => {
     tag: "nurdis-" + tur + "-" + Date.now(),
     renotify: true,
     vibrate: [300, 120, 300, 120, 300],
-    data: { tur: tur, url: (veri.data && veri.data.url) || veri.url || "./index.html" },
+    data: { tur: tur, url: (veri.data && veri.data.url) || veri.url || "./index.html", testId: (veri.data && veri.data.testId) || "" },
   };
 
-  event.waitUntil(self.registration.showNotification(baslik, secenekler));
+  /* =================================================================
+     v111b — LOOPBACK TESLİM KANITI
+     -----------------------------------------------------------------
+     Push gerçekten CİHAZA düştüyse açık sekmelere haber ver. Sekme
+     bunu bekliyorsa testin sonucu "cihaz ALDI" olur.
+     Bu satır olmadan "FCM kabul etti" ile "cihaz gösterdi" ayırt
+     edilemiyordu — sessiz arızanın ta kendisi.
+     ================================================================= */
+  const testId = (veri.data && veri.data.testId) || veri.testId || "";
+  const sekmelereHaber = (async () => {
+    try {
+      if (testId && self.clients && self.clients.matchAll) {
+        const liste = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (const c of liste) {
+          try {
+            c.postMessage({ tip: "NURDIS_PUSH_ALINDI", testId: testId, baslik: baslik, govde: govde });
+          } catch (e) {}
+        }
+      }
+    } catch (e) {}
+  })();
+
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(baslik, secenekler),
+    sekmelereHaber
+  ]));
 });
 
 

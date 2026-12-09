@@ -1100,17 +1100,28 @@ document.addEventListener("click", (e) => {
     el.disabled = true; el.textContent = "Gönderiliyor…";
     window.fb.pushTest().then((r) => {
       el.disabled = false; el.textContent = "📨 Test Bildirimi Gönder";
-      if (r && r.ok) {
-        alert("✅ " + (r.not || "Test bildirimi gönderildi.") +
-          "\n\nBildirim 5 saniye içinde düşmezse:\n" +
-          "• Telefon Ayarlar → Bildirimler → Chrome → izin ver\n" +
-          "• Pil optimizasyonundan Chrome'u çıkar\n" +
-          "• '🔧 Aboneliği Onar' deneyin");
+      /* v111b — DÜRÜST SONUÇ: "cihaz ALDI" ile "FCM kabul etti" AYRI şeyler.
+         Loopback: push bu tarayıcının SW'sine düşerse r.alindi === true. */
+      if (r && r.alindi) {
+        alert("✅ TEST BAŞARILI — bildirim CİHAZA ULAŞTI!\n\n" +
+          "Push zinciri uçtan uca çalışıyor:\n" +
+          "sunucu → FCM → bu tarayıcının service worker'ı → bildirim\n\n" +
+          "Telefonuna düşen test bildirimini görmüş olmalısın.");
+      } else if (r && r.durum === "cihaz-hazir-degil") {
+        alert("⚠️ CİHAZ HAZIR DEĞİL — göndermeye gerek yok.\n\n" +
+          "Sorun: " + (r.sebep || "-") + "\n\n" +
+          "Yapılacak: " + (r.cozum || "-"));
       } else {
-        alert("❌ Gönderilemedi.\n\n" +
-          "Durum: " + (r.durum || "-") + "\n" +
-          "Hata: " + (r.hata || r.sebep || "bilinmeyen") + "\n" +
-          (r.fcmKod ? "FCM kodu: " + r.fcmKod : ""));
+        alert("❌ BİLDİRİM CİHAZA ULAŞMADI\n\n" +
+          "Sebep: " + (r.sebep || r.hata || "bilinmeyen") + "\n" +
+          (r.worker && r.worker.fcmKod ? "FCM kodu: " + r.worker.fcmKod + "\n" : "") +
+          (r.worker && r.worker.durum ? "Sunucu durumu: " + r.worker.durum + "\n" : "") +
+          "\n📋 Sırayla dene:\n" +
+          (r.cozum ? "1) " + r.cozum + "\n" : "") +
+          "2) Telefon → Ayarlar → Uygulamalar → Chrome → Bildirimler → İZİN VER\n" +
+          "3) Aynı yerden Chrome → Pil → Kısıtlanmamış\n" +
+          "4) Panel → 🔧 Aboneliği Onar → tekrar test et\n\n" +
+          "⚠️ 'FCM kabul etti' cevabı TESLİM DEĞİLDİR — bu yüzden telefon susabilir.");
       }
       render();
     }).catch(() => { el.disabled = false; el.textContent = "📨 Test Bildirimi Gönder"; });
