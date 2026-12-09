@@ -1305,6 +1305,10 @@ function renderBrushingVideo() {
     </div>`;
 }
 
+/* ⚠️ v109 — BU FONKSİYON KULLANILMIYOR.
+   Arayüzü js/aile.js çiziyor ve bu tanımı eziyor (son yüklenen kazanır).
+   Silinmedi çünkü: (a) geri dönüş güvenliği, (b) SCREEN_MAP yedeği.
+   Kaldırmadan önce js/aile.js yüklenme sırasını doğrulayın. */
 function renderFamilyAdd() {
   const editingId = state._editingFamilyMember;
   const member = editingId ? (state.familyMembers || []).find(m => m.id === editingId) : null;
@@ -1837,7 +1841,7 @@ var _SM_ADLAR = {
   address: "renderAddress", contact: "renderContact", info: "renderInfo", chatbot: "renderChatbot",
   "admin-login": "renderAdminLogin", "admin-panel": "renderAdminPanel", account: "hesapEkrani",
   "profile-edit": "renderProfileEdit", "brushing-video": "renderBrushingVideo",
-  "family-add": "renderFamilyAdd", settings: "renderSettings", kvkk: "renderKvkk",
+  "family-add": "renderFamilyAdd", "family-riza": "renderFamilyRiza", settings: "renderSettings", kvkk: "renderKvkk",
   portal: "renderPortal", "magaza-urun": "renderMagazaUrun", "doktor-detay": "renderDoktorDetay",
   fircalama: "renderFircalama", "kargo-takip": "renderKargoTakip", "iade-talebi": "renderIadeTalebi",
   "yorum-yaz": "renderYorumYaz", kampanya: "renderKampanya", "hesap-sil": "renderHesapSil",

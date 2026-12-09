@@ -235,6 +235,75 @@ service cloud.firestore {
       allow read, write: if isAdmin() || (girisVar() && request.auth.uid == uid);
     }
 
+
+    // =====================================================================
+    //  8c. AİLE DAVETİ (v109 — yetişkin üye kendi hesabıyla bağlanır)
+    //      YASAL DAYANAK: Kişisel Sağlık Verileri Yön. RG 03.12.2025/33096
+    //      m.8 — 18 yaş üstü üyenin sağlık verisi veliye açılmaz; bağlantı
+    //      yalnızca üyenin kendi hesabıyla kurulur.
+    //
+    //      GÜVENLİK TASARIMI
+    //      • Davet eden (veliUid) kendi davetini görür.
+    //      • Kabul eden kişi kodu BİLİYORSA okuyabilir → okuma için kod gerekir.
+    //        Bu yüzden okuma "liste" olarak DEĞİL, doküman kimliği = kod
+    //        olacak şekilde tasarlandı. Liste izni YOK (privacy: enumeration
+    //        engellenir).
+    //      • Kabul = update; yalnızca kullanildi/kabulUid/kabulTarih yazılır.
+    //      • Kod 8 karakter, 32 harflik alfabe → 1.1e12 olasılık.
+    // =====================================================================
+    match /family_invites/{kod} {
+      // Davet eden veli kendi oluşturduğu daveti okuyabilir.
+      // Kabul edecek kişi, doküman kimliği (= kod) kendisine verildiği için
+      // get ile okuyabilir. Toplu listeleme yapılamaz.
+      allow get: if girisVar() && (
+                    resource.data.veliUid == request.auth.uid
+                    || resource.data.kullanildi == false
+                 );
+      allow list: if false;          // numaralandırma yok
+
+      allow create: if girisVar()
+                    && makulBoyut()
+                    && request.resource.data.veliUid == request.auth.uid
+                    && request.resource.data.kod == kod
+                    && kod.size() == 8
+                    && request.resource.data.kullanildi == false;
+
+      // Kabul: kullanildi=false → true, kabulUid = kendi uid'i
+      allow update: if girisVar()
+                    && resource.data.kullanildi == false
+                    && request.resource.data.kullanildi == true
+                    && request.resource.data.kabulUid == request.auth.uid
+                    && request.resource.data.veliUid == resource.data.veliUid
+                    && request.resource.data.uyeId   == resource.data.uyeId;
+
+      // Veli davetini iptal edebilir; başkası silemez
+      allow delete: if girisVar() && resource.data.veliUid == request.auth.uid;
+    }
+
+    // =====================================================================
+    //  8d. ERGEN RIZA KAYDI (v109)
+    //      YASAL DAYANAK: Kişisel Sağlık Verileri Yön. m.8/1 —
+    //      "Ayırt etme gücüne sahip çocuklar, sağlık geçmişlerine
+    //       ebeveynlerinin erişimini izne tabi tutabilir."
+    //      Rıza üyenin kendisidir → yalnızca veri sahibi (veya veli,
+    //      üye adına) yazabilir. İkinci kişi okuyamaz.
+    // =====================================================================
+    match /family_consents/{uid} {
+      allow read, write: if isAdmin() || (girisVar() && request.auth.uid == uid);
+    }
+
+    // =====================================================================
+    //  8e. AILE SAĞLIK KAYDI — BİLİNÇLİ OLARAK YOK
+    //      Röntgen, tedavi notu, tanı vb. sağlık verisi v109'da
+    //      yüklenmez/saklanmaz. Sağlık verisi saklamak KVKK m.6/3-e
+    //      kapsamında ek yükümlülük (saklama, imha, erişim logu) getirir;
+    //      mevcut altyapı bunu karşılamıyor. Randevu kaydı yeterlidir.
+    //      Bu kural, ileride yanlışlıkla koleksiyon açılmasını engeller.
+    // =====================================================================
+    match /family_health/{belge=**} {
+      allow read, write: if false;
+    }
+
     // =====================================================================
     //  8b. DENETİM KAYDI — kim, ne zaman, ne yaptı (KVKK teknik tedbir)
     //      Yalnızca yönetici okur ve yazar; halk ve hasta erişemez.

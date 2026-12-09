@@ -583,6 +583,8 @@ function hesapBilgilerHTML() {
 function hesapAction(el, action) {
   /* Aile modülü kendi aksiyonlarını yönetir (v108) */
   if (typeof aileAction === "function" && aileAction(action, el)) return true;
+  /* v109 — Faz 2: ergen riza, velayet, davet, blok randevu */
+  if (typeof aileFaz2Action === "function" && aileFaz2Action(action, el)) return true;
 
   /* ---- Giriş / Kayıt ---- */
   if (action === "hesap-mod") {

@@ -241,6 +241,20 @@
     "</div>";
   }
 
+  /* v109 — üye kartı içinde geçmiş + kontrol hatırlatması kutusu */
+  function uyeGecmisKutu(m) {
+    var ic = "";
+    try { ic += (window.uyeGecmisiHTML ? window.uyeGecmisiHTML(m.id) : ""); } catch (e) {}
+    var kh = "";
+    try { kh += (window.kontrolHTML ? window.kontrolHTML(m.id) : ""); } catch (e) {}
+    if (!ic && !kh) return "";
+    var bas = "border-top:1px dashed var(--line);margin-top:9px;padding-top:9px;";
+    return '<div style="' + bas + '">' +
+      (ic ? '<p style="font-size:9px;font-weight:800;color:var(--muted);margin:0 0 4px;">GEÇMİŞ RANDEVULAR</p>' + ic : "") +
+      kh +
+      "</div>";
+  }
+
   function _rizaKutu(id, metin, zorunlu, secili) {
     return '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.05);">' +
       '<input type="checkbox" id="fm-riza-' + id + '" ' + (secili ? "checked" : "") + ' style="margin-top:2px;flex-shrink:0;" />' +
@@ -288,7 +302,15 @@
               "</div>" +
             "</div>" +
             '<button data-action="family-randevu" data-id="' + _esc(m.id) + '" style="width:100%;margin-top:9px;background:#fff;border:1px solid ' + kt.renk + ';border-radius:8px;padding:8px;font-size:11px;font-weight:700;color:' + kt.renk + ';cursor:pointer;">📅 Bu üye için randevu al</button>' +
-          "</div>";
+            /* v109 — Faz 2: ergen riza kapisi, gecmis+hatirlatma, yetiskin daveti
+               rizaHTML/davetHTML kart biciminde gelir; kart ICINE koymak
+               ic ice kart gorunumu yaratir. Bu yuzden kartin DISINA,
+               ayri bir kapsayiciya aliniyor. */
+          "</div>" +
+          ((typeof window.rizaHTML === "function") ? window.rizaHTML(m.id) : "") +
+          ((typeof window.uyeGecmisiHTML === "function") ? uyeGecmisKutu(m) : "") +
+          ((typeof window.davetHTML === "function") ? window.davetHTML(m.id) : "") +
+          "";
         }).join("")
       : '<p class="footnote">Henüz aile üyesi eklenmedi. Çocuğunuz veya bir yakınınız için randevu almak, sağlık takibini görmek için ekleyin.</p>';
 
@@ -305,6 +327,9 @@
         "</div>" +
         girisUyari + kartlar +
       "</div>" +
+      /* v109 — BLOK RANDEVU karti: uye kartlarinin HEMEN altinda,
+         takvimden once. Kullanicinin ilk gordugu eylem olsun. */
+      ((typeof window.blokRandevuHTML === "function") ? window.blokRandevuHTML() : "") +
       takvim +
       avantaj;
   }

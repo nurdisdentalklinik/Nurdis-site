@@ -51,6 +51,7 @@
     "js/kargo.js",
     "js/hesap.js",
     "js/aile.js",
+    "js/aile-faz2.js",
     "js/iade.js",
     "js/magaza-ek.js",
     "js/hesap-sil.js",
@@ -68,7 +69,7 @@
     "js/erken-cizim.js"
   ];
 
-  var V = "108";          /* cache-bust sürümü */
+  var V = "109";          /* cache-bust sürümü */
   var i = 0, basladi = false, biten = 0;
 
   function sonraki() {
