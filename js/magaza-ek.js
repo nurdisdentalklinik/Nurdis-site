@@ -351,8 +351,34 @@ function puanlarimKaydet(d) {
 /* Sipariş tamamlandığında puan kazan */
 function puanKazan(siparis) {
   if (!siparis) return 0;
+
+  /* 👨‍👩‍👧 AİLE EK PUANI (v108 — B kapsamı)
+     Yalnızca MAĞAZA ÜRÜN alışverişinde geçerli puandır.
+     Tedavi hizmetine bağlanmaz (12 Kasım 2025 yönetmeliği m.5(1)(l)/(m)).
+     - aileBonus: "aile üyesi ekle" gibi sabit puan
+     - ailePuanCarpani: üye sayısına göre çarpan (tavan 3) */
+  if (siparis.aileBonus) {
+    const bonus = Math.floor(accNum(siparis.aileBonus) || 0);
+    if (bonus > 0) {
+      const d0 = puanlarim();
+      d0.bakiye = (d0.bakiye || 0) + bonus;
+      d0.toplam = (d0.toplam || 0) + bonus;
+      if (!d0.gecmis) d0.gecmis = [];
+      d0.gecmis.unshift({
+        tip: "kazanc", puan: bonus,
+        aciklama: "👨‍👩‍👧 Aile üyesi eklendi",
+        zaman: new Date().toISOString()
+      });
+      d0.gecmis = d0.gecmis.slice(0, 60);
+      puanlarimKaydet(d0);
+      return bonus;
+    }
+    return 0;
+  }
+
   const harcanan = accNum(siparis.total) || 0;
-  const kazanilan = Math.floor(harcanan * SADAKAT_AYAR.kazancOrani);
+  const carpan = Math.max(1, Math.min(3, accNum(siparis.ailePuanCarpani) || 1));
+  const kazanilan = Math.floor(harcanan * SADAKAT_AYAR.kazancOrani * carpan);
   if (kazanilan <= 0) return 0;
 
   const d = puanlarim();
@@ -361,7 +387,7 @@ function puanKazan(siparis) {
   if (!d.gecmis) d.gecmis = [];
   d.gecmis.unshift({
     tip: "kazanc", puan: kazanilan,
-    aciklama: "Sipariş #" + String(siparis.id).slice(-6),
+    aciklama: "Sipariş #" + String(siparis.id).slice(-6) + (carpan > 1 ? " (aile ×" + carpan + ")" : ""),
     zaman: new Date().toISOString()
   });
   d.gecmis = d.gecmis.slice(0, 60);

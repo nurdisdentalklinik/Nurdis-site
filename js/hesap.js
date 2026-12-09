@@ -15,6 +15,7 @@
    --------------------------------------------------------------------- */
 
 const HESAP_SEKME = [
+  { id: "aile",       ad: "Ailem",        ikon: "👨‍👩‍👧" },
   { id: "siparisler", ad: "Siparişlerim", ikon: "📦" },
   { id: "adresler",   ad: "Adreslerim",   ikon: "📍" },
   { id: "iadelerim",  ad: "İadelerim",    ikon: "↩️" },
@@ -204,6 +205,7 @@ function renderHesapMerkezi() {
   const sekmeler = HESAP_SEKME.map(s => {
     const aktif = sekme === s.id;
     let sayi = 0;
+    if (s.id === "aile") sayi = (typeof NurdisAile !== "undefined" ? NurdisAile.liste().length : (state.familyMembers || []).length);
     if (s.id === "siparisler") sayi = siparisler.length;
     if (s.id === "adresler") sayi = adr.length;
     if (s.id === "iadelerim") sayi = benimIadelerim().length;
@@ -220,7 +222,9 @@ function renderHesapMerkezi() {
   }).join("");
 
   let govde = "";
-  if (sekme === "siparisler") govde = hesapSiparislerHTML();
+  if (sekme === "aile") govde = (typeof aileSekmesiHTML === "function") ? aileSekmesiHTML()
+                                    : '<p class="footnote">Aile modülü yüklenemedi.</p>';
+  else if (sekme === "siparisler") govde = hesapSiparislerHTML();
   else if (sekme === "adresler") govde = hesapAdreslerHTML();
   else if (sekme === "iadelerim") govde = hesapIadelerHTML();
   else if (sekme === "puanlar") govde = (typeof hesapPuanHTML === "function" ? hesapPuanHTML() : "");
@@ -577,6 +581,9 @@ function hesapBilgilerHTML() {
    --------------------------------------------------------------------- */
 
 function hesapAction(el, action) {
+  /* Aile modülü kendi aksiyonlarını yönetir (v108) */
+  if (typeof aileAction === "function" && aileAction(action, el)) return true;
+
   /* ---- Giriş / Kayıt ---- */
   if (action === "hesap-mod") {
     state.hesapMod = el.dataset.id;

@@ -143,12 +143,28 @@ service cloud.firestore {
     //     Oluşturma: herkes (misafir randevu) · Okuma: sadece yönetici
     // =====================================================================
     match /appointments/{id} {
-      allow read: if isAdmin();
+      /* v108 — AİLE TAKVİMİ
+         Aile üyesi adına alınan randevuyu, o üyeyi ekleyen YETİŞKİN (veliUid)
+         ve randevuyu alan kişi (uid) okuyabilir.
+         veliUid istemcide yazılır; yanlış yazılırsa yetkisiz okuma riski doğar.
+         Bu yüzden: create'te veliUid == request.auth.uid olmalı. */
+      allow read: if isAdmin()
+                  || (girisVar() && resource.data.uid == request.auth.uid)
+                  || (girisVar() && resource.data.veliUid != null
+                      && resource.data.veliUid == request.auth.uid);
       allow create: if makulBoyut()
                     && metin(request.resource.data, 'name', 2, 80)
                     && telefon(request.resource.data, 'phone')
                     && tarih(request.resource.data, 'date')
-                    && saat(request.resource.data, 'time');
+                    && saat(request.resource.data, 'time')
+                    /* v108 — aile alanları: veliUid giriş yapan kullanıcı olmalı.
+                       null/boş ise (misafir randevu) kısıt yok. */
+                    && (
+                         !request.resource.data.keys().hasAny(['veliUid'])
+                         || request.resource.data.veliUid == null
+                         || request.resource.data.veliUid == ''
+                         || (girisVar() && request.resource.data.veliUid == request.auth.uid)
+                       );
       allow update, delete: if isAdmin();
     }
 

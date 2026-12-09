@@ -50,6 +50,7 @@
     "js/ekran.js",
     "js/kargo.js",
     "js/hesap.js",
+    "js/aile.js",
     "js/iade.js",
     "js/magaza-ek.js",
     "js/hesap-sil.js",
@@ -67,7 +68,7 @@
     "js/erken-cizim.js"
   ];
 
-  var V = "107c";          /* cache-bust sürümü */
+  var V = "108";          /* cache-bust sürümü */
   var i = 0, basladi = false, biten = 0;
 
   function sonraki() {

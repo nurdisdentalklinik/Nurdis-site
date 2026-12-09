@@ -685,6 +685,24 @@ async function handleBildirim(body, origin, env) {
   const not = String(r.note || "").slice(0, 500);
   const hizmet = String(r.service || "Muayene").slice(0, 60);
 
+  /* 👨‍👩‍👧 AİLE BİLGİSİ (v108)
+     Randevu bir aile üyesi adına alındıysa hasta adı/yaşı/yakınlığı gelir.
+     Bildirim metninde "Mehmet Yılmaz (7 yaş · Çocuk)" gibi gösterilir. */
+  const hastaAd = String(r.hastaAd || "").slice(0, 80);
+  const hastaYas = (r.hastaYas != null && isFinite(r.hastaYas)) ? Number(r.hastaYas) : null;
+  const hastaYakinlik = String(r.hastaYakinlik || "").slice(0, 20);
+  const veliUid = String(r.veliUid || "").slice(0, 60);
+  const yakinlikAd = {
+    cocuk: "Çocuk", es: "Eş", kardes: "Kardeş",
+    annebaba: "Anne/Baba", diger: "Yakın"
+  }[hastaYakinlik] || "";
+  const aileEtiket = hastaAd
+    ? (hastaAd + (hastaYas != null ? " (" + hastaYas + " yaş" : "") +
+       (yakinlikAd ? " · " + yakinlikAd : "") + (hastaYas != null ? ")" : ""))
+    : "";
+  const aileVar = !!aileEtiket;
+  const aileAd = hastaAd || "";
+
   if (!ad || !tel || !tarih) {
     return json({ ok: false, error: "Eksik randevu bilgisi." }, 400, origin);
   }
@@ -695,6 +713,7 @@ async function handleBildirim(body, origin, env) {
   /* ---- WhatsApp mesajı (her durumda üretilir) ---- */
   const waMetin =
     "🦷 YENİ RANDEVU\n" +
+    (aileVar ? "Hasta: " + aileEtiket + "\n" : "") +
     "Hasta: " + ad + "\n" +
     "Telefon: " + tel + "\n" +
     "Tarih: " + tarih + " " + saat + "\n" +
@@ -712,6 +731,7 @@ async function handleBildirim(body, origin, env) {
         '<h2 style="color:#0B6E86;margin:0 0 4px;">🦷 Yeni Randevu</h2>' +
         '<p style="color:#666;font-size:12px;margin:0 0 14px;">nurdis.pages.dev üzerinden alındı</p>' +
         '<table style="border-collapse:collapse;width:100%;font-size:14px;">' +
+        (aileVar ? '<tr><td style="padding:7px 0;color:#666;width:110px;">Aile Üyesi</td><td style="padding:7px 0;font-weight:700;color:#00695C;">' + escapeHtmlBasit(aileEtiket) + '</td></tr>' : '') +
         '<tr><td style="padding:7px 0;color:#666;width:110px;">Hasta</td><td style="padding:7px 0;font-weight:700;">' + escapeHtmlBasit(ad) + '</td></tr>' +
         '<tr><td style="padding:7px 0;color:#666;">Telefon</td><td style="padding:7px 0;font-weight:700;"><a href="tel:' + escapeHtmlBasit(tel) + '">' + escapeHtmlBasit(tel) + '</a></td></tr>' +
         '<tr><td style="padding:7px 0;color:#666;">Tarih</td><td style="padding:7px 0;font-weight:700;">' + escapeHtmlBasit(tarih) + ' · ' + escapeHtmlBasit(saat) + '</td></tr>' +
@@ -730,7 +750,7 @@ async function handleBildirim(body, origin, env) {
         body: JSON.stringify({
           from: "Nur Dis Randevu <onboarding@resend.dev>",
           to: [hedefEposta],
-          subject: "🦷 Yeni Randevu: " + ad + " — " + tarih + " " + saat,
+          subject: "🦷 Yeni Randevu: " + (aileAd ? aileAd + " (" + ad + ")" : ad) + " — " + tarih + " " + saat,
           html: html
         })
       });
@@ -748,8 +768,9 @@ async function handleBildirim(body, origin, env) {
      Ortak gönderici kullanılır (tek yerde bakım). */
   const pushGitti = await bildirimPushGonder(
     env,
-    "📅 Yeni Randevu: " + ad,
-    tarih + " " + saat + " · " + hizmet + " · " + tel,
+    "📅 Yeni Randevu: " + (aileAd ? aileAd + " (" + ad + ")" : ad),
+    (aileEtiket ? aileEtiket + " · " : "") +
+      tarih + " " + saat + " · " + hizmet + " · " + tel,
     "randevu"
   );
 

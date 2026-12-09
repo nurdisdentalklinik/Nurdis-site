@@ -204,6 +204,7 @@ function renderBookingV2() {
 
   return `${topbar("Randevu Al", "Giriş yapmadan da randevu alabilirsiniz.")}
     <div class="content">
+      ${(typeof aileSeciciHTML === "function") ? aileSeciciHTML() : ""}
       ${state.user && !state.user.isGuest ? "" : `<div class="card p3 mb3" style="background:#E3F2FD;border:1px solid #90CAF9;">
         <p style="font-size:11.5px;color:#0D47A1;margin:0;line-height:1.5;">🎁 <b>Misafir olarak</b> randevu alabilirsiniz. Sadece ad ve telefon yeterli.</p>
       </div>`}

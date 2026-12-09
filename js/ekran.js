@@ -558,6 +558,14 @@ document.addEventListener("click", (e) => {
 
     state.bookingStatus = "saving"; render();
 
+    /* 👨‍👩‍👧 AİLE: seçilen üye varsa randevu ona bağlanır (v108).
+       veliUid = giriş yapan yetişkin → Firestore kuralı bu alanla
+       aile takvimini okur. Boşsa eski davranış (kendim) korunur. */
+    let aileBilgi = { uyeId: "", aileId: "", veliUid: "", hastaAd: "", hastaYas: null, hastaYakinlik: "kendim", telefon: "" };
+    try {
+      if (typeof randevuHastaBilgisi === "function") aileBilgi = randevuHastaBilgisi();
+    } catch (e) {}
+
     const entry = {
       date: f.date, time: f.time, name: f.name, phone: f.phone,
       note, service: "Muayene",
@@ -567,6 +575,12 @@ document.addEventListener("click", (e) => {
       kvkkTarih: new Date().toISOString(),
       uid: booker.uid,
       misafir: !state.user || state.user.isGuest,
+      aileId: aileBilgi.uyeId ? aileBilgi.aileId : "",
+      uyeId: aileBilgi.uyeId || "",
+      veliUid: aileBilgi.uyeId ? aileBilgi.veliUid : "",
+      hastaAd: aileBilgi.uyeId ? aileBilgi.hastaAd : "",
+      hastaYas: aileBilgi.uyeId ? aileBilgi.hastaYas : null,
+      hastaYakinlik: aileBilgi.uyeId ? aileBilgi.hastaYakinlik : "",
       createdAt: new Date().toISOString()
     };
 
@@ -611,6 +625,7 @@ document.addEventListener("click", (e) => {
 
       state.bookingStatus = bulutOk ? "done" : "done_offline";
       state.bookingForm = { date: "", time: "", name: "", phone: "", note: "", kvkk: false, doctor: "" };
+      state.bookingHastaId = "";
       playSound("success");
       render();
       window.scrollTo(0, 0);
@@ -788,10 +803,21 @@ document.addEventListener("click", (e) => {
     }
 
     /* ============ KUPON ============ */
-    let indirim = 0;
+    let indirim = 0, kuponUyari = "";
     if (state.sepetKupon && typeof kuponlarim === "function") {
       const k = kuponlarim().find(x => x.kod === state.sepetKupon);
-      if (k) indirim = kuponIndirimi(k, cartTotal());
+      if (k) {
+        /* ⚠️ AİLE KUPONU YASAL SINIRI (12 Kasım 2025 yönetmeliği):
+           Sağlık hizmetinde indirim yasak. Aile kuponu yalnızca mağaza
+           ürünlerinde geçerlidir. Bu sepet tamamen ürün olduğu için
+           uygulanabilir; yine de minUrun koşulu kontrol edilir. */
+        const urunAdet = (items || []).reduce((t, x) => t + (accNum(x.qty) || 0), 0);
+        if (k.sadeceUrun && k.minUrun && urunAdet < k.minUrun) {
+          kuponUyari = "Aile kuponu için en az " + k.minUrun + " ürün gerekir.";
+        } else {
+          indirim = kuponIndirimi(k, cartTotal());
+        }
+      }
     }
 
     /* ============ PUAN ============ */
@@ -800,6 +826,8 @@ document.addEventListener("click", (e) => {
       kullanilanPuan = accNum(state.kullanPuan);
       puanInd = puanParaDegeri(kullanilanPuan);
     }
+
+    if (kuponUyari) { alert(kuponUyari); }
 
     const toplam = Math.max(0, cartTotal() - indirim - puanInd);
 
@@ -810,6 +838,8 @@ document.addEventListener("click", (e) => {
       puanIndirim: puanInd || 0,
       kullanilanPuan: kullanilanPuan || 0,
       kupon: state.sepetKupon || "",
+      ailePuanCarpani: (typeof ailePuanCarpani === "function") ? ailePuanCarpani() : 1,
+      aileKuponu: !!(state.sepetKupon && String(state.sepetKupon).toUpperCase().indexOf("AILE") === 0),
       durum: "yeni",
       uid: state.user.uid,
       musteriEmail: state.user.email || ""
