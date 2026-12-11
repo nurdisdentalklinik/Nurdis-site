@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v111c";
+const CACHE_VERSION = "v111d";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
@@ -171,6 +171,13 @@ self.addEventListener("push", (event) => {
    ===================================================================== */
 self.addEventListener("message", (event) => {
   const d = (event && event.data) || {};
+
+  /* v111d — sayfayı devral: mesaj dinleyicisi controller olmadan da çalışsın */
+  if (d.tip === "NURDIS_CLAIM") {
+    event.waitUntil((async () => { try { await self.clients.claim(); } catch (e) {} })());
+    return;
+  }
+
   if (d.tip !== "NURDIS_YEREL_BILDIRIM_TEST") return;
   event.waitUntil((async () => {
     const rapor = { tip: "NURDIS_YEREL_TEST_SONUC", ok: false, hata: "" };

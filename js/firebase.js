@@ -77,11 +77,11 @@ function bildirimDurumSeridi() {
         ${d.calisiyor ? `<button class="btn-primary" data-action="push-kur"
           style="margin-top:8px;font-size:11.5px;padding:9px 14px;background:#0B6E86;">📲 Bu Cihazı Kaydet (kapalıyken de bildirim)</button>` : ""}
 
-        {/* v111 — PUSH TEŞHİS PANELİ
-            "Bildirim gelmiyor" şikâyetinin kökü: FCM mesajı KABUL eder
-            (HTTP 200) ama cihaz aboneliği ölmüşse GÖSTERMEZ. Sunucu
-            "gönderdim" der, telefon susar. Bu panel cihazın GERÇEK
-            durumunu ölçer ve onarır. */}
+                // v111 — PUSH TEŞHİS PANELİ
+        // "Bildirim gelmiyor" şikâyetinin kökü: FCM mesajı KABUL eder
+        // (HTTP 200) ama cihaz aboneliği ölmüşse GÖSTERMEZ. Sunucu
+        // "gönderdim" der, telefon susar. Bu panel cihazın GERÇEK
+        // durumunu ölçer ve onarır.
         <button data-action="push-teshis"
           style="margin-top:7px;width:100%;background:#fff;border:1px solid #90A4AE;border-radius:8px;padding:8px;font-size:11px;font-weight:700;color:#455A64;cursor:pointer;">
           🔍 Bildirim Teşhisi ${state._pushTeshisYukleniyor ? "(ölçülüyor…)" : ""}
@@ -101,6 +101,8 @@ function bildirimDurumSeridi() {
             ${sat("FCM token", t.token ? "ALINDI" : "YOK", !!t.token)}
             ${sat("Sunucu kaydı", t.sonKayit || "—", t.sonKayit && t.sonKayit !== "YOK — sunucu bu cihazı tanımıyor")}
             ${sat("Abonelik anahtarı", t.vapidEslesme === true ? "GÜNCEL" : t.vapidEslesme === false ? "ESKİ ⚠️" : "bilinmiyor", t.vapidEslesme === true)}
+            ${sat("Tarayıcı", (t.tarayici || "—") + (t.standalone ? " (kurulu)" : ""), t.tarayici === "chrome" || t.tarayici === "brave")}
+            ${t.uyari ? `<div style="margin:6px 0 0;padding:7px;background:#FFF3E0;border-left:3px solid #EF6C00;border-radius:4px;font-size:10px;color:#E65100;line-height:1.5;font-weight:600;">${t.uyari}</div>` : ""}
             ${t.vapidEslesme === false ? `<div style="margin:6px 0 0;padding:7px;background:#FFEBEE;border-left:3px solid #C62828;border-radius:4px;font-size:10px;color:#B71C1C;line-height:1.5;"><b>🔴 BULUNDU: ESKİ ABONELİK ANAHTARI</b><br>Bu cihazın push aboneliği eski bir VAPID anahtarıyla kurulmuş. FCM mesajı <b>kabul ediyor ama teslim edemiyor</b> — sunucu "gönderildi" diyor, telefon susuyor. Tek çözüm: 🔧 <b>Aboneliği Onar</b>.</div>` : ""}
             ${t.sebep ? `<p style="margin:6px 0 0;font-size:10px;color:#963A00;line-height:1.5;">⚠️ ${t.sebep}</p>` : ""}
             ${t.saglikli

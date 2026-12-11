@@ -24,7 +24,7 @@ import {
   initializeAppCheck, ReCaptchaV3Provider, ReCaptchaEnterpriseProvider
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import {
-  getMessaging, getToken, onMessage, isSupported as messagingDestekli
+  getMessaging, getToken, deleteToken, onMessage, isSupported as messagingDestekli
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 
 const firebaseConfig = {
@@ -797,6 +797,32 @@ async function pushDurum() {
                 + "FCM bu aboneliğe mesaj TESLİM EDEMEZ (200 döner ama telefon susar).";
         d.kritik = "vapid-eski";
       }
+
+      /* 🔴 v111d — OPERA TUZAĞI
+         Android'de Opera tarayıcısı push aboneliğini birkaç hafta sonra
+         sessizce iptal eder (pil tasarrufu). Abonelik "var" görünür ama
+         ölüdür → FCM 200 döner, telefon susar. Opera'da push güvenilmez;
+         Chrome veya Brave kullanılmalı. */
+      const ua = navigator.userAgent || "";
+      d.tarayici = /OPR\/|Opera/.test(ua) ? "opera"
+                 : /Brave/.test(ua) ? "brave"
+                 : /Edg\//.test(ua) ? "edge"
+                 : /Firefox/.test(ua) ? "firefox"
+                 : /Chrome/.test(ua) ? "chrome"
+                 : /Safari/.test(ua) ? "safari" : "bilinmiyor";
+      d.standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+                     || navigator.standalone === true;
+      if (d.tarayici === "opera") {
+        d.uyari = "🔴 OPERA: Android'de Opera push aboneliğini birkaç hafta sonra "
+                + "sessizce iptal eder — bildirimler bu yüzden ölür. "
+                + "Çözüm: siteyi Chrome veya Brave ile açıp yeniden kaydedin.";
+        d.kritik = d.kritik || "opera";
+      }
+      if (/iPhone|iPad|iPod/.test(ua) && !d.standalone) {
+        d.uyari = "🔴 iOS: Bildirim için siteyi Ana Ekrana Eklemek ZORUNLU. "
+                + "Safari → Paylaş → Ana Ekrana Ekle, sonra oradan açın.";
+        d.kritik = d.kritik || "ios-standalone";
+      }
     } catch (e) { d.vapidEslesme = "okunamadı"; }
 
     const t = await getToken(_messaging || getMessaging(app), {
@@ -841,6 +867,29 @@ async function pushOnar() {
   const adim = (m) => { rapor.adimlar.push(m); };
 
   try {
+    /* 0) bu tarayıcının TÜM push aboneliklerini bul ve iptal et.
+       Opera/Chrome bazen birden fazla kayıt tutar; en eskisi ölü kalır. */
+    try {
+      const kayitlar = await navigator.serviceWorker.getRegistrations();
+      for (const k of kayitlar) {
+        try {
+          const ab = await k.pushManager.getSubscription();
+          if (ab) { await ab.unsubscribe(); adim("Eski abonelik iptal edildi (" + (k.scope || "?") + ")"); }
+        } catch (e) {}
+      }
+    } catch (e) {}
+
+    /* 0b) 🔴 ESKİ VAPID ANAHTARINI TEMİZLE
+       Firebase'in deleteToken'ı, bu cihaz için üretilmiş token'ı FCM tarafında
+       GEÇERSİZ kılar. Eski aboneliğe bağlı token ölür; yenisi yeni anahtarla
+       üretilir. Bu adım olmadan eski anahtar kalıcı kalabiliyor. */
+    try {
+      await deleteToken(getMessaging(app));
+      adim("Eski FCM token FCM tarafında geçersiz kılındı (deleteToken)");
+    } catch (e) {
+      adim("deleteToken atlandı: " + ((e && e.message) || "?").slice(0, 40));
+    }
+
     /* 1) Eski abonelik + token bilgisi */
     const eskiToken = _pushToken || "";
     let eskiToken2 = "";
@@ -1026,18 +1075,33 @@ async function pushTest(sessizToken) {
    ===================================================================== */
 let _yerelTestBekleyen = null;
 
-function _yerelTestDinleyiciKur() {
-  if (!("serviceWorker" in navigator) || _yerelTestDinleyiciKur.kuruldu) return;
-  _yerelTestDinleyiciKur.kuruldu = true;
-  navigator.serviceWorker.addEventListener("message", (ev) => {
+/* v111d — yanit-yok DÜZELTMESİ
+   ESKİ HATA: yalnız navigator.serviceWorker'a "message" dinleyicisi
+   ekleniyordu. Sayfa SW tarafından CONTROL EDİLMİYORSA (yeni ziyaret /
+   SW yeni güncellendi) bu olay HİÇ gelmez → "8 saniyede cevap vermedi".
+   ÇÖZÜM: SW'nin kendisine kayıt ol (kayit.addEventListener) — controller
+   gerekmez — ve mümkünse clients.claim() ile sayfayı devral. */
+function _yerelTestDinleyiciKur(kayit) {
+  const isleyici = (ev) => {
     const d = ev && ev.data;
     if (!d || d.tip !== "NURDIS_YEREL_TEST_SONUC") return;
     if (_yerelTestBekleyen) { _yerelTestBekleyen(d); _yerelTestBekleyen = null; }
-  });
+  };
+  try {
+    if (kayit && kayit.addEventListener && !kayit.__nurdisDinleyici) {
+      kayit.addEventListener("message", isleyici);
+      kayit.__nurdisDinleyici = true;
+    }
+  } catch (e) {}
+  try {
+    if ("serviceWorker" in navigator && !_yerelTestDinleyiciKur.kuruldu) {
+      navigator.serviceWorker.addEventListener("message", isleyici);
+      _yerelTestDinleyiciKur.kuruldu = true;
+    }
+  } catch (e) {}
 }
 
 async function pushYerelTest() {
-  _yerelTestDinleyiciKur();
   try {
     if (!("serviceWorker" in navigator)) {
       return { ok: false, durum: "destek-yok", sebep: "Bu tarayıcı service worker desteklemiyor." };
@@ -1048,10 +1112,25 @@ async function pushYerelTest() {
                cozum: "Telefon/tarayıcı ayarlarından bildirim iznini açın." };
     }
     const kayit = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    /* yeni sw.js hemen devreye girsin */
+    try { if (kayit.update) await kayit.update().catch(() => {}); } catch (e) {}
     await navigator.serviceWorker.ready;
-    const aktif = kayit.active || navigator.serviceWorker.controller;
+    await new Promise((r2) => setTimeout(r2, 400));
+
+    /* 🎯 DİNLEYİCİ: navigator DEĞİL, kayıt üzerinde — controller gerekmez */
+    _yerelTestDinleyiciKur(kayit);
+
+    const aktif = kayit.active || kayit.waiting || kayit.installing || navigator.serviceWorker.controller;
     if (!aktif) {
-      return { ok: false, durum: "sw-yok", sebep: "Service worker aktif değil — sayfayı yenileyin." };
+      return { ok: false, durum: "sw-yok", sebep: "Service worker aktif değil — sayfayı yenileyin.",
+               cozum: "Sayfayı tamamen kapatıp yeniden açın." };
+    }
+
+    /* Sayfa SW tarafından kontrol edilmiyorsa, aktif SW'ye devralma emri ver */
+    const kontrolEdiliyor = !!navigator.serviceWorker.controller;
+    if (!kontrolEdiliyor) {
+      try { aktif.postMessage({ tip: "NURDIS_CLAIM" }); } catch (e) {}
+      await new Promise((r2) => setTimeout(r2, 300));
     }
 
     const beklenti = new Promise((coz) => { _yerelTestBekleyen = coz; });
