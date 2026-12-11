@@ -776,6 +776,29 @@ async function pushDurum() {
     d.abonelikSonu = ab.expirationTime ? new Date(ab.expirationTime).toISOString() : "süresiz";
     d.endpoint = ab.endpoint;
 
+    /* 🔴 v111c — EN SIK GİZLİ ARIZA SEBEBİ:
+       Abonelik ESKİ/BAŞKA bir VAPID anahtarıyla kurulmuşsa, FCM mesajı
+       KABUL eder (200) ama bu aboneliğe ASLA teslim edemez. Sunucu
+       "gönderildi" der, telefon susar. Ne teşhis ne log bunu göstermez.
+       Çözüm: abonelik anahtarını mevcut VAPID ile karşılaştır. */
+    try {
+      const abAnahtar = ab.options && ab.options.applicationServerKey;
+      const ham = (b64) => {
+        if (!b64) return "";
+        let s2 = String(b64).replace(/-/g, "+").replace(/_/g, "/");
+        while (s2.length % 4) s2 += "=";
+        return s2;
+      };
+      const beklenen = ham(VAPID_KEY);
+      const mevcut = abAnahtar ? ham(String.fromCharCode.apply(null, new Uint8Array(abAnahtar))) : "";
+      d.vapidEslesme = mevcut ? (mevcut === beklenen) : "bilinmiyor";
+      if (d.vapidEslesme === false) {
+        d.sebep = "⚠️ Abonelik ESKİ bir VAPID anahtarıyla kurulmuş — "
+                + "FCM bu aboneliğe mesaj TESLİM EDEMEZ (200 döner ama telefon susar).";
+        d.kritik = "vapid-eski";
+      }
+    } catch (e) { d.vapidEslesme = "okunamadı"; }
+
     const t = await getToken(_messaging || getMessaging(app), {
       vapidKey: VAPID_KEY, serviceWorkerRegistration: kayit
     }).catch(() => null);
@@ -805,17 +828,70 @@ async function pushDurum() {
 
 /* Aboneliği zorla yenile (bozuk durumda onarım) */
 async function pushOnar() {
+  /* v111c — TAM ONARIM
+     Yalnız unsubscribe + getToken yetmez: eski token Firestore'da kalırsa
+     sunucu ölü token'a göndermeye devam eder. Sıra:
+       1) Eski aboneliği iptal et
+       2) Eski token'ı Firestore'dan SİL
+       3) SW'yi güncelle (yeni sw.js hemen devreye girsin)
+       4) Yeni abonelik + yeni FCM token al
+       5) Yeni token'ı Firestore'a yaz
+     Dönen sonuç: { ok, eskiTokenSilindi, yeniToken, sebep } */
+  const rapor = { ok: false, adimlar: [], eskiTokenSilindi: false, yeniToken: "" };
+  const adim = (m) => { rapor.adimlar.push(m); };
+
   try {
-    const kayit = await navigator.serviceWorker.getRegistration();
-    if (kayit) {
-      const ab = await kayit.pushManager.getSubscription();
-      if (ab) { try { await ab.unsubscribe(); } catch (e) {} }
+    /* 1) Eski abonelik + token bilgisi */
+    const eskiToken = _pushToken || "";
+    let eskiToken2 = "";
+    try {
+      const k0 = await navigator.serviceWorker.getRegistration();
+      if (k0) {
+        const ab0 = await k0.pushManager.getSubscription();
+        if (ab0) { try { await ab0.unsubscribe(); adim("Eski push aboneliği iptal edildi"); } catch (e) {} }
+      }
+    } catch (e) {}
+
+    /* 2) Firestore'daki eski kayıtları temizle */
+    for (const t of [eskiToken, eskiToken2]) {
+      if (!t) continue;
+      try {
+        await deleteDoc(doc(db, "admin_push_tokens", t));
+        rapor.eskiTokenSilindi = true;
+        adim("Eski token Firestore'dan silindi");
+      } catch (e) {}
     }
+
+    /* 3) SW'yi güncelle — yeni sw.js (yerel test + loopback) hemen gelsin */
+    try {
+      const k = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+      if (k.update) { await k.update().catch(() => {}); adim("Service worker güncellendi"); }
+      await navigator.serviceWorker.ready;
+    } catch (e) { adim("SW güncellenemedi: " + (e && e.message)); }
+
+    /* 4) Yeni abonelik + token */
     _pushToken = null;
+    _messaging = null;
     const r = await pushBaslat(true);
-    return r;
+    if (!r.ok) {
+      rapor.sebep = r.sebep || "Yeniden kurulum başarısız";
+      return rapor;
+    }
+    rapor.ok = true;
+    rapor.yeniToken = r.token || "";
+    adim("Yeni abonelik + FCM token alındı");
+
+    /* 5) Doğrulama: yeni token Firestore'da var mı? */
+    try {
+      const snap = await getDoc(doc(db, "admin_push_tokens", rapor.yeniToken));
+      adim(snap.exists() ? "Yeni token Firestore'a yazıldı ✓" : "⚠️ Yeni token Firestore'da GÖRÜNMÜYOR");
+    } catch (e) { adim("Firestore doğrulaması yapılamadı"); }
+
+    rapor.sebep = "Onarım tamamlandı.";
+    return rapor;
   } catch (e) {
-    return { ok: false, sebep: (e && e.message) || "Onarım başarısız" };
+    rapor.sebep = (e && e.message) || "Onarım başarısız";
+    return rapor;
   }
 }
 
@@ -937,11 +1013,84 @@ async function pushTest(sessizToken) {
   };
 }
 
+
+/* =====================================================================
+   v111c — YEREL BİLDİRİM TESTİ (FCM ve sunucu TAMAMEN devre dışı)
+   ---------------------------------------------------------------------
+   NEDEN: "pushGitti:1 ama telefon susuyor" durumunda iki ihtimal var:
+     A) FCM mesajı teslim etmiyor (abonelik ölü / token sorunlu)
+     B) Telefon/Chrome bildirimi hiç göstermiyor (izin/OS/pil)
+   Bu test A'yı atlar: doğrudan service worker'a "bildirim göster" der.
+   GOSTERILDIYSE → B elenir, suç FCM tesliminde.
+   GOSTERILMEDIYSE → B kesin, kodda sorun yok.
+   ===================================================================== */
+let _yerelTestBekleyen = null;
+
+function _yerelTestDinleyiciKur() {
+  if (!("serviceWorker" in navigator) || _yerelTestDinleyiciKur.kuruldu) return;
+  _yerelTestDinleyiciKur.kuruldu = true;
+  navigator.serviceWorker.addEventListener("message", (ev) => {
+    const d = ev && ev.data;
+    if (!d || d.tip !== "NURDIS_YEREL_TEST_SONUC") return;
+    if (_yerelTestBekleyen) { _yerelTestBekleyen(d); _yerelTestBekleyen = null; }
+  });
+}
+
+async function pushYerelTest() {
+  _yerelTestDinleyiciKur();
+  try {
+    if (!("serviceWorker" in navigator)) {
+      return { ok: false, durum: "destek-yok", sebep: "Bu tarayıcı service worker desteklemiyor." };
+    }
+    const izin = (typeof Notification !== "undefined") ? Notification.permission : "yok";
+    if (izin !== "granted") {
+      return { ok: false, durum: "izin-yok", sebep: "Bildirim izni: " + izin,
+               cozum: "Telefon/tarayıcı ayarlarından bildirim iznini açın." };
+    }
+    const kayit = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+    const aktif = kayit.active || navigator.serviceWorker.controller;
+    if (!aktif) {
+      return { ok: false, durum: "sw-yok", sebep: "Service worker aktif değil — sayfayı yenileyin." };
+    }
+
+    const beklenti = new Promise((coz) => { _yerelTestBekleyen = coz; });
+    aktif.postMessage({
+      tip: "NURDIS_YEREL_BILDIRIM_TEST",
+      baslik: "🦷 Nur Diş — YEREL TEST",
+      govde: "Bu bildirimi görüyorsan telefon bildirim gösterebiliyor. Sorun FCM tesliminde."
+    });
+
+    const sonuc = await Promise.race([
+      beklenti,
+      new Promise((coz) => setTimeout(() => coz({ tip: "zaman-asimi" }), 8000))
+    ]);
+
+    if (sonuc.tip === "zaman-asimi") {
+      return { ok: false, durum: "yanit-yok",
+               sebep: "Service worker 8 saniyede cevap vermedi.",
+               cozum: "Sayfayı yenileyip tekrar deneyin." };
+    }
+    if (sonuc.ok) {
+      return { ok: true, durum: "gosterildi",
+               sebep: "✅ Bildirim GÖSTERİLDİ. Telefon bildirim gösterebiliyor → "
+                    + "sorun FCM tesliminde (abonelik ölü).",
+               cozum: "Panelden '🔧 Aboneliği Onar' basın, sonra '📨 Test Bildirimi' deneyin." };
+    }
+    return { ok: false, durum: "gosterilemedi", hata: sonuc.hata,
+             sebep: "❌ Bildirim GÖSTERİLEMEDİ: " + (sonuc.hata || "bilinmeyen"),
+             cozum: "Bu bir TELEFON/OS engeli. Chrome → Bildirimler izni + pil optimizasyonunu kontrol edin." };
+  } catch (e) {
+    return { ok: false, durum: "hata", sebep: (e && e.message) || "bilinmeyen hata" };
+  }
+}
+
 window.fb = {
   pushBaslat,
   pushDurum,
   pushOnar,
   pushTest,
+  pushYerelTest,
   pushTokenAl: () => _pushToken,
   ready: true,
   musteriKayit, musteriGiris, sifreSifirla,

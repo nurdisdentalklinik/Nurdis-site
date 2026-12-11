@@ -1088,11 +1088,47 @@ document.addEventListener("click", (e) => {
     el.disabled = true; el.textContent = "Onarılıyor…";
     window.fb.pushOnar().then((r) => {
       el.disabled = false; el.textContent = "🔧 Aboneliği Onar";
-      if (r.ok) alert("✅ Abonelik yenilendi.\n\nYeni cihaz kaydı alındı. Şimdi 'Test Bildirimi Gönder' ile doğrulayın.");
-      else alert("Onarılamadı: " + (r.sebep || "bilinmeyen") + "\n\nTarayıcı ayarlarından bildirim iznini kontrol edin.");
+      const adimlar = (r.adimlar || []).map((a2, i2) => (i2 + 1) + ") " + a2).join("\n");
+      if (r.ok) {
+        alert("✅ ABONELİK YENİLENDİ\n\n" + (adimlar ? adimlar + "\n\n" : "") +
+          "Yeni FCM token: " + String(r.yeniToken || "").slice(0, 26) + "…\n\n" +
+          "Şimdi iki test yap:\n" +
+          "1) 🧪 Yerel Bildirim Testi → telefon bildirim gösterebiliyor mu?\n" +
+          "2) 📨 Test Bildirimi Gönder → FCM teslim ediyor mu?");
+      } else {
+        alert("❌ ONARILAMADI\n\n" + (adimlar ? adimlar + "\n\n" : "") +
+          "Sebep: " + (r.sebep || "bilinmeyen") + "\n\n" +
+          "Sırayla kontrol et:\n" +
+          "1) Bildirim izni verildi mi?\n" +
+          "2) Chrome'u pil optimizasyonundan çıkar\n" +
+          "3) Sayfayı yenile, tekrar dene");
+      }
       state._pushTeshis = null;
       render();
     }).catch(() => { el.disabled = false; el.textContent = "🔧 Aboneliği Onar"; });
+    return;
+  }
+
+  if (action === "push-yerel-test") {
+    /* v111c — FCM'i atlayan yerel test: telefon bildirim gösterebiliyor mu? */
+    el.disabled = true; el.textContent = "Test ediliyor…";
+    window.fb.pushYerelTest().then((r) => {
+      el.disabled = false; el.textContent = "🧪 Yerel Bildirim Testi";
+      if (r && r.ok) {
+        alert("✅ YEREL TEST BAŞARILI\n\n" + (r.sebep || "") +
+          "\n\nYani telefon bildirim GÖSTEREBİLİYOR." +
+          "\nSorun FCM mesajını teslim etmesinde: abonelik ölü." +
+          "\n\nŞimdi: 🔧 Aboneliği Onar → 📨 Test Bildirimi Gönder");
+      } else {
+        alert("❌ YEREL TEST BAŞARISIZ\n\n" +
+          "Durum: " + (r.durum || "-") + "\n" +
+          "Sebep: " + (r.sebep || r.hata || "-") + "\n\n" +
+          "Yapılacak: " + (r.cozum || "-") +
+          "\n\nÖNEMLİ: Bu bir TELEFON engeli. Kodda sorun yok —" +
+          "\nbizim kodumuz bildirimi hiç göndermeden önce telefon reddediyor.");
+      }
+      render();
+    }).catch(() => { el.disabled = false; el.textContent = "🧪 Yerel Bildirim Testi"; });
     return;
   }
 

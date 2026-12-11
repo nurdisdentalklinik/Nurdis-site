@@ -100,11 +100,15 @@ function bildirimDurumSeridi() {
             ${sat("Push aboneliği", t.abonelik, t.abonelik === "var")}
             ${sat("FCM token", t.token ? "ALINDI" : "YOK", !!t.token)}
             ${sat("Sunucu kaydı", t.sonKayit || "—", t.sonKayit && t.sonKayit !== "YOK — sunucu bu cihazı tanımıyor")}
+            ${sat("Abonelik anahtarı", t.vapidEslesme === true ? "GÜNCEL" : t.vapidEslesme === false ? "ESKİ ⚠️" : "bilinmiyor", t.vapidEslesme === true)}
+            ${t.vapidEslesme === false ? `<div style="margin:6px 0 0;padding:7px;background:#FFEBEE;border-left:3px solid #C62828;border-radius:4px;font-size:10px;color:#B71C1C;line-height:1.5;"><b>🔴 BULUNDU: ESKİ ABONELİK ANAHTARI</b><br>Bu cihazın push aboneliği eski bir VAPID anahtarıyla kurulmuş. FCM mesajı <b>kabul ediyor ama teslim edemiyor</b> — sunucu "gönderildi" diyor, telefon susuyor. Tek çözüm: 🔧 <b>Aboneliği Onar</b>.</div>` : ""}
             ${t.sebep ? `<p style="margin:6px 0 0;font-size:10px;color:#963A00;line-height:1.5;">⚠️ ${t.sebep}</p>` : ""}
             ${t.saglikli
               ? `<p style="margin:6px 0 0;font-size:10px;color:#2E7D32;line-height:1.5;">✅ Cihaz kaydı sağlıklı. Bildirim düşmüyorsa telefon ayarlarında Chrome bildirimlerini ve pil optimizasyonunu kontrol edin.</p>`
               : `<button data-action="push-onar" style="margin-top:7px;width:100%;background:#EF6C00;color:#fff;border:none;border-radius:8px;padding:8px;font-size:11px;font-weight:700;cursor:pointer;">🔧 Aboneliği Onar</button>`}
             <button data-action="push-test-gonder" style="margin-top:6px;width:100%;background:#fff;border:1px solid #0B6E86;border-radius:8px;padding:8px;font-size:11px;font-weight:700;color:#0B6E86;cursor:pointer;">📨 Test Bildirimi Gönder</button>
+            <button data-action="push-yerel-test" style="margin-top:6px;width:100%;background:#fff;border:1px solid #6A1B9A;border-radius:8px;padding:8px;font-size:11px;font-weight:700;color:#6A1B9A;cursor:pointer;">🧪 Yerel Bildirim Testi (FCM'siz)</button>
+            <div style="margin-top:6px;font-size:9px;color:#888;line-height:1.35;text-align:left;">Yerel test FCM'i tamamen atlar. Bildirim görünürse telefon gösterebiliyor demektir → sorun abonelikte. Görünmezse telefon engelliyor → kodda sorun yok.</div>
           </div>`;
         })() : ""}
         ${!d.calisiyor && d.izin === "denied" ? `<p style="margin:7px 0 0;font-size:10px;line-height:1.5;color:#8A5A00;">

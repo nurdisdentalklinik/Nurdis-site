@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v111b";
+const CACHE_VERSION = "v111c";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
@@ -159,6 +159,46 @@ self.addEventListener("push", (event) => {
    ÇÖZÜM: Abonelik değiştiğinde yeni aboneliği alıp açık sekmelere
    bildir; sekme yeni FCM token'ını Firestore'a yazar.
    ===================================================================== */
+/* =====================================================================
+   v111c — YEREL BİLDİRİM TESTİ (FCM'i TAMAMEN ATLAR)
+   ---------------------------------------------------------------------
+   AMAÇ: Sorunun nerede olduğunu kesin ayırmak.
+     • Bu test bildirimi GÖSTERİLİYORSA → telefon/OS bildirim gösterebiliyor
+       → sorun FCM tesliminde (abonelik/token).
+     • Bu test bildirimi de GÖSTERİLMİYORSA → telefon veya Chrome
+       bildirimi ENGELLİYOR → bizim kodumuzla ilgisi yok.
+   Sunucu yok, FCM yok, token yok. Sadece service worker → showNotification.
+   ===================================================================== */
+self.addEventListener("message", (event) => {
+  const d = (event && event.data) || {};
+  if (d.tip !== "NURDIS_YEREL_BILDIRIM_TEST") return;
+  event.waitUntil((async () => {
+    const rapor = { tip: "NURDIS_YEREL_TEST_SONUC", ok: false, hata: "" };
+    try {
+      if (typeof Notification === "undefined") throw new Error("Notification API yok");
+      if (Notification.permission !== "granted") throw new Error("izin=" + Notification.permission);
+      await self.registration.showNotification(d.baslik || "Nur Diş — Yerel Test", {
+        body: d.govde || "Bu bildirimi görüyorsan telefon bildirim gösterebiliyor.",
+        icon: "./icon-192.png",
+        badge: "./icon-192.png",
+        tag: "nurdis-yerel-" + Date.now(),
+        requireInteraction: true,
+        vibrate: [400, 200, 400],
+        data: { tur: "yerel-test", url: "./index.html" }
+      });
+      rapor.ok = true;
+    } catch (e) {
+      rapor.hata = (e && e.message) || String(e);
+    }
+    try {
+      if (self.clients && self.clients.matchAll) {
+        const liste = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (const c of liste) { try { c.postMessage(rapor); } catch (e) {} }
+      }
+    } catch (e) {}
+  })());
+});
+
 self.addEventListener("pushsubscriptionchange", (event) => {
   event.waitUntil((async () => {
     try {
