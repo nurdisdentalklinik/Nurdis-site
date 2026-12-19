@@ -1414,33 +1414,39 @@ document.addEventListener("click", async (e) => {
     const kayit = (state.treatments || []).find(t => t.id === el.dataset.id);
     if (!kayit) { alert("Kayıt bulunamadı; listeyi yenileyin."); return; }
     if (!window.fb || !state.fbReady || !state.adminLoggedIn) { alert("Yönetici bağlantısı gerekli."); return; }
-    const degisiklik = {};
+    state._treatmentEditId = kayit.id;
+    render();
+    document.getElementById("tedavi-duzenleme")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  if (action === "cancel-treatment-edit") {
+    state._treatmentEditId = null; render(); return;
+  }
+
+  if (action === "save-treatment-edit") {
+    const kayit = (state.treatments || []).find(t => t.id === el.dataset.id && t.id === state._treatmentEditId);
+    if (!kayit || !window.fb || !state.fbReady || !state.adminLoggedIn) { alert("Kayıt veya yönetici bağlantısı bulunamadı."); return; }
+    const tarih = document.getElementById("tre-date")?.value || "";
+    const not = (document.getElementById("tre-notes")?.value || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tarih) || Number.isNaN(Date.parse(tarih))) { alert("Geçerli bir tarih girin."); return; }
+    const degisiklik = { date: tarih, notes: not };
     if (!kayit.invoiceNo) {
-      const tedavi = prompt("Tedavi adı (mevcut muhasebe işlemleri değişmez)", kayit.treatmentName || "");
-      if (tedavi === null) return;
-      if (!tedavi.trim()) { alert("Tedavi adı boş olamaz."); return; }
-      degisiklik.treatmentName = tedavi.trim();
-      const fiyat = prompt("Kayıtlı tedavi tutarı (muhasebe otomatik değişmez)", String(kayit.amount ?? 0));
-      if (fiyat === null) return;
-      if (!fiyat.trim() || !Number.isFinite(Number(fiyat)) || Number(fiyat) < 0) { alert("Geçerli bir tutar girin."); return; }
-      degisiklik.amount = Number(fiyat);
-    } else {
-      alert("Muhasebe bağlantısı olan kayıtta yalnızca tarih ve not güncellenir; tutar ve tedavi adı değiştirilmez.");
+      const ad = (document.getElementById("tre-name")?.value || "").trim();
+      const metin = (document.getElementById("tre-amount")?.value || "").trim();
+      const tutar = Number(metin);
+      if (!ad || !metin || !Number.isFinite(tutar) || tutar < 0) { alert("Tedavi ve geçerli bir tutar girin."); return; }
+      Object.assign(degisiklik, { treatmentName: ad, amount: tutar });
     }
-    const tarih = prompt("Tedavi tarihi (YYYY-AA-GG)", kayit.date || "");
-    if (tarih === null) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(tarih) || isNaN(Date.parse(tarih))) { alert("Geçerli bir tarih girin."); return; }
-    const not = prompt("Tedavi notu", kayit.notes || "");
-    if (not === null) return;
-    el.disabled = true;
+    if (state._tedaviDuzenlemeSuruyor) return;
+    state._tedaviDuzenlemeSuruyor = true; el.disabled = true;
     try {
-      Object.assign(degisiklik, { date: tarih, notes: not.trim() });
       await window.fb.updateTreatment(kayit.id, degisiklik);
-      const bulunan = (state.treatments || []).find(t => t.id === kayit.id);
-      if (bulunan) Object.assign(bulunan, degisiklik);
-      alert("Tedavi kaydı güncellendi. Mevcut muhasebe ve fatura kayıtları değiştirilmedi."); render();
+      Object.assign(kayit, degisiklik);
+      state._treatmentEditId = null;
+      alert("Tedavi kaydı güncellendi. Muhasebe ve fatura kayıtları değiştirilmedi."); render();
     } catch (err) { alert("Güncellenemedi: " + (err && err.message || "Bağlantı hatası")); }
-    finally { el.disabled = false; }
+    finally { state._tedaviDuzenlemeSuruyor = false; el.disabled = false; }
     return;
   }
 

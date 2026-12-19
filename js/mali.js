@@ -3289,6 +3289,11 @@ function renderAdminPanel() {
     };
     const allPrices = { ...defaultPrices, ...priceList };
 
+    const tedaviDuzenlenen = (state.treatments || []).find(t => t.id === state._treatmentEditId) || null;
+    const tedaviSecenekleri = { ...allPrices };
+    if (tedaviDuzenlenen && !Object.prototype.hasOwnProperty.call(tedaviSecenekleri, tedaviDuzenlenen.treatmentName))
+      tedaviSecenekleri[tedaviDuzenlenen.treatmentName] = Number(tedaviDuzenlenen.amount) || 0;
+
     // Mevcut tedavi kayıtları
     const treatmentRows = (state.treatments || []).slice().reverse().map(t => `
       <div class="card p3 mb2">
@@ -3332,6 +3337,22 @@ function renderAdminPanel() {
       </div>
 
       ` : `
+      ${tedaviDuzenlenen ? `
+      <div id="tedavi-duzenleme" class="card p4 mb3" style="background:#E8F5E9;border:1px solid #A5D6A7;">
+        <p style="font-size:14px;font-weight:700;color:#1B5E20;">✏️ Hasta Tedavi Kaydını Güncelle</p>
+        <p class="footnote">Mevcut bilgileri düzenleyip Güncellemeyi Kaydet düğmesine basın. Hasta bağlantısı ve reçete bu ekranda değiştirilmez.</p>
+        <label>Hasta adı</label><input class="input" value="${escapeAttr(tedaviDuzenlenen.userName || "")}" readonly />
+        <label>Tedavi</label><select class="input" id="tre-name" ${tedaviDuzenlenen.invoiceNo ? "disabled" : ""}>
+          ${Object.entries(tedaviSecenekleri).map(([ad]) => `<option value="${escapeAttr(ad)}" ${ad === tedaviDuzenlenen.treatmentName ? "selected" : ""}>${escapeHtml(ad)}</option>`).join("")}
+        </select>
+        <label>Tutar (₺)</label><input class="input" id="tre-amount" type="number" min="0" step="0.01" value="${Number(tedaviDuzenlenen.amount) || 0}" ${tedaviDuzenlenen.invoiceNo ? "disabled" : ""} />
+        <label>Tarih</label><input class="input" id="tre-date" type="date" value="${escapeAttr(tedaviDuzenlenen.date || "")}" />
+        <label>Not</label><textarea class="input" id="tre-notes">${escapeHtml(tedaviDuzenlenen.notes || "")}</textarea>
+        ${tedaviDuzenlenen.invoiceNo ? `<p class="footnote">Muhasebe kaydı bulunan tedavinin adı ve tutarı burada değiştirilemez. Tarih ve not değişikliği muhasebe kaydını değiştirmez.</p>` : `<p class="footnote">Değişiklik yalnızca tedavi kaydına uygulanır; muhasebe kayıtları otomatik değiştirilmez.</p>`}
+        <button class="btn-primary" data-action="save-treatment-edit" data-id="${escapeAttr(tedaviDuzenlenen.id)}">💾 Güncellemeyi Kaydet</button>
+        <button class="btn-primary" style="margin-top:6px;background:#607D8B;" data-action="cancel-treatment-edit">Vazgeç</button>
+      </div>
+      ` : `
       <!-- Tedavi Kaydet (Hasta + Otomatik Fatura) -->
       <div class="card p4 mb3" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border:1px solid #A5D6A7;">
         <p style="font-size:14px;font-weight:700;margin:0 0 10px;color:#1B5E20;">🦷 Hasta Tedavi Kaydet</p>
@@ -3364,6 +3385,7 @@ function renderAdminPanel() {
 
       <!-- 💊 REÇETE — tedaviyle birlikte kaydedilir, hasta portalında görünür -->
       ${receteFormuHTML()}
+      `}
 
       <!-- Mevcut Tedaviler -->
       <div class="card p4 mb3">

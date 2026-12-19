@@ -717,7 +717,7 @@ function startAdminSubscriptions() {
   if (window.fb.subscribeTreatments) _unsubAdminTreatments = window.fb.subscribeTreatments(items => {
     if (!state.adminLoggedIn) return;
     state.treatments = items;
-    if (state.screen === "admin-panel" && state.adminTab === "treatments") render();
+    if (state.screen === "admin-panel" && state.adminTab === "treatments" && !state._treatmentEditId) render();
   });
 
   /* Yönetici girişinde halka açık veri otomatik yayınlanır.
