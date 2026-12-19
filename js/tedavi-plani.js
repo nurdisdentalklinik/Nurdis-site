@@ -1,7 +1,7 @@
 /* Hasta bazlı tedavi planı. İşlem fiyatları yöneticiye özel dosyada
    hesaplanır; plan oluşturmak yapılan tedavi veya tahsilat iddiası değildir. */
 const TP_DISLER = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28,48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
-let _tpHasta='', _tpId='', _tpRev=0, _tpDuzenle=false, _tpIslem='', _tpKalemler=[], _tpIndirimTip='yuzde', _tpIndirimMetin='0', _tpTarih='';
+let _tpHasta='', _tpId='', _tpRev=0, _tpDuzenle=false, _tpIslem='', _tpKalemler=[], _tpIndirimTip='yuzde', _tpIndirimMetin='0', _tpTarih='', _tpDisKaydir=null, _tpIslemKaydir=0;
 function tpBugun(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function tpKapsamDisleri(k) {
   if (k.kapsam==='tum') return TP_DISLER;
@@ -55,7 +55,7 @@ function tpKapsamAd(k) {
 function tpBaslat(plan) {
   if (!_hdHasta || !window.fb?.getCurrentUser?.()?.isAdmin) return;
   if (typeof window.fb?.hdYeniPlanId!=='function') { alert('Plan servisi henüz hazır değil. Sayfayı yenileyin.'); return; }
-  _tpHasta=_hdHasta; _tpIslem=''; _tpTarih=plan?.tarih||tpBugun();
+  _tpHasta=_hdHasta; _tpIslem=''; _tpDisKaydir=null; _tpIslemKaydir=0; _tpTarih=plan?.tarih||tpBugun();
   if (plan) {
     try { tpDogrula(plan); } catch(e) { alert('Plan açılamadı: '+e.message); return; }
     _tpId=plan.id; _tpRev=Number(plan.rev)||1; _tpDuzenle=true;
@@ -81,6 +81,49 @@ function tpSimge(tip) {
   if (tip==='sil') return bas+'<path d="M19 22h26M26 22v-5h12v5m-16 4 2 23h16l2-23M29 30v14m6-14v14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'+bit;
   return '';
 }
+// İşlem adları yalnızca görsel simge seçimi için sınıflandırılır; kayıtlar aynen saklanır.
+function tpIslemTuru(ad) {
+  const t=String(ad||'').toLocaleLowerCase('tr-TR');
+  if(t.includes('implant'))return 'implant';
+  if(t.includes('şeffaf')||t.includes('seffaf')||t.includes('plak'))return 'plak';
+  if(t.includes('kaplama')||t.includes('zirkonyum')||t.includes('lamine')||t.includes('veneer')||t.includes('kron'))return 'kaplama';
+  if(t.includes('kanal'))return 'kanal';
+  if(t.includes('dolgu'))return 'dolgu';
+  if(t.includes('taşı')||t.includes('tasi')||t.includes('temizlik'))return 'temizlik';
+  if(t.includes('beyazlat'))return 'beyazlatma';
+  if(t.includes('çekim')||t.includes('cekim'))return 'cekim';
+  if(t.includes('ortodonti')||t.includes('tel'))return 'ortodonti';
+  if(t.includes('köprü')||t.includes('kopru')||t.includes('protez'))return 'protez';
+  return 'genel';
+}
+function tpIslemSimge(tip) {
+  const sekiller={
+    implant:'<path d="M8 3h8v3H8zM9 6h6l-1 13-2 2-2-2L9 6ZM9 9l6 2M9.5 13l5 2M10 17l4 1"/>',
+    kaplama:'<path d="M5 10c-1-5 2-7 7-5 5-2 8 0 7 5l-1 3H6L5 10ZM6 13h12l-1 5c-.4 2-2 3-3 1l-2-4-2 4c-1 2-2.6 1-3-1l-1-5Z"/><path d="M7 9c3 1 7 1 10 0"/>',
+    plak:'<path d="M4 9c0-4 3-6 8-4 5-2 8 0 8 4l-2 9c-.4 2-2 3-3 1l-3-4-3 4c-1 2-2.6 1-3-1L4 9Z"/><path d="M3 8c1-5 4-7 9-5 5-2 8 0 9 5M6 10c3 2 9 2 12 0"/>',
+    kanal:'<path d="M5 8c0-4 3-5 7-3 4-2 7-1 7 3l-2 10c-.4 2-2 3-3 1l-2-5-2 5c-1 2-2.6 1-3-1L5 8Z"/><path d="M12 7v7M12 10l-2 3M12 10l2 3"/>',
+    dolgu:'<path d="M5 8c0-4 3-5 7-3 4-2 7-1 7 3l-2 10c-.4 2-2 3-3 1l-2-5-2 5c-1 2-2.6 1-3-1L5 8Z"/><path d="M8 7h8v3H8z"/>',
+    temizlik:'<path d="m6 18 8-8M12 6l6 6M13 4l7 7M3 20l3-2M18 3v4M16 5h4"/>',
+    beyazlatma:'<path d="M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3ZM19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z"/>',
+    cekim:'<path d="M6 7c0-3 2.7-4 6-2 3.3-2 6-1 6 2l-2 10c-.3 2-1.8 3-2.5 1l-1.5-4-1.5 4c-.7 2-2.2 1-2.5-1L6 7ZM4 20 20 4"/>',
+    ortodonti:'<path d="M3 12h18M5 8h4v8H5zM10 8h4v8h-4zM15 8h4v8h-4z"/>',
+    protez:'<path d="M3 10c3-3 5-3 9-1 4-2 6-2 9 1v4c-3-1-6-1-9 1-3-2-6-2-9-1v-4ZM8 10v4M12 9v5M16 10v4"/>',
+    genel:'<path d="M5 8c0-4 3-5 7-3 4-2 7-1 7 3l-2 10c-.4 2-2 3-3 1l-2-5-2 5c-1 2-2.6 1-3-1L5 8Z"/>'
+  };
+  return '<svg class="tp-islem-simge" data-tur="'+tip+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+(sekiller[tip]||sekiller.genel)+'</svg>';
+}
+function tpDisResmi(n) {
+  const c=n%10;
+  const yol=c<=2?'M13 9 Q17 6 22 8 Q26 6 30 9 Q32 13 30 19 L27 34 Q26 39 24 39 Q22 38 21.5 32 Q21 38 19 39 Q17 39 16 34 L13 19 Q11 13 13 9Z':c===3?'M13 10 Q17 6 21 9 Q25 6 30 10 Q31 15 29 20 L25 39 Q24 43 22 43 Q20 41 19 36 L14 20 Q12 15 13 10Z':c<=5?'M10 10 Q13 6 18 8 Q21 6 24 8 Q29 6 33 10 Q34 14 31 20 L28 36 Q27 41 25 41 Q23 39 22 33 Q21 39 19 41 Q16 41 15 36 L12 20 Q9 14 10 10Z':'M8 11 Q11 6 16 8 Q19 6 22 8 Q26 6 29 8 Q33 6 35 11 Q36 15 33 20 L30 34 Q29 40 27 40 Q25 39 24 32 Q23 39 21 40 Q19 39 18 32 Q17 39 15 40 Q13 40 12 34 L9 20 Q6 15 8 11Z';
+  return '<svg class="tp-dis-cizim" viewBox="0 0 44 50" aria-hidden="true" focusable="false"><g'+(n<30?' transform="rotate(180 22 25)"':'')+'><path d="'+yol+'" fill="#fffdf8" stroke="#5898a7" stroke-width="1.7" stroke-linejoin="round"/><path d="M15 13 Q21 16 28 13" fill="none" stroke="#b9d8df" stroke-width="1.3" stroke-linecap="round"/></g></svg>';
+}
+function tpDisButon(n) {
+  const satir=_tpKalemler.filter(k=>tpKapsamDisleri(k).includes(n));
+  const sirali=[...satir].sort((a,b)=>Number(b.islem===_tpIslem)-Number(a.islem===_tpIslem));
+  const secili=satir.some(k=>k.islem===_tpIslem);
+  const adlar=satir.map(k=>k.islem).join(', ');
+  return `<button class="tp-dis ${secili?'secili':''}" data-action="tp-ekle" data-kapsam="dis" data-dis="${n}" aria-label="${n} numaralı diş${adlar?' — planda: '+_hdAttr(adlar):''}. Seçili işlemi ekle" title="${_hdAttr(adlar||'İşlem yok')}">${tpDisResmi(n)}${sirali.slice(0,2).map((k,i)=>`<span class="tp-dis-rozet ${i?'tp-dis-rozet-ikinci':''}" title="${_hdAttr(k.islem)}">${tpIslemSimge(tpIslemTuru(k.islem))}</span>`).join('')}${sirali.length>2?`<span class="tp-dis-ek">+${sirali.length-2}</span>`:''}<span class="tp-dis-no">${n}</span></button>`;
+}
 function tpRender(p) {
   const all=[[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38]];
   let sonuc, hata='';try{sonuc=tpHesapla(_tpKalemler,_tpIndirimTip,_tpIndirimMetin);}catch(e){hata=e.message;let brut=0;try{brut=tpBrut(_tpKalemler);}catch(_){}sonuc={brut,indirim:0,net:0};}
@@ -89,24 +132,33 @@ function tpRender(p) {
     .tp-duzen{display:grid;grid-template-columns:minmax(0,1fr) minmax(132px, .55fr);gap:10px;align-items:start}.tp-disler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.tp-dis{border:1px solid #80cbc4;border-radius:9px;background:#e0f2f1;color:#004d40;padding:8px 2px;min-height:43px;cursor:pointer;font-weight:700}.tp-dis.secili{background:#a5d6a7;border:2px solid #2e7d32;color:#14551a}.tp-islem{display:block;width:100%;border:1px solid #b2dfdb;border-radius:9px;background:#fff;padding:8px 5px;margin:0 0 5px;text-align:left;font-size:11px;cursor:pointer}.tp-islem.aktif{background:#00695c;color:#fff;border-color:#004d40}.tp-cene{border:1px solid #9575cd;border-radius:8px;background:#ede7f6;color:#4527a0;padding:7px;font-size:11px;font-weight:700;cursor:pointer}.tp-satir{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #dce5e2}.tp-sil{border:0;border-radius:8px;background:#ffebee;color:#b71c1c;padding:8px;cursor:pointer}@media(min-width:700px){.tp-disler{grid-template-columns:repeat(8,minmax(0,1fr));}}
 
     .tp-ikon{display:inline-block;flex:none;width:24px;height:24px;vertical-align:middle}.tp-cene{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:48px;background:#e6f4ed;border-color:#a5d1c0;color:#215c50;border-radius:12px}.tp-cene .tp-ikon{width:37px;height:37px;border-radius:11px;background:#f8fffc;box-shadow:inset 0 0 0 1px #cbe5d9}.tp-cene.tp-tum{margin-top:10px;width:100%;background:#d8f1e9;border-color:#8dc5b3;color:#14594f}.tp-cene.tp-tum .tp-ikon{width:43px;height:43px}.tp-dis{display:flex;align-items:center;justify-content:center;gap:2px}.tp-dis .tp-ikon{width:18px;height:18px}.tp-dis{font-size:11px}.tp-dis:focus-visible,.tp-cene:focus-visible,.tp-islem:focus-visible,.tp-sil:focus-visible{outline:3px solid #1a7467;outline-offset:2px}.tp-baslik-ikon{width:32px;height:32px;margin-right:5px}.tp-sil{display:inline-flex;align-items:center;gap:2px}.tp-sil .tp-ikon{width:21px;height:21px}
+
+    .tp-duzen{grid-template-columns:minmax(0,1fr) minmax(125px,.6fr)}.tp-panel{min-width:0}.tp-ark-kaydir{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #b7dce7;background:#e1f3f9;border-radius:14px;padding:8px 6px;scrollbar-width:thin;scrollbar-color:#70aec1 #d3ebf2}.tp-ark{width:max-content;min-width:100%}.tp-disler{display:grid;grid-template-columns:repeat(16,39px);gap:2px}.tp-dis{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;width:39px;min-height:68px;padding:3px 1px;background:#edf9fc;border:1px solid #b5dce8;border-radius:10px;color:#25596b;font-size:10px}.tp-dis.secili{background:#ffe8e8;border:2px solid #bd3d46;color:#8c202b}.tp-dis-cizim{width:33px;height:40px;display:block}.tp-dis-no{line-height:14px}.tp-dis-rozet{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:grid;place-items:center;background:rgba(231,249,255,.96);border:1px solid #63a6b9;border-radius:50%;width:22px;height:22px;color:#10576c}.tp-dis-rozet .tp-islem-simge{width:16px;height:16px}.tp-dis-rozet-ikinci{top:29px;left:72%;width:18px;height:18px;background:#d2edf5}.tp-dis-rozet-ikinci .tp-islem-simge{width:13px;height:13px}.tp-dis-ek{position:absolute;right:-1px;top:0;border-radius:7px;background:#345f70;color:white;font-size:8px;padding:1px 3px}.tp-ark-ayirici{width:654px;height:9px;border-radius:50%;border-bottom:2px solid #b1d3dd;margin:2px 0 7px}.tp-kaydirma{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:5px 0;font-size:10px;color:#396679}.tp-kaydirma button{border:1px solid #a7d0dd;color:#195c6b;background:#d8eff5;border-radius:8px;min-width:35px;min-height:32px;font-weight:bold}.tp-islem{display:flex;align-items:center;gap:6px;background:#e4f3f9;border-color:#abd4e3;color:#173f50;padding:7px 5px}.tp-islem .tp-islem-simge{width:27px;height:27px;padding:3px;box-sizing:border-box;border-radius:8px;background:#d2ebf3;color:#246678;flex:none}.tp-islem.aktif{background:#b83e49;color:#fff;border-color:#a7323e}.tp-islem.aktif .tp-islem-simge{background:#ffe5e5;color:#9c2835}.tp-islem-metin{min-width:0;overflow-wrap:anywhere}.tp-islem-alan{max-height:470px;overflow-y:auto}.tp-cene{background:#d9f0f6;border-color:#a5d1df;color:#205669}.tp-cene.tp-tum{background:#ccebf3;border-color:#8abecf;color:#174f5d}.tp-ozet-kutu{background:#e0f2f8!important;border:1px solid #b7dce7}.tp-ozet-kutu .input{min-width:0;width:100%;box-sizing:border-box}.tp-legenda{font-size:10px;line-height:1.4;color:#426a78;margin:6px 0}
   </style><div class="card p4 mb3" style="border:1px solid #80cbc4;background:linear-gradient(140deg,#f0faf8,#f5f2ff);">
     <button data-action="tp-iptal">← Dosyaya dön</button><h3 style="color:#00695c;">${tpSimge('dis')} Tedavi Planı · ${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</h3>
     <p class="footnote">Önce sağdan işlemi seç, sonra her dişe veya çene simgesine dokun. Her dokunuş bir satır ekler; kaydedilmemiş plan sayfa yenilenirse kaybolur.</p>
-    <div class="tp-duzen"><div>
-      ${all.map((row,i)=>`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;align-items:center;margin:9px 0 5px;"><b style="font-size:12px;">${i?'Alt çene':'Üst çene'}</b><button class="tp-cene" data-action="tp-ekle" data-kapsam="${i?'alt':'ust'}">${tpSimge(i?'alt':'ust')} <span>${i?'Alt çene':'Üst çene'} ekle</span></button></div><div class="tp-disler">${row.map(n=>`<button class="tp-dis ${_tpKalemler.some(k=>k.islem===_tpIslem && tpKapsamDisleri(k).includes(n))?'secili':''}" data-action="tp-ekle" data-kapsam="dis" data-dis="${n}" aria-label="${n} numaralı dişe seçili işlemi ekle">${tpSimge('dis')} <span>${n}</span></button>`).join('')}</div>`).join('')}
+    <div class="tp-duzen"><div class="tp-panel">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;"><b style="font-size:12px;">Üst çene</b><button class="tp-cene" data-action="tp-ekle" data-kapsam="ust">${tpSimge('ust')} <span>Üst çene ekle</span></button></div>
+      <div class="tp-kaydirma"><button data-action="tp-kaydir" data-yon="-1" aria-label="Dişleri sola kaydır">‹</button><span>Ön ve arka dişler için kaydır</span><button data-action="tp-kaydir" data-yon="1" aria-label="Dişleri sağa kaydır">›</button></div>
+      <div class="tp-ark-kaydir" id="tp-ark-kaydir" role="region" aria-label="Diş sırası; sağa ve sola kaydırılabilir" tabindex="0"><div class="tp-ark"><div class="tp-disler" role="group" aria-label="Üst çene">${all[0].map(tpDisButon).join('')}</div><div class="tp-ark-ayirici" aria-hidden="true"></div><div class="tp-disler" role="group" aria-label="Alt çene">${all[1].map(tpDisButon).join('')}</div></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;margin-top:7px;"><b style="font-size:12px;">Alt çene</b><button class="tp-cene" data-action="tp-ekle" data-kapsam="alt">${tpSimge('alt')} <span>Alt çene ekle</span></button></div>
       <button class="tp-cene tp-tum" data-action="tp-ekle" data-kapsam="tum">${tpSimge('tum')} <span>Tüm çene / ağız ekle</span></button>
-    </div><div><b style="font-size:12px;color:#004d40;">İşlemler</b><p style="font-size:10px;color:#607d8b;margin:3px 0 7px;">${_tpIslem?'Seçili: '+_hdEscape(_tpIslem):'Önce işlem seç'}</p><div style="max-height:470px;overflow:auto;">${Object.entries(fiyatlar).map(([ad,fiyat])=>`<button class="tp-islem ${ad===_tpIslem?'aktif':''}" data-action="tp-islem" data-islem="${_hdAttr(ad)}">${_hdEscape(ad)}<br/><span style="font-size:10px;">${hdPara(Math.round(Number(fiyat)*100))}</span></button>`).join('')}</div></div></div>
+      <p class="tp-legenda">Kırmızı: seçili işlem. Simgeler planlanan işlemlerdir; + diğer işlemleri gösterir. Dişler şematik gösterimdir.</p>
+    </div><div><b style="font-size:12px;color:#004d40;">İşlemler</b><p style="font-size:10px;color:#607d8b;margin:3px 0 7px;">${_tpIslem?'Seçili: '+_hdEscape(_tpIslem):'Önce işlem seç'}</p><div class="tp-islem-alan" id="tp-islem-kaydir">${Object.entries(fiyatlar).map(([ad,fiyat])=>`<button class="tp-islem ${ad===_tpIslem?'aktif':''}" data-action="tp-islem" data-islem="${_hdAttr(ad)}" aria-pressed="${ad===_tpIslem}">${tpIslemSimge(tpIslemTuru(ad))}<span class="tp-islem-metin">${_hdEscape(ad)}<br/><span style="font-size:10px;">${hdPara(Math.round(Number(fiyat)*100))}</span></span></button>`).join('')}</div></div></div>
     <h4 style="margin:16px 0 6px;">${tpSimge('liste')} Tedavi listesi (${_tpKalemler.length})</h4>
     ${_tpKalemler.map((k,i)=>`<div class="tp-satir"><span style="flex:1;font-size:11px;"><b>${_hdEscape(k.islem)}</b><br>${_hdEscape(tpKapsamAd(k))} · ${hdPara(k.birimKurus)}</span><button class="tp-sil" data-action="tp-sil" data-index="${i}" aria-label="${_hdAttr(k.islem)} satırını sil">${tpSimge('sil')} Sil</button></div>`).join('')||'<p class="footnote">Henüz işlem eklenmedi; diş veya çene seçmeden tutar eklenmez.</p>'}
-    <div style="margin-top:12px;padding:10px;border-radius:10px;background:#fff;">
+    <div class="tp-ozet-kutu" style="margin-top:12px;padding:10px;border-radius:10px;">
       <p style="margin:0 0 6px;font-weight:700;">Ara toplam: <span id="tp-brut">${hdPara(sonuc.brut)}</span></p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><label style="font-size:11px;">İndirim %<input class="input" id="tp-yuzde" inputmode="decimal" value="${_hdAttr(yuzde)}"/></label><label style="font-size:11px;">İndirim ₺<input class="input" id="tp-tutar" inputmode="decimal" value="${_hdAttr(tutar)}"/></label></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;"><label style="font-size:11px;min-width:0;">İndirim %<input class="input" id="tp-yuzde" inputmode="decimal" value="${_hdAttr(yuzde)}"/></label><label style="font-size:11px;min-width:0;">İndirim ₺<input class="input" id="tp-tutar" inputmode="decimal" value="${_hdAttr(tutar)}"/></label></div>
       <p style="font-size:11px;margin:8px 0;">İndirim: <b id="tp-indirim">${hdPara(sonuc.indirim)}</b></p><p style="font-size:15px;color:#00695c;font-weight:800;margin:4px 0;">Plan toplamı: <span id="tp-net">${hdPara(sonuc.net)}</span></p>
       <p id="tp-hata" role="status" style="font-size:11px;color:#b71c1c;">${_hdEscape(hata)}</p><p class="footnote">Bu özel hasta planıdır. Onaylanan plan tutarı hasta bakiyesine eklenir; işlemler tamamlandı sayılmaz. Çene seçimi tek satır ve tek fiyat ekler.</p>
       <button class="btn-primary" data-action="tp-onay" id="tp-onay" ${hata||!_tpKalemler.length?'disabled':''}>💾 ${_tpDuzenle?'Planı Güncelle':'Planı Onayla ve Kaydet'}</button>
     </div></div>`;
 }
 function tpEkranYenile(duzenlenen) {
+  const ark=document.getElementById('tp-ark-kaydir'), islemler=document.getElementById('tp-islem-kaydir');
+  if(ark) { if(_tpDisKaydir===null) _tpDisKaydir=Math.max(0,(ark.scrollWidth-ark.clientWidth)/2); ark.scrollLeft=_tpDisKaydir; }
+  if(islemler) islemler.scrollTop=_tpIslemKaydir;
   const y=document.getElementById('tp-yuzde'), t=document.getElementById('tp-tutar');
   if (!y || !t) return;
   let s, hata='';try{s=tpHesapla(_tpKalemler,_tpIndirimTip,_tpIndirimMetin);}catch(e){hata=e.message;}
@@ -117,6 +169,7 @@ function tpEkranYenile(duzenlenen) {
   } else { for(const id of ['tp-indirim','tp-net']){const el=document.getElementById(id);if(el)el.textContent='—';} }
   const h=document.getElementById('tp-hata'),b=document.getElementById('tp-onay');if(h)h.textContent=hata;if(b)b.disabled=!!hata||!_tpKalemler.length;
 }
+document.addEventListener('scroll',e=>{if(e.target?.id==='tp-ark-kaydir')_tpDisKaydir=e.target.scrollLeft;else if(e.target?.id==='tp-islem-kaydir')_tpIslemKaydir=e.target.scrollTop;},true);
 document.addEventListener('input',e=>{
   if (e.target?.id!=='tp-yuzde' && e.target?.id!=='tp-tutar') return;
   _tpIndirimTip=e.target.id==='tp-yuzde'?'yuzde':'tutar';_tpIndirimMetin=e.target.value;
@@ -126,6 +179,9 @@ function tpAction(action,el) {
   if (!action.startsWith('tp-')) return false;
   if (!state.adminLoggedIn || !window.fb?.getCurrentUser?.()?.isAdmin || !_tpHasta || _tpHasta!==_hdHasta || _hdMod!=='plan') {alert('Yönetici oturumu veya hasta dosyası doğrulanamadı.');return true;}
   if (_hdMesgul) return true;
+  const ark=document.getElementById('tp-ark-kaydir'), islemler=document.getElementById('tp-islem-kaydir');
+  if(ark) _tpDisKaydir=ark.scrollLeft; if(islemler) _tpIslemKaydir=islemler.scrollTop;
+  if(action==='tp-kaydir'){if(ark){ark.scrollLeft+=Number(el.dataset.yon)*150;_tpDisKaydir=ark.scrollLeft;}return true;}
   if(action==='tp-iptal'){if(_tpKalemler.length && !confirm('Kaydedilmemiş plan değişikliklerinden vazgeçilsin mi?'))return true;tpTemizle();_hdMod='dosya';render();return true;}
   if(action==='tp-islem'){_tpIslem=el.dataset.islem||'';render();return true;}
   if(action==='tp-ekle'){
