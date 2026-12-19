@@ -18,7 +18,7 @@ import {
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp,
   doc, setDoc, updateDoc, deleteDoc, getDocs, getDoc, where, deleteField,
-  increment
+  increment, writeBatch, getDocsFromServer
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   initializeAppCheck, ReCaptchaV3Provider, ReCaptchaEnterpriseProvider
@@ -1379,6 +1379,42 @@ window.fb = {
   loadMedya: (tur, id) => getDoc(doc(db, "settings", `${tur}_${id}`)),
   deleteMedya: (tur, id) => deleteDoc(doc(db, "settings", `${tur}_${id}`)).catch(() => {}),
   deleteHealthTip: (id) => deleteHealthTip(id),
+  /* Klinik hasta dosyası: varsayılan Firestore kuralı yalnız admin'e izin verir.
+     Kişisel veriler public/klinik veya localStorage'a yazılmaz. */
+  hdHastalariDinle: (cb, hata) => onSnapshot(collection(db,"clinic_patients"), snap => {
+    const list=[]; snap.forEach(d=>list.push({id:d.id,...d.data()}));
+    list.sort((a,b)=>String(a.ad||'').localeCompare(String(b.ad||''),'tr')); cb(list);
+  }, hata),
+  hdHastaEkle: data => addDoc(collection(db,"clinic_patients"), {...data, olusturma:new Date().toISOString()}),
+  hdHastaGuncelle: (id,data) => updateDoc(doc(db,"clinic_patients",id), {...data,guncelleme:new Date().toISOString()}),
+  hdOlaylariDinle: (id,cb,hata) => onSnapshot(collection(db,"clinic_patients",id,"events"), {includeMetadataChanges:true}, snap=>{const list=[];snap.forEach(d=>list.push({id:d.id,...d.data()}));cb(list,!snap.metadata.fromCache && !snap.metadata.hasPendingWrites);},hata),
+  hdOlaylariSunucudanGetir: async id => {
+    const snap=await getDocsFromServer(collection(db,"clinic_patients",id,"events"));
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) throw new Error('Mali hareketler sunucudan doğrulanamadı.');
+    const list=[]; snap.forEach(d=>list.push({id:d.id,...d.data()})); return list;
+  },
+  hdOlayEkle: (id,data) => addDoc(collection(db,"clinic_patients",id,"events"),{...data,sunucuZamani:serverTimestamp()}),
+  hdOlayGuncelle: (id,olayId,data) => updateDoc(doc(db,"clinic_patients",id,"events",olayId),{...data,guncellemeZamani:serverTimestamp()}),
+  hdDosyalariDinle: (id,cb,hata) => onSnapshot(collection(db,"clinic_patients",id,"files"),snap=>{const list=[];snap.forEach(d=>list.push({id:d.id,...d.data()}));cb(list);},hata),
+  hdDosyaEkle: async (id,paket) => {
+    // Her parça Firestore 1 MiB belge sınırının altında; tek batch atomiktir.
+    const veriler=String(paket.data || ''), parcaBoyu=500000;
+    if (!veriler.startsWith('data:application/pdf;base64,JVBERi0') || veriler.length>7100000) throw new Error('PDF geçersiz veya çok büyük.');
+    const parcaSayisi=Math.ceil(veriler.length/parcaBoyu), ref=doc(collection(db,"clinic_patients",id,"files"));
+    const batch=writeBatch(db);
+    batch.set(ref,{ad:paket.ad,zaman:paket.zaman,parcaSayisi});
+    for(let i=0;i<parcaSayisi;i++) batch.set(doc(db,"clinic_patients",id,"file_contents",ref.id+'_'+String(i).padStart(3,'0')),{parca:veriler.slice(i*parcaBoyu,(i+1)*parcaBoyu)});
+    await batch.commit(); return {id:ref.id};
+  },
+  hdDosyaGetir: async (id,dosyaId) => {
+    const meta=await getDoc(doc(db,"clinic_patients",id,"files",dosyaId));
+    if (!meta.exists()) return null;
+    const n=meta.data().parcaSayisi;
+    if(!Number.isInteger(n) || n<1 || n>15) throw new Error('PDF parça bilgisi geçersiz.');
+    const list=await Promise.all(Array.from({length:n},(_,i)=>getDoc(doc(db,"clinic_patients",id,"file_contents",dosyaId+'_'+String(i).padStart(3,'0')))));
+    if(list.some(x=>!x.exists() || typeof x.data().parca!=='string')) throw new Error('PDF parçası eksik.');
+    return {data:list.map(x=>x.data().parca).join('')};
+  },
   subscribeTreatments: (cb) => subscribeTreatments(cb),
   addTreatment: (data) => addTreatment(data),
   updateTreatment: (id, veri) => updateTreatment(id, veri),

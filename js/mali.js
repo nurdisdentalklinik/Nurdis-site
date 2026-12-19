@@ -3167,6 +3167,7 @@ function renderAdminPanel() {
     { id: "videos", label: "🎥 Videolar", count: 0 },
     { id: "social", label: "📱 Sosyal Medya", count: 0 },
     { id: "reviews", label: "⭐ Yorumlar", count: state.reviews.length },
+    { id: "patient-files", label: "👤 Hasta Dosyaları", count: 0 },
     { id: "treatments", label: "🦷 Tedaviler", count: state.treatments.length },
     { id: "treatment-prices", label: "💲 Tedavi Fiyatları", count: 0 },
     { id: "tips", label: "💡 İpuçları", count: state.healthTips.length },
@@ -3191,6 +3192,10 @@ function renderAdminPanel() {
   try {
     if (typeof bildirimDurumSeridi === "function") bildirimSerit = bildirimDurumSeridi();
   } catch (e) {}
+
+  if (state.adminTab === "patient-files") {
+    tabContent = typeof renderHastaDosyalari === "function" ? renderHastaDosyalari() : '<p>Hasta dosyaları yüklenemedi; sayfayı yenileyin.</p>';
+  }
 
   if (state.adminTab === "appointments") {
     tabContent = renderAppointmentsAdmin();
@@ -3363,6 +3368,7 @@ function renderAdminPanel() {
         <button class="btn-primary" style="margin-top:6px;background:#607D8B;" data-action="cancel-treatment-edit">Vazgeç</button>
       </div>
       ` : `
+      <button class="btn-primary" style="margin-bottom:10px;" data-action="admin-tab" data-tab="patient-files">👤 Hasta Kaydet / Hasta Dosyaları</button>
       <!-- Tedavi Kaydet (Hasta + Otomatik Fatura) -->
       <div class="card p4 mb3" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border:1px solid #A5D6A7;">
         <p style="font-size:14px;font-weight:700;margin:0 0 10px;color:#1B5E20;">🦷 Hasta Tedavi Kaydet</p>

@@ -843,6 +843,7 @@ function startAdminSubscriptions() {
 }
 
 function stopAdminSubscriptions() {
+  try { if (typeof hdKapat === "function") hdKapat(); } catch (e) {}
   if (_unsubAdminTreatments) { _unsubAdminTreatments(); _unsubAdminTreatments = null; }
   if (unsubAppointments) { unsubAppointments(); unsubAppointments = null; }
   if (unsubOrders) { unsubOrders(); unsubOrders = null; }

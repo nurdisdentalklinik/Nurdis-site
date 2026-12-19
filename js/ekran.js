@@ -66,6 +66,7 @@ function renderMoreSheet() {
 
 
 function render() {
+  const hdGeciciGirdi = typeof hdGirdiYakala === "function" ? hdGirdiYakala() : null;
   /* İlk çizimde URL hash'ini uygula (#hesap-sil gibi doğrudan bağlantılar) */
   if (!window.__hashIlkYukleme) {
     window.__hashIlkYukleme = 1;
@@ -80,6 +81,7 @@ function render() {
   if (target === "store" && state.checkoutStatus === "form") target = "store"; // checkout handled inside renderStore
   const fn = SCREEN_MAP[target] || renderHome;
   screenEl.innerHTML = fn();
+  if (typeof hdGirdiGeriYukle === "function") hdGirdiGeriYukle(hdGeciciGirdi);
   document.getElementById("navbar").innerHTML = renderNav();
   document.getElementById("more-sheet").innerHTML = renderMoreSheet();
   const updateBar = document.getElementById("update-bar");
@@ -430,6 +432,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const action = el.dataset.action;
+  if (typeof hastaDosyaAction === "function" && hastaDosyaAction(action, el)) return;
 
   if (!_entrySoundPlayed) { _entrySoundPlayed = true; playSound("login"); }
   else if (action !== "send-chat") playSound("click"); // sendChat kendi tık sesini zaten çalıyor
