@@ -2085,7 +2085,6 @@ function accAction(action, el) {
   if (A("rv-save")) {
     const id = el.dataset.id;
     const rec = {
-      id: id || ("rv_" + Date.now()),
       date: document.getElementById("rv-date")?.value || accToday(),
       time: document.getElementById("rv-time")?.value || "09:00",
       name: (document.getElementById("rv-name")?.value || "").trim(),
@@ -2096,54 +2095,39 @@ function accAction(action, el) {
     };
     if (!rec.name) { alert("Hasta adı gerekli."); return true; }
     if (!rec.phone) { alert("Telefon gerekli."); return true; }
-
-    if (!state.appointments) state.appointments = [];
-    if (id) {
-      const old = state.appointments.find(x => x.id === id);
-      Object.assign(old, rec);
-    } else {
-      state.appointments.push(rec);
+    if (!state.adminLoggedIn || !window.fb?.getCurrentUser?.()?.isAdmin || !state.fbReady ||
+        typeof window.fb.addAppointment !== "function" || typeof window.fb.updateAppointment !== "function") {
+      alert("Randevu kaydedilemedi. Yönetici oturumu ve bulut bağlantısını kontrol edin."); return true;
     }
-    persist("nurdis_appointments", state.appointments);
-    if (window.fb && state.fbReady) {
-      try { window.fb.addAppointment(rec).catch(() => {}); } catch (e) {}
-    }
-    state.rvEdit = undefined;
-    alert("✅ Randevu kaydedildi.");
-    render();
+    if (el.disabled) return true;
+    el.disabled=true;
+    Promise.resolve().then(() => id ? window.fb.updateAppointment(id, rec) : window.fb.addAppointment(rec))
+      .then(() => { state.rvEdit=undefined; alert("✅ Randevu kaydedildi."); render(); })
+      .catch(e => alert("Randevu kaydedilemedi: " + (e?.message || "Bağlantı hatası")))
+      .finally(() => { el.disabled=false; });
     return true;
   }
 
   if (A("rv-delete")) {
-    const r = (state.appointments || []).find(x => x.id === el.dataset.id);
+    const id=el.dataset.id;
+    const r=(state.appointments || []).find(x => x.id === id);
     if (!r) return true;
-    if (!confirm("\"" + (r.name || "") + "\" randevusu silinsin mi?\n\n" + accTarihTR(r.date) + " " + (r.time || ""))) return true;
-
-    /* ÖNEMLİ: Önce BULUTTAN silinir. Eskiden sadece tarayıcıdan siliniyordu;
-       Firestore'daki kayıt durduğu için sayfa yenilenince randevu geri geliyordu. */
-    const id = el.dataset.id;
-    const simdiki = state.appointments.slice();
-    state.appointments = state.appointments.filter(x => x.id !== id);
-    persist("nurdis_appointments", state.appointments);
-    render();
-
-    if (window.fb && state.fbReady && window.fb.deleteAppointment) {
-      window.fb.deleteAppointment(id).then(() => {
-        if (typeof gvDenetim === "function") gvDenetim("randevu-sil", (r.name || "") + " · " + r.date);
-      }).catch((e) => {
-        // Buluttan silinemezse geri al — kullanıcıyı yanıltmayalım
-        state.appointments = simdiki;
-        persist("nurdis_appointments", state.appointments);
-        render();
-        alert("Randevu silinemedi.\n\nSebep: " + (e && e.message ? e.message : "bilinmeyen") +
-              "\n\nBulut bağlantısı olmadan silme kalıcı olmaz.");
-      });
-    } else {
-      alert("Randevu yalnızca bu cihazdan silindi.\n\nBulut bağlantısı kurulunca kalıcı olacak.");
+    if (!state.adminLoggedIn || !window.fb?.getCurrentUser?.()?.isAdmin || !state.fbReady || typeof window.fb.deleteAppointment !== "function") {
+      alert("Randevu silinmedi. Yönetici oturumu ve bulut bağlantısını kontrol edin."); return true;
     }
+    if (el.disabled) return true;
+    if (!confirm("\"" + (r.name || "") + "\" randevusu silinsin mi?\n\n" + accTarihTR(r.date) + " " + (r.time || ""))) return true;
+    el.disabled=true;
+    // Yerelden gizlemeden önce sunucunun silmeyi onaylamasını bekle.
+    Promise.resolve().then(() => window.fb.deleteAppointment(id)).then(() => {
+      state.appointments=(state.appointments || []).filter(x => x.id !== id);
+      persist("nurdis_appointments", state.appointments);
+      if (typeof gvDenetim === "function") gvDenetim("randevu-sil", (r.name || "") + " · " + r.date);
+      render();
+    }).catch(e => { alert("Randevu silinmedi: " + (e?.message || "Bağlantı hatası") + "\n\nListeyi yenileyip tekrar deneyin."); })
+      .finally(() => { el.disabled=false; });
     return true;
   }
-
 
   if (A("rv-durum")) {
     const r = (state.appointments || []).find(x => x.id === el.dataset.id);

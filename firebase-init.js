@@ -449,7 +449,7 @@ function subscribe(colName, cb, max=100) {
   const q = query(collection(db, colName), orderBy("createdAt", "desc"));
   return onSnapshot(q, (snap) => {
     const items = [];
-    snap.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
+    snap.forEach(doc => items.push(colName === "appointments" ? { ...doc.data(), id: doc.id } : { id: doc.id, ...doc.data() }));
     cb(items.slice(0, max));
   }, (err) => { console.error(`${colName} dinleme hatası:`, err); cb([]); });
 }
@@ -1295,7 +1295,12 @@ window.fb = {
      ÖNEMLİ: Bu iki fonksiyon eksikti. Silme sadece tarayıcıda oluyordu,
      sayfa yenilenince Firestore'dan geri geliyordu. */
   updateAppointment: (id, veri) => updateDoc(doc(db, "appointments", id), { ...veri, guncelleme: new Date().toISOString() }),
-  deleteAppointment: (id) => deleteDoc(doc(db, "appointments", id)),
+  // Gerçek belgeyi sunucudan işlem içinde oku: olmayan bir ID için sahte başarı verme.
+  deleteAppointment: (id) => runTransaction(db, async tx => {
+    const ref=doc(db,"appointments",id), snap=await tx.get(ref);
+    if(!snap.exists()) throw new Error("Randevu sunucuda bulunamadı. Listeyi yenileyip tekrar deneyin.");
+    tx.delete(ref);
+  }),
   addMessage: (data) => addItem("messages", data),
   // Hasta portalı
   subscribePatientFiles: (uid, cb) => window.fb.subscribeMine("patient_files", uid, cb),
