@@ -1293,12 +1293,9 @@ document.addEventListener("click", async (e) => {
     const receteIlaclari = (typeof receteTaslak === "function") ? receteTaslak() : [];
     const receteNotu = (document.getElementById("rec-not")?.value || "").trim();
     let secilenUid = (document.getElementById("tr-uid")?.value || "").trim();
-    /* Hasta listeden seçilmediyse isimden otomatik eşleştir.
-       Yalnızca rehberde TEK eşleşme varsa bağlanır — aynı adlı iki hasta
-       varsa yanlış kişiye reçete göstermemek için bağlanmaz. */
-    if (!secilenUid && typeof hastaIsimdenBul === "function") {
-      const bulunan = hastaIsimdenBul(userName);
-      if (bulunan) secilenUid = bulunan.uid;
+    // Hesap bağlantısı yalnızca açık seçimle yapılır; isim eşleşmesi kullanılmaz.
+    if (secilenUid && notes) {
+      alert("Bu hasta hesabına bağlı kayıtta doktor notu henüz güvenli saklanamıyor. Hasta hesabına açık kayda özel not eklenmesini önlemek için kayıt yapılmadı."); return;
     }
     if (secilenUid && typeof hastaRehberi === "function") {
       const secilen = hastaRehberi().find(h => h.uid === secilenUid);
@@ -1433,6 +1430,9 @@ document.addEventListener("click", async (e) => {
     const tarih = document.getElementById("tre-date")?.value || "";
     const not = (document.getElementById("tre-notes")?.value || "").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tarih) || Number.isNaN(Date.parse(tarih))) { alert("Geçerli bir tarih girin."); return; }
+    if (kayit.uid && not !== (kayit.notes || "")) {
+      alert("Hasta hesabına bağlı kayıtta doktor notu henüz güvenli biçimde değiştirilemiyor; işlem yapılmadı."); return;
+    }
     const degisiklik = { date: tarih, notes: not };
     if (!kayit.invoiceNo) {
       const ad = (document.getElementById("tre-name")?.value || "").trim();

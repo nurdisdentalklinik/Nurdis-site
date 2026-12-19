@@ -279,7 +279,6 @@ function renderPortal() {
             <div style="flex:1;min-width:0;">
               <p style="font-size:12.5px;font-weight:700;margin:0;">${escapeHtml(t.treatmentName || "Tedavi")}</p>
               <p style="font-size:10px;color:var(--muted);margin:2px 0 0;">📅 ${accTarihTR(t.date)}${t.invoiceNo ? " · 🧾 " + escapeHtml(t.invoiceNo) : ""}</p>
-              ${t.notes ? `<p style="font-size:10.5px;color:#555;margin:5px 0 0;background:#F5F5F5;padding:6px 8px;border-radius:6px;line-height:1.5;"><b>Hekim notu:</b> ${escapeHtml(t.notes)}</p>` : ""}
               ${t.paymentMethod ? `<p style="font-size:9.5px;color:#888;margin:3px 0 0;">Ödeme: ${escapeHtml(t.paymentMethod)}${t.patientType === "mukellef" ? " · Vergi mükellefi" : ""}</p>` : ""}
               ${(typeof receteKartiHTML === "function") ? receteKartiHTML(t) : ""}
             </div>
@@ -759,8 +758,7 @@ function portalAction(action, el) {
       "Tarih: " + accTarihTR() + "\n" + "-".repeat(34) + "\n" +
       t.slice(0, 15).map((x, i) => (i + 1) + ". " + (x.date || "") + " · " + (x.treatmentName || "") +
         (x.amount ? " · " + accTL0(x.amount) : "") +
-        (x.invoiceNo ? " · F:" + x.invoiceNo : "") +
-        (x.notes ? "\n   Not: " + x.notes : "")).join("\n") +
+        (x.invoiceNo ? " · F:" + x.invoiceNo : "")).join("\n") +
       "\n" + "-".repeat(34) + "\nToplam: " + accTL(t.reduce((s, x) => s + accNum(x.amount), 0));
     accCopy(ozet);
     return true;

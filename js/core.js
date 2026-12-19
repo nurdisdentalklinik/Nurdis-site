@@ -1205,15 +1205,12 @@ function renderAccount() {
           <button data-action="goto" data-screen="portal" style="background:#00695C;border:none;border-radius:7px;color:#fff;padding:6px 11px;font-size:10px;font-weight:700;cursor:pointer;">Hasta Portalı →</button>
         </div>
         ${(() => {
-          const email = state.user?.email || "";
-          const fullName = ((p.firstName || "") + " " + (p.lastName || "")).trim();
-          const myTreatments = (state.treatments || []).filter(t => 
-            t.userName === email || t.userName === fullName || t.userName === (p.firstName || "") || t.uid === state.user?.uid
-          );
+          const uid = state.user?.uid;
+          const myTreatments = uid ? (state.treatments || []).filter(t => t.uid === uid) : [];
           return myTreatments.length > 0 ? myTreatments.slice().reverse().map(t => `
             <div class="card p3 mb2" style="background:var(--bg);">
               <p class="desc" style="margin:0;font-weight:600;">${escapeHtml(t.treatmentName)}</p>
-              <p class="footnote" style="margin:2px 0 0;">📅 ${escapeHtml(t.date || "")} ${t.notes ? "· " + escapeHtml(t.notes) : ""}</p>
+              <p class="footnote" style="margin:2px 0 0;">📅 ${escapeHtml(t.date || "")}</p>
             </div>
           `).join("") : `<p class="footnote">Henüz tedavi kaydı yok. Yönetici tarafından eklendiğinde burada görünecek.</p>`;
         })()}
