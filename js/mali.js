@@ -3163,7 +3163,7 @@ function renderAdminPanel() {
   ];
 
   const tabButtons = tabs.map(t => `
-    <button class="admin-tab ${state.adminTab === t.id ? 'active' : ''}" data-action="admin-tab" data-tab="${t.id}">
+    <button class="admin-tab ${state.adminTab === t.id ? 'active' : ''}" data-action="admin-tab" data-tab="${t.id}" ${state.adminTab === t.id ? 'aria-current="page"' : ''}>
       ${t.label}${t.count > 0 ? ` <span class="tab-badge">${t.count}</span>` : ''}
     </button>
   `).join("");
@@ -3455,8 +3455,8 @@ function renderAdminPanel() {
   }
 
   return `${topbar("Yönetici Paneli","Menüden istediğiniz bölümü seçin.", {back:"home"})}
-    <div class="content">
-      <div class="admin-tabs">${tabButtons}</div>
+    <div class="content admin-panel-content">
+      <div class="admin-tabs admin-main-tabs">${tabButtons}</div>
       ${typeof bildirimSerit !== "undefined" ? bildirimSerit : ""}
       ${tabContent}
       <button class="linklike" data-action="admin-logout">Çıkış yap</button>
