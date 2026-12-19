@@ -77,11 +77,6 @@ function bildirimDurumSeridi() {
         ${d.calisiyor ? `<button class="btn-primary" data-action="push-kur"
           style="margin-top:8px;font-size:11.5px;padding:9px 14px;background:#0B6E86;">📲 Bu Cihazı Kaydet (kapalıyken de bildirim)</button>` : ""}
 
-                // v111 — PUSH TEŞHİS PANELİ
-        // "Bildirim gelmiyor" şikâyetinin kökü: FCM mesajı KABUL eder
-        // (HTTP 200) ama cihaz aboneliği ölmüşse GÖSTERMEZ. Sunucu
-        // "gönderdim" der, telefon susar. Bu panel cihazın GERÇEK
-        // durumunu ölçer ve onarır.
         <button data-action="push-teshis"
           style="margin-top:7px;width:100%;background:#fff;border:1px solid #90A4AE;border-radius:8px;padding:8px;font-size:11px;font-weight:700;color:#455A64;cursor:pointer;">
           🔍 Bildirim Teşhisi ${state._pushTeshisYukleniyor ? "(ölçülüyor…)" : ""}

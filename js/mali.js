@@ -3294,18 +3294,28 @@ function renderAdminPanel() {
     if (tedaviDuzenlenen && !Object.prototype.hasOwnProperty.call(tedaviSecenekleri, tedaviDuzenlenen.treatmentName))
       tedaviSecenekleri[tedaviDuzenlenen.treatmentName] = Number(tedaviDuzenlenen.amount) || 0;
 
-    // Mevcut tedavi kayıtları
-    const treatmentRows = (state.treatments || []).slice().reverse().map(t => `
+    // Kimliği açıkça bağlanmış kayıtları grupla. Yalnız isimle eşleştirme
+    // yapılmaz: aynı isimli iki hastanın bilgileri birbirine karışabilir.
+    const tedaviGruplari = new Map();
+    (state.treatments || []).slice().reverse().forEach(t => {
+      const anahtar = t.uid ? "uid:" + t.uid : "kayit:" + t.id;
+      if (!tedaviGruplari.has(anahtar)) tedaviGruplari.set(anahtar, []);
+      tedaviGruplari.get(anahtar).push(t);
+    });
+    const treatmentRows = Array.from(tedaviGruplari.values()).map(grup => `
       <div class="card p3 mb2">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <p style="font-size:13px;font-weight:700;margin:0 0 6px;">👤 ${escapeHtml(grup[0].userName || "Bilinmeyen")}</p>
+        <p style="font-size:10px;color:var(--muted);margin:0 0 6px;">${grup[0].uid ? `${grup.length} tedavi kaydı` : "Hasta hesabına bağlanmamış kayıt"}</p>
+        ${grup.map(t => `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid var(--line);">
           <div>
-            <p style="font-size:13px;font-weight:600;margin:0;">🦷 ${escapeHtml(t.treatmentName)} — ${escapeHtml(t.userName || "Bilinmeyen")}</p>
+            <p style="font-size:13px;font-weight:600;margin:0;">🦷 ${escapeHtml(t.treatmentName)}</p>
             <p style="font-size:11px;color:var(--muted);margin:2px 0 0;">📅 ${escapeHtml(t.date || "")} ${t.notes ? "· " + escapeHtml(t.notes) : ""}</p>
             ${t.amount ? `<p style="font-size:12px;font-weight:700;color:#2E7D32;margin:4px 0 0;">💰 ₺${parseFloat(t.amount).toLocaleString('tr-TR')} ${t.invoiceNo ? "· F: " + escapeHtml(t.invoiceNo) : ""}</p>` : ""}
             ${receteOzetHTML(t)}
           </div>
           <div style="display:flex;gap:5px;"><button data-action="edit-treatment" data-id="${escapeAttr(t.id)}" style="background:#E3F2FD;border:0;border-radius:6px;padding:6px;cursor:pointer;">✏️ Güncelle</button><button data-action="delete-treatment" data-id="${escapeAttr(t.id)}" style="background:#FFEBEE;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11px;color:#C62828;">🗑️</button></div>
-        </div>
+        </div>`).join("")}
       </div>
     `).join("") || '<p class="footnote">Henüz tedavi kaydı yok.</p>';
 
