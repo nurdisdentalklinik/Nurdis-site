@@ -82,6 +82,7 @@ function render() {
   const fn = SCREEN_MAP[target] || renderHome;
   screenEl.innerHTML = fn();
   if (typeof hdGirdiGeriYukle === "function") hdGirdiGeriYukle(hdGeciciGirdi);
+  if (typeof tpEkranYenile === "function") tpEkranYenile();
   document.getElementById("navbar").innerHTML = renderNav();
   document.getElementById("more-sheet").innerHTML = renderMoreSheet();
   const updateBar = document.getElementById("update-bar");
@@ -432,6 +433,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const action = el.dataset.action;
+  if (typeof tpAction === "function" && tpAction(action, el)) return;
   if (typeof hastaDosyaAction === "function" && hastaDosyaAction(action, el)) return;
 
   if (!_entrySoundPlayed) { _entrySoundPlayed = true; playSound("login"); }

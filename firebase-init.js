@@ -18,7 +18,7 @@ import {
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp,
   doc, setDoc, updateDoc, deleteDoc, getDocs, getDoc, where, deleteField,
-  increment, writeBatch, getDocsFromServer
+  increment, writeBatch, getDocsFromServer, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   initializeAppCheck, ReCaptchaV3Provider, ReCaptchaEnterpriseProvider
@@ -1393,6 +1393,25 @@ window.fb = {
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) throw new Error('Mali hareketler sunucudan doğrulanamadı.');
     const list=[]; snap.forEach(d=>list.push({id:d.id,...d.data()})); return list;
   },
+  // İstek kimliği sabit tutulur; ağ hatası sonrası aynı plan ikinci kez yazılmaz.
+  hdYeniPlanId: id => doc(collection(db,"clinic_patients",id,"events")).id,
+  hdPlanEkle: (id,planId,data) => runTransaction(db, async tx => {
+    const ref=doc(db,"clinic_patients",id,"events",planId), eski=await tx.get(ref);
+    if(eski.exists()) throw new Error('Bu plan daha önce kaydedilmiş olabilir. Hasta dosyasını kontrol edin.');
+    tx.set(ref,{...data,rev:1,zaman:new Date().toISOString(),sunucuZamani:serverTimestamp()});
+  }),
+  hdPlanGuncelle: (id,planId,rev,data) => runTransaction(db, async tx => {
+    const ref=doc(db,"clinic_patients",id,"events",planId), eski=await tx.get(ref);
+    if(!eski.exists() || eski.data().tip!=='tedavi_plani') throw new Error('Plan artık bulunamıyor.');
+    if((Number(eski.data().rev)||1)!==rev) throw new Error('Plan başka bir yerde değiştirildi. Listeyi yenileyip tekrar açın.');
+    tx.update(ref,{...data,rev:rev+1,guncellemeZamani:serverTimestamp()});
+  }),
+  hdPlanIptal: (id,planId,rev) => runTransaction(db, async tx => {
+    const ref=doc(db,"clinic_patients",id,"events",planId), eski=await tx.get(ref);
+    if(!eski.exists() || eski.data().tip!=='tedavi_plani') throw new Error('Plan artık bulunamıyor veya zaten iptal edilmiş.');
+    if((Number(eski.data().rev)||1)!==rev) throw new Error('Plan başka bir yerde değiştirildi. Listeyi yenileyip tekrar deneyin.');
+    tx.update(ref,{tip:'tedavi_plani_iptal',rev:rev+1,iptalZamani:serverTimestamp()});
+  }),
   hdOlayEkle: (id,data) => addDoc(collection(db,"clinic_patients",id,"events"),{...data,sunucuZamani:serverTimestamp()}),
   hdOlayGuncelle: (id,olayId,data) => updateDoc(doc(db,"clinic_patients",id,"events",olayId),{...data,guncellemeZamani:serverTimestamp()}),
   hdDosyalariDinle: (id,cb,hata) => onSnapshot(collection(db,"clinic_patients",id,"files"),snap=>{const list=[];snap.forEach(d=>list.push({id:d.id,...d.data()}));cb(list);},hata),

@@ -69,9 +69,13 @@ function hdZaman(o) {
 function hdToplam(olaylar) {
   let tutar=0, odeme=0;
   for (const o of olaylar || []) {
-    if (o.tip !== 'tedavi' && o.tip !== 'odeme') continue;
+    if (o.tip !== 'tedavi' && o.tip !== 'tedavi_plani' && o.tip !== 'odeme') continue;
+    if (o.tip==='tedavi_plani') {
+      if (typeof tpDogrula !== 'function') throw Error('Tedavi planı modülü yüklenemedi.');
+      tpDogrula(o);
+    }
     if (!Number.isSafeInteger(o.kurus) || o.kurus < 0 || (o.tip==='odeme' && o.kurus===0)) throw Error('Mali harekette geçersiz tutar var.');
-    if (o.tip === 'tedavi') tutar += o.kurus;
+    if (o.tip === 'tedavi' || o.tip === 'tedavi_plani') tutar += o.kurus;
     if (o.tip === 'odeme') odeme += o.kurus;
     if (!Number.isSafeInteger(tutar) || !Number.isSafeInteger(odeme)) throw Error('Mali toplam sınırı aşıldı.');
   }
@@ -91,6 +95,7 @@ function hdKapat() {
   for (const f of [_hdListeDurdur,_hdOlayDurdur,_hdDosyaDurdur]) { try { if(f) f(); } catch(e){} }
   _hdListeDurdur=_hdOlayDurdur=_hdDosyaDurdur=null;
   _hdHastalar=[]; _hdOlaylar=[]; _hdDosyalar=[]; _hdHata=''; _hdHasta=''; _hdMod='liste'; _hdEditOlay=''; _hdOlayHazir=false; _hdSeciliDosyalar={}; _hdDosyaBaglami='';
+  try { if(typeof tpTemizle==='function') tpTemizle(); } catch(e) {}
 }
 function hdAc(id) {
   if (_hdOlayDurdur) _hdOlayDurdur(); if (_hdDosyaDurdur) _hdDosyaDurdur();
@@ -147,22 +152,33 @@ function renderHastaDosyalari() {
   if (_hdMod==='liste') return html + `<div class="card p4"><h3>👤 Hasta Dosyaları</h3><p class="footnote">Yeni dosyalar eski tedavi kayıtlarıyla otomatik birleştirilmez.</p><button class="btn-primary" data-action="hd-yeni">+ Hasta Kaydet</button></div>` + (_hdHastalar.map(p=>`<div class="card p3 mb2" style="display:flex;align-items:center;gap:10px;">${/^data:image\/(jpeg|png|webp);base64,/i.test(p.foto||'')?`<img src="${_hdAttr(p.foto)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;"/>`:''}<span style="flex:1;font-weight:700;">${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</span><button data-action="hd-ac" data-id="${_hdAttr(p.id)}">📁 Dosya</button></div>`).join('')||'<p class="footnote">Henüz yeni hasta dosyası yok.</p>');
   const p=_hdHastalar.find(x=>x.id===_hdHasta);
   if (!p) return html+'<p class="footnote">Hasta yükleniyor veya bulunamadı.</p><button data-action="hd-liste">Listeye dön</button>';
+  if (_hdMod==='plan') return html + (typeof tpRender==='function' ? tpRender(p) : '<p>Plan modülü yüklenemedi.</p>');
   let toplam={tutar:0,odeme:0,kalan:0}, maliHata='';
   try { toplam=hdToplam(_hdOlaylar); } catch(e) { maliHata=e.message || 'Mali hareket hatası'; }
   const edit=_hdOlaylar.find(x=>x.id===_hdEditOlay && x.tip==='tedavi');
   const metin=edit?.tedavi||'', tutar=edit ? (edit.kurus/100).toFixed(2) : '';
   return html+`<div class="card p4 mb3"><button data-action="hd-liste">← Hasta listesi</button><div style="display:flex;gap:10px;align-items:center;margin-top:10px;">${/^data:image\/(jpeg|png|webp);base64,/i.test(p.foto||'')?`<img src="${_hdAttr(p.foto)}" alt="Hasta fotoğrafı" style="width:65px;height:65px;border-radius:50%;object-fit:cover;"/>`:''}<div><h3 style="margin:0;">${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</h3><p class="footnote">TC: ${_hdEscape(p.tc||'—')} · Doğum: ${_hdEscape(p.dogum||'—')}</p><p class="footnote">${_hdEscape(p.telefon||'—')} · ${_hdEscape(p.eposta||'—')}</p><p class="footnote">${_hdEscape(p.cinsiyet||'—')} · ${_hdEscape(p.meslek||'—')}</p></div></div><button data-action="hd-hasta-duzenle">✏️ Hasta bilgilerini güncelle</button></div>
-  <div class="card p4 mb3"><h3>💰 Hasta mali özeti</h3><p>${maliHata ? _hdEscape(maliHata) : _hdOlayHazir ? `İşlem: <b>${hdPara(toplam.tutar)}</b> · Ödenen: <b>${hdPara(toplam.odeme)}</b> · Kalan: <b>${hdPara(toplam.kalan)}</b>` : 'Mali hareketler sunucudan doğrulanıyor…'}</p><p class="footnote">Yalnız bu dosyada kaydedilen hareketler dahildir. Eski tedavi kayıtları otomatik aktarılmaz.</p><label>Alınan ödeme (₺)</label><input class="input" type="number" id="hd-odeme" min="0.01" step="0.01"/><button data-action="hd-odeme-ekle">💳 Ödeme Al</button> <button data-action="hd-yazdir">🖨️ Hastaya özet yazdır</button></div>
-  <div class="card p4 mb3"><h3>${edit?'✏️ Tedaviyi Güncelle':'🦷 Tedavi Ekle'}</h3><label>Yapılan işlem</label><input class="input" id="hd-tedavi" list="hd-tedavi-list" value="${_hdAttr(metin)}" placeholder="Tedavi seçin veya yazın"/><datalist id="hd-tedavi-list">${Object.entries(hdFiyatlar()).map(([ad,fiyat])=>`<option value="${_hdAttr(ad)}">${_hdEscape(ad)} — ${_hdEscape(fiyat)} ₺</option>`).join('')}</datalist><label>Tedavi tutarı (₺)</label><input class="input" id="hd-tutar" type="number" min="0" step="0.01" value="${_hdAttr(tutar)}"/><label>Tarih</label><input class="input" id="hd-tarih" type="date" value="${_hdAttr(edit?.tarih||new Date().toISOString().slice(0,10))}"/>${hdDisler(edit?.tumAgiz?'tum':(edit?.disler||[]))}<button class="btn-primary" data-action="hd-tedavi-kaydet">${edit?'Güncellemeyi Kaydet':'Tedavi Kaydet'}</button>${edit?'<button data-action="hd-tedavi-iptal">Düzenlemeyi İptal Et</button>':''}</div>
+  <div class="card p4 mb3"><h3>💰 Hasta mali özeti</h3><p>${maliHata ? _hdEscape(maliHata) : _hdOlayHazir ? `Tedavi / plan toplamı: <b>${hdPara(toplam.tutar)}</b> · Ödenen: <b>${hdPara(toplam.odeme)}</b> · Kalan: <b>${hdPara(toplam.kalan)}</b>` : 'Mali hareketler sunucudan doğrulanıyor…'}</p><p class="footnote">Yalnız bu dosyada kaydedilen hareketler dahildir. Eski tedavi kayıtları otomatik aktarılmaz.</p><label>Alınan ödeme (₺)</label><input class="input" type="number" id="hd-odeme" min="0.01" step="0.01"/><button data-action="hd-odeme-ekle">💳 Ödeme Al</button> <button data-action="hd-yazdir">🖨️ Hastaya özet yazdır</button></div>
+  <div class="card p4 mb3" style="border:1px solid #80cbc4;background:#e0f2f1;"><p style="margin:0 0 6px;font-weight:700;">🦷 Tedavi planı</p><p class="footnote">Yeni işlemleri bu plandan ekleyin. Önceden kaydedilmiş işlemler korunur ve ayrıca toplamda sayılır.</p><button class="btn-primary" data-action="hd-plan-yeni">📋 Tedavi Planı Oluştur</button></div>
+  ${edit ? `<div class="card p4 mb3"><h3>${edit?'✏️ Tedaviyi Güncelle':'🦷 Tedavi Ekle'}</h3><label>Yapılan işlem</label><input class="input" id="hd-tedavi" list="hd-tedavi-list" value="${_hdAttr(metin)}" placeholder="Tedavi seçin veya yazın"/><datalist id="hd-tedavi-list">${Object.entries(hdFiyatlar()).map(([ad,fiyat])=>`<option value="${_hdAttr(ad)}">${_hdEscape(ad)} — ${_hdEscape(fiyat)} ₺</option>`).join('')}</datalist><label>Tedavi tutarı (₺)</label><input class="input" id="hd-tutar" type="number" min="0" step="0.01" value="${_hdAttr(tutar)}"/><label>Tarih</label><input class="input" id="hd-tarih" type="date" value="${_hdAttr(edit?.tarih||new Date().toISOString().slice(0,10))}"/>${hdDisler(edit?.tumAgiz?'tum':(edit?.disler||[]))}<button class="btn-primary" data-action="hd-tedavi-kaydet">${edit?'Güncellemeyi Kaydet':'Tedavi Kaydet'}</button>${edit?'<button data-action="hd-tedavi-iptal">Düzenlemeyi İptal Et</button>':''}</div>` : ''}
   <div class="card p4 mb3"><h3>🔒 Doktor Notları</h3><p class="footnote">Bu notlar hasta özetine eklenmez.</p><textarea class="input" id="hd-not" placeholder="Örnek: Kontrolde dolgu kenarı değerlendirilecek."></textarea><button data-action="hd-not-ekle">Not Kaydet</button></div>
   <div class="card p4 mb3"><h3>🩻 Röntgen PDF</h3><p class="footnote">Yalnız PDF, en fazla 5 MB. Klinik dosyasında yalnızca yöneticiye görünür.</p><input class="input" id="hd-pdf" type="file" accept="application/pdf,.pdf"/><button data-action="hd-pdf-yukle">PDF Yükle</button>${_hdDosyalar.map(f=>`<p>📄 ${_hdEscape(f.ad)} <button data-action="hd-pdf-ac" data-id="${_hdAttr(f.id)}">Aç</button></p>`).join('')}</div>
-  <div class="card p4"><h3>📋 İşlemler ve notlar</h3>${_hdOlaylar.slice().sort((a,b)=>String(b.zaman||'').localeCompare(String(a.zaman||''))).map(o=>`<div style="padding:8px;border-bottom:1px solid #ddd;">${o.tip==='tedavi'?`🦷 ${_hdEscape(o.tedavi)} · ${_hdEscape(o.tarih)} · ${hdPara(o.kurus)} ${o.tumAgiz?'· Tüm ağız':o.disler?.length?'· Diş '+_hdEscape(o.disler.join(', ')):''} <button data-action="hd-tedavi-duzenle" data-id="${_hdAttr(o.id)}">Güncelle</button>`:o.tip==='odeme'?`💳 Ödeme ${hdPara(o.kurus)} · ${_hdEscape(hdZaman(o))}`:`🔒 ${_hdEscape(o.metin||'')}`}</div>`).join('')||'<p class="footnote">Henüz hareket yok.</p>'}</div>`;
+  <div class="card p4"><h3>📋 İşlemler ve notlar</h3>${_hdOlaylar.slice().sort((a,b)=>String(b.zaman||'').localeCompare(String(a.zaman||''))).map(o=>`<div style="padding:8px;border-bottom:1px solid #ddd;">${o.tip==='tedavi'?`🦷 ${_hdEscape(o.tedavi)} · ${_hdEscape(o.tarih)} · ${hdPara(o.kurus)} ${o.tumAgiz?'· Tüm ağız':o.disler?.length?'· Diş '+_hdEscape(o.disler.join(', ')):''} <button data-action="hd-tedavi-duzenle" data-id="${_hdAttr(o.id)}">Güncelle</button>`:o.tip==='tedavi_plani'?`📋 <b>Tedavi planı</b> · ${hdPara(o.kurus)} <button data-action="hd-plan-duzenle" data-id="${_hdAttr(o.id)}">Güncelle</button> <button data-action="hd-plan-iptal" data-id="${_hdAttr(o.id)}">Planı iptal et</button><div style="font-size:11px;margin:5px 0;">${(o.kalemler||[]).map(k=>`${_hdEscape(k.islem)} · ${_hdEscape(typeof tpKapsamAd==='function'?tpKapsamAd(k):'')} · ${hdPara(k.birimKurus)}`).join('<br/>')}</div>${o.indirimKurus?`<span style="font-size:11px;">İndirim: ${hdPara(o.indirimKurus)}</span>`:''}`:o.tip==='tedavi_plani_iptal'?`📋 İptal edilmiş plan · ${hdPara(o.kurus)} (bakiyeye dahil değil)`:o.tip==='odeme'?`💳 Ödeme ${hdPara(o.kurus)} · ${_hdEscape(hdZaman(o))}`:`🔒 ${_hdEscape(o.metin||'')}`}</div>`).join('')||'<p class="footnote">Henüz hareket yok.</p>'}</div>`;
 }
 function hdOzetHTML(p, olaylar) {
   const toplam=hdToplam(olaylar);
-  const rows=(olaylar||[]).filter(o=>o.tip==='tedavi').map(o=>`<tr><td>${_hdEscape(o.tarih||'')}</td><td>${_hdEscape(o.tedavi||'')}${o.tumAgiz?' — Tüm ağız':o.disler?.length?' — Diş '+_hdEscape(o.disler.join(', ')):''}</td><td>${hdPara(o.kurus)}</td></tr>`).join('');
+  const rows=(olaylar||[]).flatMap(o=>{
+    if(o.tip==='tedavi') return [`<tr><td>${_hdEscape(o.tarih||'')}</td><td>${_hdEscape(o.tedavi||'')}${o.tumAgiz?' — Tüm ağız':o.disler?.length?' — Diş '+_hdEscape(o.disler.join(', ')):''}</td><td>${hdPara(o.kurus)}</td></tr>`];
+    if(o.tip==='tedavi_plani') {
+      tpDogrula(o);
+      const satirlar=o.kalemler.map(k=>`<tr><td>${_hdEscape(o.tarih||'')}</td><td>Plan: ${_hdEscape(k.islem)} — ${_hdEscape(tpKapsamAd(k))}</td><td>${hdPara(k.birimKurus)}</td></tr>`);
+      if(o.indirimKurus) satirlar.push(`<tr><td></td><td>Plan indirimi</td><td>−${hdPara(o.indirimKurus)}</td></tr>`);
+      return satirlar;
+    }
+    return [];
+  }).join('');
   const odemeler=(olaylar||[]).filter(o=>o.tip==='odeme').map(o=>`<tr><td>${_hdEscape(hdZaman(o))}</td><td>${hdPara(o.kurus)}</td></tr>`).join('');
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Tedavi Özeti</title><style>body{font:14px Arial;margin:30px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:8px;text-align:left}</style></head><body><h2>Nur Diş — Tedavi Özeti</h2><p>Hasta: ${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</p><table><tr><th>Tarih</th><th>İşlem</th><th>Tutar</th></tr>${rows}</table><p>Toplam: <b>${hdPara(toplam.tutar)}</b><br>Ödenen: <b>${hdPara(toplam.odeme)}</b><br>Kalan: <b>${hdPara(toplam.kalan)}</b></p><h3>Ödemeler</h3><table><tr><th>Tarih ve saat</th><th>Alınan tutar</th></tr>${odemeler}</table><p>Bu özet yalnızca bu hasta dosyasındaki hareketleri içerir; eski kayıtlar otomatik aktarılmamıştır. Bu belge resmî e-fatura değildir.</p></body></html>`;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Tedavi Özeti</title><style>body{font:14px Arial;margin:30px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:8px;text-align:left}</style></head><body><h2>Nur Diş — Tedavi Özeti</h2><p>Hasta: ${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</p><table><tr><th>Tarih</th><th>İşlem</th><th>Tutar</th></tr>${rows}</table><p>Tedavi / plan toplamı: <b>${hdPara(toplam.tutar)}</b><br>Ödenen: <b>${hdPara(toplam.odeme)}</b><br>Kalan: <b>${hdPara(toplam.kalan)}</b></p><h3>Ödemeler</h3><table><tr><th>Tarih ve saat</th><th>Alınan tutar</th></tr>${odemeler}</table><p>Bu özet yalnızca bu hasta dosyasındaki hareketleri içerir; planlanan işlemlerin tamamlandığı anlamına gelmez. Eski kayıtlar otomatik aktarılmamıştır. Bu belge resmî e-fatura değildir.</p></body></html>`;
 }
 function hdFotoOku(file) {
   return new Promise((resolve,reject)=>{
@@ -190,6 +206,16 @@ function hastaDosyaAction(action, el) {
   if (action==='hd-ac') {hdAc(el.dataset.id);render();return true;}
   if (action==='hd-hasta-duzenle') {_hdMod='duzenle';render();return true;}
   if (action==='hd-iptal') {_hdMod=_hdHasta?'dosya':'liste';render();return true;}
+  if (action==='hd-plan-yeni') {if(typeof tpBaslat==='function')tpBaslat();else alert('Plan modülü yüklenemedi.');return true;}
+  if (action==='hd-plan-duzenle') {const p=_hdOlaylar.find(x=>x.id===el.dataset.id && x.tip==='tedavi_plani');if(p && typeof tpBaslat==='function')tpBaslat(p);else alert('Plan bulunamadı.');return true;}
+  if (action==='hd-plan-iptal') {
+    const plan=_hdOlaylar.find(o=>o.id===el.dataset.id && o.tip==='tedavi_plani');
+    if(!_hdOlayHazir || !plan || typeof window.fb.hdPlanIptal!=='function') {alert('Plan veya sunucu verisi doğrulanamadı.');return true;}
+    if(!confirm('Plan iptal edilirse tutarı bakiyeden çıkar; daha önce alınan ödemeler silinmez. Devam edilsin mi?'))return true;
+    const hasta=_hdHasta;_hdMesgul=true;el.disabled=true;
+    Promise.resolve().then(()=>window.fb.hdPlanIptal(hasta,plan.id,Number(plan.rev)||1)).then(()=>alert('Plan iptal edildi; kayıt geçmişte korunur.')).catch(e=>alert('Plan iptal edilemedi: '+(e?.message||'Bağlantı hatası'))).finally(()=>{_hdMesgul=false;el.disabled=false;});
+    return true;
+  }
   if (action==='hd-tedavi-duzenle') {_hdEditOlay=el.dataset.id;render();return true;}
   if (action==='hd-tedavi-iptal') {_hdEditOlay='';render();return true;}
   if (action==='hd-yazdir') {
@@ -220,9 +246,11 @@ function hastaDosyaAction(action, el) {
       alert('Hasta dosyası kaydedildi.');render();return;
     }
     if(action==='hd-tedavi-kaydet') {
+      if (!hedefOlay || !_hdOlaylar.some(o=>o.id===hedefOlay && o.tip==='tedavi')) throw Error('Yeni işlem eklemek için tedavi planını kullanın.');
       const tedavi=val('hd-tedavi'),tarih=val('hd-tarih'),raw=val('hd-tutar');if(!tedavi||!tarih||!raw)throw Error('Tedavi, tarih ve tutar gereklidir.');
       const kurus=hdKurus(raw),tumAgiz=!!document.getElementById('hd-tumagiz')?.checked;
       const disler=tumAgiz?[]:Array.from(document.querySelectorAll('input[name="hd-dis"]:checked')).map(x=>Number(x.value)).filter(Number.isInteger);
+      if (!tumAgiz && !disler.length) throw Error('Fiyat eklenmeden önce en az bir diş veya tüm ağız seçin.');
       const data={tip:'tedavi',tedavi,tarih,kurus,disler,tumAgiz,zaman:new Date().toISOString()};
       if(hedefOlay) { const {zaman,...degisen}=data; await window.fb.hdOlayGuncelle(hedefHasta,hedefOlay,degisen); }
       else await window.fb.hdOlayEkle(hedefHasta,data);
