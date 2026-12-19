@@ -1552,11 +1552,11 @@ document.addEventListener("click", async (e) => {
   }
 
   if (action === "print-treatments") {
-    const printContent = document.querySelector('.card.p4.mb3:last-child')?.innerHTML || '';
-    const w = window.open('', '_blank');
-    w.document.write('<html><head><title>Tedavi Kayıtları</title><style>body{font-family:Arial;padding:20px;} .card{border:1px solid #ddd;padding:10px;margin:8px 0;border-radius:8px;}</style></head><body><h2>Nur Diş Klinik - Tedavi Kayıtları</h2>' + printContent + '</body></html>');
-    w.document.close();
-    w.print();
+    // Önceki sürüm tüm hasta listesinin HTML'ini basıyor, özel notların
+    // başka bir hastaya verilmesi riskini oluşturuyordu. Hasta bazlı güvenli
+    // özet ve doğrulanmış tahsilat defteri hazır olana kadar çıktı verilmez.
+    alert("Hasta bazlı güvenli çıktı henüz hazır değil. Diğer hastaların bilgilerini ve doktor notlarını korumak için liste yazdırma geçici olarak kapalıdır.");
+    return;
   }
 
   /* ===== İPUCU YÖNETİMİ ===== */

@@ -3391,7 +3391,7 @@ function renderAdminPanel() {
       <div class="card p4 mb3">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <p style="font-size:13px;font-weight:700;margin:0;">📋 Tedavi Kayıtları</p>
-          <button class="btn-primary" style="width:auto;padding:4px 10px;font-size:10px;" data-action="print-treatments">🖨️ Çıktı Al</button>
+          <button class="btn-primary" style="width:auto;padding:4px 10px;font-size:10px;background:#607D8B;" data-action="print-treatments">🖨️ Hasta özeti (hazırlanıyor)</button>
         </div>
         ${treatmentRows}
       </div>
