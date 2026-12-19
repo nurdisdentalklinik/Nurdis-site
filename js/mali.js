@@ -3162,11 +3162,22 @@ function renderAdminPanel() {
     { id: "guvenlik", label: "🔐 Güvenlik", count: 0 }
   ];
 
-  const tabButtons = tabs.map(t => `
-    <button class="admin-tab ${state.adminTab === t.id ? 'active' : ''}" data-action="admin-tab" data-tab="${t.id}" ${state.adminTab === t.id ? 'aria-current="page"' : ''}>
-      ${t.label}${t.count > 0 ? ` <span class="tab-badge">${t.count}</span>` : ''}
-    </button>
-  `).join("");
+  // Yeni yerel görseller ve mevcut klinik ikonları; yorum içerikleri değiştirilmez.
+  const menuSimgeleri = {
+    'appointments':'assets/hasta-simge/tarih.webp', 'orders':'icon-kargo.webp', 'products':'icon-store.webp',
+    'doctors-admin':'icon-doctors.webp', 'videos':'assets/hasta-simge/fotograf.webp', 'social':'icon-contact.webp',
+    'patient-files':'assets/hasta-simge/kisi.webp', 'treatments':'assets/hasta-simge/dis.webp',
+    'treatment-prices':'assets/hasta-simge/dis.webp', 'tips':'icon-info.webp', 'announcements':'icon-info.webp',
+    'portal':'icon-portal.webp', 'accounting':'assets/hasta-simge/meslek.webp',
+    'yedek':'assets/hasta-simge/kaydet.webp', 'guvenlik':'icon-kvkk.webp'
+  };
+  const tabButtons = tabs.map(t => {
+    const simge=menuSimgeleri[t.id];
+    const etiket=simge?t.label.replace(/^[^\p{L}\p{N}]+/u, ''):t.label;
+    return `<button class="admin-tab ${state.adminTab === t.id ? 'active' : ''}" data-action="admin-tab" data-tab="${t.id}" ${state.adminTab === t.id ? 'aria-current="page"' : ''}>
+      ${simge?`<img class="admin-menu-ikon" src="./${simge}" alt="" aria-hidden="true" decoding="async"/>`:''}<span>${etiket}</span>${t.count > 0 ? ` <span class="tab-badge">${t.count}</span>` : ''}
+    </button>`;
+  }).join("");
 
   let tabContent = "";
   /* v107: BİLDİRİM DURUM ŞERİDİ — her yönetici sekmesinde görünür.

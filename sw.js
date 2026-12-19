@@ -1,10 +1,13 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v125";
+const CACHE_VERSION = "v126";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
   "./urunler/c1.webp", "./urunler/c2.webp", "./urunler/y1.webp", "./urunler/y2.webp", "./urunler/y3.webp",
   "./urunler/y4.webp", "./urunler/y5.webp", "./urunler/y6.webp", "./urunler/y7.webp", "./urunler/y8.webp", "./icon-192.png", "./icon-512.png",
+  "./assets/hasta-simge/kisi.webp", "./assets/hasta-simge/kimlik.webp", "./assets/hasta-simge/tarih.webp",
+  "./assets/hasta-simge/cinsiyet.webp", "./assets/hasta-simge/meslek.webp", "./assets/hasta-simge/telefon.webp",
+  "./assets/hasta-simge/eposta.webp", "./assets/hasta-simge/fotograf.webp", "./assets/hasta-simge/kaydet.webp", "./assets/hasta-simge/dis.webp",
   "./icon-portal.webp",
   "./icon-kvkk.webp",
   "./icon-kampanya.webp",

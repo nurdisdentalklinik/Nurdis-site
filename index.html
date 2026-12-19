@@ -19,7 +19,7 @@
      Böylece ilk boyama anında marka rengi devrede — beyaz kare yok.
      ══════════════════════════════════════════════════════════════════ -->
 <style>
-  html{background:#E5F4FA;background-image:linear-gradient(160deg,#EDF9FC 0%,#E1F3FA 45%,#D8EFF7 100%);background-attachment:fixed;min-height:100%;}
+  html{background:#d6ebe3;background-image:linear-gradient(160deg,#e4f2e9 0%,#d7eee6 48%,#d2eaf0 100%);background-attachment:fixed;min-height:100%;}
   body{margin:0;padding:0;background:transparent;min-height:100%;}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
@@ -161,10 +161,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#EAF7FC; --surface:rgba(255,255,255,.55); --surfaceStrong:rgba(255,255,255,.72);
-    --glassBorder:rgba(255,255,255,.6); --ink:#173C30; --muted:#6E9686;
-    --teal:#0B6E86; --tealLight:#0E93AC; --blue:#29B8E0; --cta:#12A8C7;
-    --ctaDark:#0E8BA6; --line:rgba(11,110,134,.14); --bad:#C24A3E;
+    --bg:#dcefe8; --surface:rgba(218,239,228,.88); --surfaceStrong:rgba(211,235,224,.96);
+    --glassBorder:rgba(133,190,169,.48); --ink:#173c30; --muted:#48695c;
+    --teal:#0b6e75; --tealLight:#067166; --blue:#2b9fa5; --cta:#087b74;
+    --ctaDark:#09665f; --line:rgba(11,110,106,.20); --bad:#b43b34;
   }
   *{box-sizing:border-box;}
   /* ══════════════════════════════════════════════════════════════════
@@ -178,8 +178,8 @@
    anında BEYAZ KARE OLUŞAMAZ.
    ══════════════════════════════════════════════════════════════════ */
 html,body{margin:0;padding:0;
-  background:#E5F4FA;
-  background-image:linear-gradient(160deg,#EDF9FC 0%,#E1F3FA 45%,#D8EFF7 100%);
+  background:#d6ebe3;
+  background-image:linear-gradient(160deg,#e4f2e9 0%,#d7eee6 48%,#d2eaf0 100%);
   background-attachment:fixed;
   background-repeat:no-repeat;
   min-height:100%;
@@ -504,7 +504,26 @@ html,body{margin:0;padding:0;
 .hd-hasta-form input[type="file"]::file-selector-button { margin-right: 9px; padding: 8px 11px; border: 1px solid #99cbbb; border-radius: 8px; background: #d4eee1; color: #235c4c; cursor: pointer; }
 .admin-panel-content .hd-hasta-form .hd-kaydet { margin-top: 20px; font-weight: 700; }
 .admin-panel-content .hd-hasta-form .hd-vazgec { margin-top: 8px; background: #d6eade; color: #285b4d; border: 1px solid #a8d0bb; font-weight: 700; }
+.admin-panel-content .btn-primary:disabled { background: #a5c6b7; color: #294b3e; opacity: .75; cursor: not-allowed; }
 @media (max-width: 360px) { .admin-panel-content .hd-hasta-form { padding: 16px; } .hd-form-amblem { width: 42px; height: 42px; } }
+
+
+/* Genel tema: aynı ada çayı ve açık turkuvaz ailesi; uyarı/durum renkleri korunur. */
+.input, select, textarea { background: #e7f5ed; border-color: #afcfbf; color: #173c30; }
+.input:focus, select:focus, textarea:focus { background: #eff9f2; border-color: #388d7d; outline: 2px solid rgba(56,141,125,.2); }
+.input::placeholder, textarea::placeholder { color: #668578; opacity: 1; }
+.slot:not(.active), .chip:not(.active), .qty-btn { background: #d8ede3; border-color: #afd3c2; color: #245647; }
+.navbar { background: rgba(208,234,222,.94); border-top-color: #a5cfbc; }
+.sheet { background: rgba(218,239,229,.97); }
+.chat-input-bar { background: rgba(214,237,226,.96); border-top-color: #abd3c1; }
+/* Yeni hacimli hasta simgeleri yereldir, form etiketinin metni erişilebilir kalır. */
+.hd-hasta-form .hd-ikon-kutu { width: 38px; height: 38px; overflow: hidden; background: #d6eee2; }
+.hd-hasta-form .hd-ikon-kutu .hd-gercekci-ikon { width: 100%; height: 100%; object-fit: cover; }
+.hd-form-amblem { overflow: hidden; }
+.hd-form-amblem .hd-gercekci-ikon { width: 100%; height: 100%; object-fit: cover; }
+.hd-hasta-form .hd-kaydet .hd-gercekci-ikon { width: 24px; height: 24px; object-fit: cover; border-radius: 6px; }
+.admin-panel-content .admin-main-tabs .admin-menu-ikon { width: 31px; height: 31px; flex: none; border-radius: 9px; object-fit: cover; background: #cfeade; }
+.admin-panel-content .admin-main-tabs .admin-tab { text-align: left; overflow-wrap: anywhere; }
 
 /* In-app notification toast */
 .in-app-notif {
@@ -587,8 +606,8 @@ to { opacity: 1; transform: translateY(0); }
   .dil-sec .bayrak{font-size:19px;line-height:1;}
   .dil-sec .tik{margin-inline-start:auto;font-size:15px;font-weight:900;color:var(--teal);}
   /* ===== AÇILIŞ: beyaz ekran yanıp sönmesini önle ===== */
-  html{background:#EAF6F8;}
-  body{background:var(--bg,#EAF6F8);}
+  html{background:#d6ebe3;}
+  body{background:var(--bg,#dcefe8);}
   100%{transform:translateX(320%);}}
 @keyframes canliNabiz {
   0%   { box-shadow: 0 0 0 0 rgba(105,240,174,.75); }
@@ -722,10 +741,10 @@ body, .screen, main { -webkit-overflow-scrolling: touch; }
 }
 
 </style>
-  <script defer src="js/core.js?v=125"></script>
+  <script defer src="js/core.js?v=126"></script>
   <script defer src="js/onbellek-kirici.js?v=73"></script>
   <script defer src="js/splash.js?v=102"></script>
-  <script defer src="js/modul-yukleyici.js?v=125"></script>
+  <script defer src="js/modul-yukleyici.js?v=126"></script>
 </head>
 <body>
 

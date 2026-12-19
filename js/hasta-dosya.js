@@ -129,21 +129,13 @@ function hdDisler(secili) {
   <label style="font-size:12px;display:flex;align-items:center;gap:7px;margin:8px 0;"><input type="checkbox" id="hd-tumagiz" ${tum?'checked':''}/> Tüm ağzı seç</label>
   <p id="hd-dis-ozet" aria-live="polite" style="font-size:11px;font-weight:700;color:#1b5e20;margin:4px 0 10px;">${ozet}</p>`;
 }
-// Hasta formu simgeleri yerel SVG'dir; harici kaynak veya hasta verisi içermez.
+// Klinik formu için yapay zekâ ile üretilmiş, yerel ve kişisel veri içermeyen simgeler.
 function hdAlanSimge(tip) {
-  const c={
-    kisi:'<circle cx="12" cy="8" r="3.3"/><path d="M5.5 19c.3-3.4 2.6-5.3 6.5-5.3s6.2 1.9 6.5 5.3"/>',
-    kimlik:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.8"/><path d="M5.9 15c.3-1.7 1.2-2.5 2.6-2.5s2.3.8 2.6 2.5M14 9h4M14 12h4M14 15h3"/>',
-    tarih:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 13h2M14 13h2M8 16.5h2"/>',
-    cinsiyet:'<circle cx="9" cy="10" r="4"/><path d="M9 14v6M6 17h6M15 9l4-4M16 5h3v3"/>',
-    meslek:'<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5h6v2.5M3.5 12.5c5 2.1 12 2.1 17 0M11 13h2"/>',
-    telefon:'<path d="M7 4.5 5 6c-.7.5-.9 1.5-.5 2.5 2.2 5.3 5.7 8.8 11 11 .9.4 2 .2 2.5-.5l1.5-2-4-3-1.5 1.5a12.4 12.4 0 0 1-5.5-5.5L10 8.5l-3-4Z"/>',
-    eposta:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m5 7 7 5.5L19 7"/>',
-    fotograf:'<path d="M5 7h3l1.4-2h5.2L16 7h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/>',
-    kaydet:'<path d="M5 4.5h12l2 2V20H5V4.5Z"/><path d="M8 4.5v5h8v-5M8 20v-6h8v6"/>'
-  };
-  return '<svg class="hd-alan-ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(c[tip]||c.kisi)+'</svg>';
+  const izinli=['kisi','kimlik','tarih','cinsiyet','meslek','telefon','eposta','fotograf','kaydet'];
+  const ad=izinli.includes(tip)?tip:'kisi';
+  return '<img class="hd-alan-ikon hd-gercekci-ikon" src="./assets/hasta-simge/'+ad+'.webp" alt="" aria-hidden="true" decoding="async" />';
 }
+
 function hdHastaForm(p) {
   const v = k => _hdAttr(p?.[k] || '');
   const etiket=(id,tip,yazi)=>`<label class="hd-alan-etiket" for="${id}"><span class="hd-ikon-kutu">${hdAlanSimge(tip)}</span><span>${yazi}</span></label>`;
