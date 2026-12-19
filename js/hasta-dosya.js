@@ -25,6 +25,7 @@ function hdGirdiGeriYukle(kayit) {
     const key=el.id || (el.name ? el.name+':'+el.value : ''),v=map.get(key);
     if(!v || el.type==='file')return; if(v.checked)el.checked=v.value;else el.value=v.value;
   });
+  hdDisSecimYenile();
 }
 function hdSeciliDosya(id) {
   const marker=document.getElementById('hd-context');
@@ -37,6 +38,17 @@ function hdFiyatlar() {
 }
 // Listeden tedavi seçilince fiyat alanı dolar; hekim daha sonra değiştirebilir.
 document.addEventListener('change', e => {
+  if (e.target?.id === 'hd-tumagiz') {
+    document.querySelectorAll('input[name="hd-dis"]').forEach(kutu => { kutu.checked = e.target.checked; });
+    hdDisSecimYenile();
+    return;
+  }
+  if (e.target?.name === 'hd-dis') {
+    const tum = document.getElementById('hd-tumagiz');
+    if (tum && tum.checked && !e.target.checked) tum.checked = false;
+    hdDisSecimYenile();
+    return;
+  }
   if (e.target?.type==='file' && /^hd-(foto|pdf)$/.test(e.target.id)) { const marker=document.getElementById('hd-context'); if(marker) { if(_hdDosyaBaglami!==marker.value){_hdDosyaBaglami=marker.value;_hdSeciliDosyalar={};} if(e.target.files?.[0])_hdSeciliDosyalar[e.target.id]=e.target.files[0];else delete _hdSeciliDosyalar[e.target.id]; } }
   if (e.target?.id !== 'hd-tedavi' || _hdEditOlay) return;
   const f=hdFiyatlar(), name=e.target.value, alan=document.getElementById('hd-tutar');
@@ -86,9 +98,31 @@ function hdAc(id) {
   _hdOlayDurdur=window.fb.hdOlaylariDinle(id, (items,sunucudan)=>{if(_hdHasta!==id)return;_hdOlaylar=items;_hdOlayHazir=!!sunucudan;hdCizimGuncelle();}, e=>{if(_hdHasta!==id)return;_hdOlayHazir=false;_hdHata='İşlemler okunamadı: '+(e?.message||'bağlantı hatası');hdCizimGuncelle();});
   _hdDosyaDurdur=window.fb.hdDosyalariDinle(id, items=>{if(_hdHasta!==id)return;_hdDosyalar=items;hdCizimGuncelle();}, e=>{if(_hdHasta!==id)return;_hdHata='Dosyalar okunamadı: '+(e?.message||'bağlantı hatası');hdCizimGuncelle();});
 }
+function hdDisSecimYenile() {
+  const ozet=document.getElementById('hd-dis-ozet');
+  if (!ozet) return;
+  const disler=Array.from(document.querySelectorAll('input[name="hd-dis"]:checked')).map(el=>el.value);
+  const tum=document.getElementById('hd-tumagiz');
+  ozet.textContent = tum?.checked ? 'Tüm ağız seçildi (32 diş)' : disler.length ? disler.length + ' diş seçildi: ' + disler.join(', ') : 'Henüz diş seçilmedi';
+}
 function hdDisler(secili) {
   const all=[[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38]];
-  return `<p style="font-size:11px;margin:10px 0 4px;">Diş seçimi (şematik, FDI numaraları):</p><div style="overflow:auto;">${all.map(row=>`<div style="display:flex;gap:3px;min-width:544px;margin:4px 0;">${row.map(n=>`<label style="text-align:center;font-size:9px;min-width:31px;"><input type="checkbox" name="hd-dis" value="${n}" ${(secili||[]).includes(n)?'checked':''} style="display:block;margin:auto;"/>🦷${n}</label>`).join('')}</div>`).join('')}</div><label style="font-size:11px;"><input type="checkbox" id="hd-tumagiz" ${secili === 'tum'?'checked':''}/> Tüm ağız</label>`;
+  const tum=secili==='tum', secim=new Set(Array.isArray(secili)?secili.map(String):[]);
+  const list=all.flat().filter(n=>tum||secim.has(String(n)));
+  const ozet=tum?'Tüm ağız seçildi (32 diş)':list.length?list.length+' diş seçildi: '+list.join(', '):'Henüz diş seçilmedi';
+  return `<style>
+    .hd-dis-izgara{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:5px 0 10px;}
+    .hd-dis-kutu{position:relative;display:block;min-width:0;cursor:pointer;}
+    .hd-dis-kutu input{position:absolute;opacity:.01;width:1px;height:1px;}
+    .hd-dis-kutu span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:47px;border:1px solid #b0bec5;border-radius:9px;background:#fff;font-size:13px;color:#37474f;}
+    .hd-dis-kutu input:checked + span{background:#c8e6c9;border:2px solid #2e7d32;color:#14551a;font-weight:800;}
+    .hd-dis-kutu input:focus-visible + span{outline:3px solid #0b6e86;outline-offset:2px;}
+  </style>
+  <p style="font-size:12px;font-weight:700;margin:10px 0 4px;">🦷 Diş seçimi (FDI)</p>
+  <p style="font-size:11px;color:#455a64;margin:0 0 5px;">Birden fazla dişe dokunabilirsiniz. Seçilen dişler yeşil görünür.</p>
+  ${all.map((row,i)=>`<div role="group" aria-label="${i===0?'Üst':'Alt'} çene"><p style="font-size:10px;font-weight:700;margin:7px 0 0;">${i===0?'Üst çene':'Alt çene'}</p><div class="hd-dis-izgara">${row.map(n=>`<label class="hd-dis-kutu"><input type="checkbox" name="hd-dis" value="${n}" aria-label="${n} numaralı diş" ${tum||secim.has(String(n))?'checked':''}/><span>🦷<b>${n}</b></span></label>`).join('')}</div></div>`).join('')}
+  <label style="font-size:12px;display:flex;align-items:center;gap:7px;margin:8px 0;"><input type="checkbox" id="hd-tumagiz" ${tum?'checked':''}/> Tüm ağzı seç</label>
+  <p id="hd-dis-ozet" aria-live="polite" style="font-size:11px;font-weight:700;color:#1b5e20;margin:4px 0 10px;">${ozet}</p>`;
 }
 function hdHastaForm(p) {
   const v = k => _hdAttr(p?.[k] || '');
