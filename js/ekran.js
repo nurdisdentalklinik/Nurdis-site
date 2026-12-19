@@ -423,7 +423,7 @@ document.addEventListener("change", (e) => {
 /* ---------------- TIKLAMA OLAYLARI ---------------- */
 
 let _entrySoundPlayed = false;
-document.addEventListener("click", (e) => {
+document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const action = el.dataset.action;
@@ -1297,6 +1297,12 @@ document.addEventListener("click", (e) => {
       const bulunan = hastaIsimdenBul(userName);
       if (bulunan) secilenUid = bulunan.uid;
     }
+    if (secilenUid && typeof hastaRehberi === "function") {
+      const secilen = hastaRehberi().find(h => h.uid === secilenUid);
+      if (!secilen || (secilen.ad || "").trim().toLocaleLowerCase("tr-TR") !== userName.toLocaleLowerCase("tr-TR")) {
+        alert("Seçili hasta hesabı ile hasta adı uyuşmuyor. Yanlış hastaya kayıt göndermemek için bilgileri düzeltin."); return;
+      }
+    }
     let recete = null;
     if (receteIlaclari.length && typeof receteYazdirilabilir === "function") {
       recete = {
@@ -1320,6 +1326,21 @@ document.addEventListener("click", (e) => {
     if (secilenUid) treatmentData.uid = secilenUid;
     if (recete) treatmentData.recete = recete;
 
+    // Tedavi kaydı doğrulanmadan stok veya muhasebe işlemi yapılmaz.
+    if (!window.fb || !state.fbReady || !window.fb.addTreatment || !state.adminLoggedIn) {
+      alert("Tedavi kaydedilemedi. Yönetici oturumunu ve internet bağlantısını kontrol edin."); return;
+    }
+    if (state._tedaviKayitSuruyor) return;
+    state._tedaviKayitSuruyor = true;
+    el.disabled = true;
+    let yeniKayit;
+    try { yeniKayit = await window.fb.addTreatment(treatmentData); }
+    catch (err) {
+      state._tedaviKayitSuruyor = false; el.disabled = false;
+      console.error("Tedavi kaydı:", err);
+      alert("Tedavi kaydedilemedi: " + (err && err.message || "Bağlantı veya yetki hatası")); return;
+    }
+    try {
     /* STOK OTOMATİK DÜŞÜM — tedaviye tanımlı malzemeler stoktan düşer */
     let stokMesaji = "";
     if (state.stokOtoAktif !== false && typeof stokOtomatikDusum === "function") {
@@ -1337,12 +1358,13 @@ document.addEventListener("click", (e) => {
           }
           treatmentData.stokDusum = sd.detay;
         }
-      } catch (err) { console.warn("Stok düşüm hatası:", err); }
+      } catch (err) { console.warn("Stok düşüm hatası:", err); stokMesaji += "\n⚠️ Stok güncellenemedi; stok durumunu kontrol edin."; }
     }
 
     // Otomatik fatura + muhasebe
     if (grossAmount > 0) {
       if (!state.accounting) state.accounting = { incomes:[], expenses:[], firms:[], bankAccounts:[], invoices:[] };
+      if (!Array.isArray(state.accounting.incomes)) state.accounting.incomes = [];
       /* v83: kategori muaf ise (tedavi dışı gelir) KESİNTİ YAPILMAZ */
       const _muaf = (typeof gelirMuafMi === "function") && gelirMuafMi(treatmentName);
       const kdv = _muaf ? 0 : grossAmount * 0.10;
@@ -1366,68 +1388,111 @@ document.addEventListener("click", (e) => {
         if (!state.accounting.invoices) state.accounting.invoices = [];
         state.accounting.invoices.push({ no:invoiceNo, date, description:userName+' - '+treatmentName, grossAmount, kdv, stopaj, damga, netAmount:netTahsil, category:treatmentName, paymentMethod:payment });
       }
-      localStorage.setItem("nurdis_accounting", JSON.stringify(state.accounting)); saveAccountingToFirebase();
+      localStorage.setItem("nurdis_accounting", JSON.stringify(state.accounting));
       treatmentData.invoiceNo = invoiceNo;
     }
 
-    if (window.fb && state.fbReady) {
-      window.fb.addTreatment(treatmentData).then(() => {
-        let msg = "✅ Tedavi kaydedildi: " + treatmentName;
-        if (grossAmount > 0) msg += "\n💰 ₺" + grossAmount.toLocaleString('tr-TR') + (treatmentData.invoiceNo ? "\n🧾 Fatura: " + treatmentData.invoiceNo : "");
-        msg += stokMesaji;
-        if (recete) {
-          msg += "\n\n💊 Reçete kaydedildi: " + recete.ilaclar.length + " ilaç";
-          msg += secilenUid
-            ? "\n👤 Hasta portalında görünecek."
-            : "\n⚠️ Hasta hesabı seçilmediği için portalda GÖRÜNMEZ.\n   (Yalnızca yazdırılabilir)";
-          /* Reçete yazıldıysa hemen çıktı teklif et */
-          setTimeout(function () {
-            if (confirm("Reçeteyi şimdi yazdırmak ister misiniz?")) {
-              receteYazdir(recete, userName, treatmentName, date);
-            }
-          }, 300);
-        }
-        alert(msg);
-        /* Doktor formundaki reçete taslağını temizle */
-        state.receteTaslak = [];
-        state.receteNot = "";
-        render();
-      }).catch(() => alert("Kaydedilemedi."));
-    } else {
-      // Firebase yoksa local'e kaydet
-      if (!state.treatments) state.treatments = [];
-      state.treatments.push({ id:"tr_"+Date.now(), ...treatmentData });
-      localStorage.setItem("nurdis_treatments_local", JSON.stringify(state.treatments));
-      let msg = "✅ Tedavi kaydedildi: " + treatmentName;
-      if (grossAmount > 0) msg += "\n💰 ₺" + grossAmount.toLocaleString('tr-TR');
-      if (recete) msg += "\n💊 Reçete: " + recete.ilaclar.length + " ilaç";
-      alert(msg);
-      state.receteTaslak = [];
-      state.receteNot = "";
-      render();
+    // Fatura numarası ve stok sonucu, oluşturulan tedaviye eklenir.
+    if (treatmentData.invoiceNo || treatmentData.stokDusum) {
+      const ek = {};
+      if (treatmentData.invoiceNo) ek.invoiceNo = treatmentData.invoiceNo;
+      if (treatmentData.stokDusum) ek.stokDusum = treatmentData.stokDusum;
+      await window.fb.updateTreatment(yeniKayit.id, ek);
     }
+    if (grossAmount > 0) await saveAccountingToFirebase();
+    state.receteTaslak = []; state.receteNot = "";
+    alert("✅ Tedavi kaydedildi: " + treatmentName + (grossAmount > 0 ? "\nTutar: ₺" + grossAmount.toLocaleString("tr-TR") + "\nMuhasebe kaydı oluşturuldu. Bu işlem resmî e-fatura düzenlendiği anlamına gelmez." : "") + stokMesaji + (recete && !secilenUid ? "\nReçete hasta hesabına bağlanmadı." : ""));
+    render();
+    } catch (err) {
+      console.error("Tedavi kaydedildi, ek işlem hatası:", err);
+      alert("Tedavi kaydedildi; ancak muhasebe veya stok güncellemesi tamamlanamadı. Tekrar tedavi kaydı açmadan muhasebe ve stok durumunu kontrol edin.");
+    } finally { state._tedaviKayitSuruyor = false; el.disabled = false; }
+    return;
+  }
+
+  if (action === "edit-treatment") {
+    const kayit = (state.treatments || []).find(t => t.id === el.dataset.id);
+    if (!kayit) { alert("Kayıt bulunamadı; listeyi yenileyin."); return; }
+    if (!window.fb || !state.fbReady || !state.adminLoggedIn) { alert("Yönetici bağlantısı gerekli."); return; }
+    const degisiklik = {};
+    if (!kayit.invoiceNo) {
+      const tedavi = prompt("Tedavi adı (mevcut muhasebe işlemleri değişmez)", kayit.treatmentName || "");
+      if (tedavi === null) return;
+      if (!tedavi.trim()) { alert("Tedavi adı boş olamaz."); return; }
+      degisiklik.treatmentName = tedavi.trim();
+      const fiyat = prompt("Kayıtlı tedavi tutarı (muhasebe otomatik değişmez)", String(kayit.amount ?? 0));
+      if (fiyat === null) return;
+      if (!fiyat.trim() || !Number.isFinite(Number(fiyat)) || Number(fiyat) < 0) { alert("Geçerli bir tutar girin."); return; }
+      degisiklik.amount = Number(fiyat);
+    } else {
+      alert("Muhasebe bağlantısı olan kayıtta yalnızca tarih ve not güncellenir; tutar ve tedavi adı değiştirilmez.");
+    }
+    const tarih = prompt("Tedavi tarihi (YYYY-AA-GG)", kayit.date || "");
+    if (tarih === null) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tarih) || isNaN(Date.parse(tarih))) { alert("Geçerli bir tarih girin."); return; }
+    const not = prompt("Tedavi notu", kayit.notes || "");
+    if (not === null) return;
+    el.disabled = true;
+    try {
+      Object.assign(degisiklik, { date: tarih, notes: not.trim() });
+      await window.fb.updateTreatment(kayit.id, degisiklik);
+      const bulunan = (state.treatments || []).find(t => t.id === kayit.id);
+      if (bulunan) Object.assign(bulunan, degisiklik);
+      alert("Tedavi kaydı güncellendi. Mevcut muhasebe ve fatura kayıtları değiştirilmedi."); render();
+    } catch (err) { alert("Güncellenemedi: " + (err && err.message || "Bağlantı hatası")); }
+    finally { el.disabled = false; }
+    return;
   }
 
   if (action === "delete-treatment") {
     const id = el.dataset.id;
-    if (!confirm("Bu tedavi kaydını silmek istediğinize emin misiniz?")) return;
-    // Local'den sil
-    state.treatments = (state.treatments||[]).filter(t => t.id !== id);
-    localStorage.setItem("nurdis_treatments_local", JSON.stringify(state.treatments));
-    if (window.fb && state.fbReady) {
-      window.fb.deleteTreatment(id).then(() => render()).catch(() => render());
-    } else { render(); }
+    if (!confirm("Bu tedavi kaydı silinsin mi? Muhasebe ve fatura kayıtları silinmez.")) return;
+    if (!window.fb || !state.fbReady || !state.adminLoggedIn) { alert("Yönetici bağlantısı gerekli."); return; }
+    el.disabled = true;
+    try {
+      await window.fb.deleteTreatment(id);
+      state.treatments = (state.treatments || []).filter(t => t.id !== id);
+      render();
+    } catch (err) { alert("Kayıt silinemedi: " + (err.message || "Bağlantı hatası")); }
+    finally { el.disabled = false; }
+    return;
+  }
+
+  if (action === "save-treatment-prices") {
+    const inputs = [...document.querySelectorAll("[data-price-name]")];
+    const fiyatlar = {};
+    for (const input of inputs) {
+      const deger = input.value.trim(); const tutar = Number(deger);
+      if (!deger || !Number.isFinite(tutar) || tutar < 0) { alert("Lütfen tüm fiyatlara sıfır veya daha büyük geçerli bir tutar girin."); input.focus(); return; }
+      fiyatlar[input.dataset.priceName] = tutar;
+    }
+    state.treatmentPrices = fiyatlar;
+    localStorage.setItem("nurdis_treatment_prices", JSON.stringify(fiyatlar));
+    el.disabled = true;
+    try {
+      const u = window.fb && window.fb.getCurrentUser && window.fb.getCurrentUser();
+      if (!state.fbReady || !state.adminLoggedIn || !u || !u.isAdmin) throw new Error("Yönetici bağlantısı gerekli");
+      await saveAccountingToFirebase();
+      alert("Fiyatlar güncellendi. Tedavi kaydı ekranında yeni fiyatlar kullanılacak; eski kayıtların tutarı değişmez.");
+    } catch (err) { alert("Fiyatlar bu cihazda değişti, ancak buluta kaydedilemedi: " + (err.message || "bağlantı hatası")); }
+    finally { el.disabled = false; }
+    return;
   }
 
   /* ===== FİYAT LİSTESİ YÖNETİMİ ===== */
   if (action === "add-price") {
     const name = document.getElementById("new-price-name")?.value?.trim();
     const amount = parseFloat(document.getElementById("new-price-amount")?.value);
-    if (!name || isNaN(amount)) { alert("Tedavi adı ve fiyat gerekli!"); return; }
+    if (!name || !Number.isFinite(amount) || amount < 0) { alert("Tedavi adı ve sıfır veya daha büyük fiyat gerekli!"); return; }
     if (!state.treatmentPrices) state.treatmentPrices = {};
     state.treatmentPrices[name] = amount;
-    localStorage.setItem("nurdis_treatment_prices", JSON.stringify(state.treatmentPrices)); saveAccountingToFirebase();
-    alert("✅ " + name + ": ₺" + amount.toLocaleString('tr-TR'));
+    localStorage.setItem("nurdis_treatment_prices", JSON.stringify(state.treatmentPrices));
+    try {
+      const u = window.fb && window.fb.getCurrentUser && window.fb.getCurrentUser();
+      if (!state.fbReady || !state.adminLoggedIn || !u || !u.isAdmin) throw new Error("Yönetici bağlantısı gerekli");
+      await saveAccountingToFirebase();
+      alert("✅ " + name + ": ₺" + amount.toLocaleString('tr-TR'));
+    } catch (err) { alert("Fiyat yalnızca bu cihazda güncellendi; buluta kaydedilemedi: " + (err.message || "bağlantı hatası")); }
     render();
   }
 

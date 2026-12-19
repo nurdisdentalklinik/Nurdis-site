@@ -353,7 +353,7 @@ function halkaAcikYayinla() {
     return window.fb.savePublicData({
       products: (state.products || []).map(p => ({ ...p, gorsel: (typeof p.gorsel === "string" && p.gorsel.startsWith("data:")) ? "" : p.gorsel })),
       doctors: (state.doctors || []).map(d => ({ ...d, foto: (typeof d.foto === "string" && d.foto.startsWith("data:")) ? "" : d.foto, diplomalar: [] })),
-      treatments: state.treatments || [],
+      treatments: [], // Hasta verileri halka açık belgeye yazılmaz.
       treatmentPrices: state.treatmentPrices || {},
       kampanyalar: state.kampanyalar || [],
       firmaBilgi: state.firmaBilgi || null,
@@ -399,7 +399,7 @@ function saveAccountingToFirebase() {
         window.fb.savePublicData({
           products: uHafif,
           doctors: dHafif,
-          treatments: state.treatments || [],
+          treatments: [], // Hasta verileri halka açık belgeye yazılmaz.
           treatmentPrices: state.treatmentPrices || {},
           kampanyalar: state.kampanyalar || [],
           firmaBilgi: state.firmaBilgi || null,
@@ -673,7 +673,7 @@ function _hastaVerileriniYukle() {
       state.patientNotes = items; render();
     }));
   }
-  if (window.fb.subscribeMine) {
+  if (window.fb.subscribeMine && !state.adminLoggedIn) {
     _unsubHasta.push(window.fb.subscribeMine("treatments", uid, (items) => {
       state.treatments = items; render();
     }));
@@ -709,8 +709,16 @@ function musteriSiparisAbone() {
   });
 }
 
+let _unsubAdminTreatments = null;
 function startAdminSubscriptions() {
   if (!window.fb || !state.fbReady) return;
+
+  if (_unsubAdminTreatments) _unsubAdminTreatments();
+  if (window.fb.subscribeTreatments) _unsubAdminTreatments = window.fb.subscribeTreatments(items => {
+    if (!state.adminLoggedIn) return;
+    state.treatments = items;
+    if (state.screen === "admin-panel" && state.adminTab === "treatments") render();
+  });
 
   /* Yönetici girişinde halka açık veri otomatik yayınlanır.
      Böylece ürün/doktor/fiyat bilgisi public/klinik dokümanına düşer ve
@@ -798,7 +806,7 @@ function startAdminSubscriptions() {
         if (data.accounting) state.accounting = data.accounting;
         if (data.treatmentPrices) state.treatmentPrices = data.treatmentPrices;
         if (data.autoExpenses) state.autoExpenses = data.autoExpenses;
-        if (data.treatments) state.treatments = data.treatments;
+        // Tedavi listesi Firestore treatments koleksiyonu aboneliğinden gelir.
         if (data.personnel) { state.personnel = data.personnel; localStorage.setItem("nurdis_personnel", JSON.stringify(state.personnel)); }
         if (data.sgkSettings) { state.sgkSettings = data.sgkSettings; localStorage.setItem("nurdis_sgk_settings", JSON.stringify(state.sgkSettings)); }
         if (data.demirbaslar) { state.demirbaslar = data.demirbaslar; localStorage.setItem("nurdis_demirbaslar", JSON.stringify(state.demirbaslar)); }
@@ -833,6 +841,7 @@ function startAdminSubscriptions() {
 }
 
 function stopAdminSubscriptions() {
+  if (_unsubAdminTreatments) { _unsubAdminTreatments(); _unsubAdminTreatments = null; }
   if (unsubAppointments) { unsubAppointments(); unsubAppointments = null; }
   if (unsubOrders) { unsubOrders(); unsubOrders = null; }
   state.appointments = []; state.orders = [];

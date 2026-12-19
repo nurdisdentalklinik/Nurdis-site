@@ -3168,6 +3168,7 @@ function renderAdminPanel() {
     { id: "social", label: "📱 Sosyal Medya", count: 0 },
     { id: "reviews", label: "⭐ Yorumlar", count: state.reviews.length },
     { id: "treatments", label: "🦷 Tedaviler", count: state.treatments.length },
+    { id: "treatment-prices", label: "💲 Tedavi Fiyatları", count: 0 },
     { id: "tips", label: "💡 İpuçları", count: state.healthTips.length },
     { id: "announcements", label: "📢 Duyurular", count: state.announcements.length },
     { id: "portal", label: "🏥 Hasta Portalı", count: (state.patientNotes || []).filter(n => !n.doktorYanit).length + (state.patientFiles || []).filter(f => !f.doktorGordu).length },
@@ -3277,7 +3278,7 @@ function renderAdminPanel() {
     `;
   }
 
-  if (state.adminTab === "treatments") {
+  if (state.adminTab === "treatments" || state.adminTab === "treatment-prices") {
     // Tedavi fiyat listesi
     const priceList = state.treatmentPrices || {};
     const defaultPrices = {
@@ -3298,7 +3299,7 @@ function renderAdminPanel() {
             ${t.amount ? `<p style="font-size:12px;font-weight:700;color:#2E7D32;margin:4px 0 0;">💰 ₺${parseFloat(t.amount).toLocaleString('tr-TR')} ${t.invoiceNo ? "· F: " + escapeHtml(t.invoiceNo) : ""}</p>` : ""}
             ${receteOzetHTML(t)}
           </div>
-          <button data-action="delete-treatment" data-id="${t.id}" style="background:#FFEBEE;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11px;color:#C62828;">🗑️</button>
+          <div style="display:flex;gap:5px;"><button data-action="edit-treatment" data-id="${escapeAttr(t.id)}" style="background:#E3F2FD;border:0;border-radius:6px;padding:6px;cursor:pointer;">✏️ Güncelle</button><button data-action="delete-treatment" data-id="${escapeAttr(t.id)}" style="background:#FFEBEE;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11px;color:#C62828;">🗑️</button></div>
         </div>
       </div>
     `).join("") || '<p class="footnote">Henüz tedavi kaydı yok.</p>';
@@ -3308,19 +3309,21 @@ function renderAdminPanel() {
     const autoExpenses = state.autoExpenses || { kira:50000, elektrik:3000, su:1500, dogalgaz:2000, sgk:8000, vergi:5000 };
 
     tabContent = `
+      ${state.adminTab === "treatment-prices" ? `
       <!-- Tedavi Fiyat Listesi -->
       <div class="card p4 mb3">
         <p style="font-size:14px;font-weight:700;margin:0 0 10px;">💲 Tedavi Fiyat Listesi</p>
-        <p style="font-size:11px;color:var(--muted);margin:0 0 10px;">Her tedavi için fiyat belirleyin. Tedavi kaydedildiğinde otomatik faturalanır.</p>
+        <p style="font-size:11px;color:var(--muted);margin:0 0 10px;">Fiyatları düzenleyip kaydedin. Yeni fiyatlar yalnızca sonraki tedavi kayıtlarında kullanılır.</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
           ${Object.entries(allPrices).map(([name, price]) => `
             <div style="display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--line);">
-              <span style="font-size:11px;flex:1;">${name}</span>
-              <input class="input" style="width:80px;padding:4px 6px;font-size:11px;text-align:right;" type="number" value="${price}" data-price-name="${name}" data-action-blur="update-price" />
+              <span style="font-size:11px;flex:1;">${escapeHtml(name)}</span>
+              <input class="input" min="0" step="0.01" style="width:80px;padding:4px 6px;font-size:11px;text-align:right;" type="number" value="${Number(price)}" data-price-name="${escapeAttr(name)}" />
               <span style="font-size:10px;color:var(--muted);">₺</span>
             </div>
           `).join("")}
         </div>
+        <button class="btn-primary" data-action="save-treatment-prices" style="margin-top:10px;">💾 Fiyatları Güncelle</button>
         <div style="display:flex;gap:6px;margin-top:10px;">
           <input class="input" id="new-price-name" placeholder="Yeni tedavi adı" style="flex:1;font-size:11px;" />
           <input class="input" id="new-price-amount" type="number" placeholder="Fiyat" style="width:80px;font-size:11px;" />
@@ -3328,14 +3331,15 @@ function renderAdminPanel() {
         </div>
       </div>
 
+      ` : `
       <!-- Tedavi Kaydet (Hasta + Otomatik Fatura) -->
       <div class="card p4 mb3" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border:1px solid #A5D6A7;">
         <p style="font-size:14px;font-weight:700;margin:0 0 10px;color:#1B5E20;">🦷 Hasta Tedavi Kaydet</p>
-        <p style="font-size:11px;color:#2E7D32;margin:0 0 10px;">Tedavi seçildiğinde otomatik fiyatlandırma + fatura + muhasebe kaydı yapılır.</p>
+        <p style="font-size:11px;color:#2E7D32;margin:0 0 10px;">Seçilen tedavinin güncel fiyatı kullanılır. Resmî e-fatura ayrıca düzenlenmelidir.</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <input class="input" id="tr-user" placeholder="Hasta adı" list="tr-hasta-listesi" />
           <select class="input" id="tr-name">
-            ${Object.entries(allPrices).map(([name, price]) => `<option value="${name}" data-price="${price}">${name} — ₺${price.toLocaleString('tr-TR')}</option>`).join("")}
+            ${Object.entries(allPrices).map(([name, price]) => `<option value="${escapeAttr(name)}" data-price="${Number(price)}">${escapeHtml(name)} — ₺${Number(price).toLocaleString('tr-TR')}</option>`).join("")}
           </select>
         </div>
         <datalist id="tr-hasta-listesi">
@@ -3355,7 +3359,7 @@ function renderAdminPanel() {
           </select>
         </div>
         <input class="input" id="tr-notes" placeholder="Not (isteğe bağlı)" style="margin-top:8px;font-size:11px;" />
-        <button class="btn-primary" style="margin-top:10px;background:linear-gradient(135deg,#2E7D32,#43A047);" data-action="add-treatment">🦷 Tedavi Kaydet & Fatura Kes</button>
+        <button class="btn-primary" style="margin-top:10px;background:linear-gradient(135deg,#2E7D32,#43A047);" data-action="add-treatment">🦷 Tedavi Kaydet ve Muhasebeye Ekle</button>
       </div>
 
       <!-- 💊 REÇETE — tedaviyle birlikte kaydedilir, hasta portalında görünür -->
@@ -3369,6 +3373,7 @@ function renderAdminPanel() {
         </div>
         ${treatmentRows}
       </div>
+      `}
     `;
   }
   if (state.adminTab === "tips") {
