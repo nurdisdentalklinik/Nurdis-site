@@ -129,21 +129,38 @@ function hdDisler(secili) {
   <label style="font-size:12px;display:flex;align-items:center;gap:7px;margin:8px 0;"><input type="checkbox" id="hd-tumagiz" ${tum?'checked':''}/> Tüm ağzı seç</label>
   <p id="hd-dis-ozet" aria-live="polite" style="font-size:11px;font-weight:700;color:#1b5e20;margin:4px 0 10px;">${ozet}</p>`;
 }
+// Hasta formu simgeleri yerel SVG'dir; harici kaynak veya hasta verisi içermez.
+function hdAlanSimge(tip) {
+  const c={
+    kisi:'<circle cx="12" cy="8" r="3.3"/><path d="M5.5 19c.3-3.4 2.6-5.3 6.5-5.3s6.2 1.9 6.5 5.3"/>',
+    kimlik:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.8"/><path d="M5.9 15c.3-1.7 1.2-2.5 2.6-2.5s2.3.8 2.6 2.5M14 9h4M14 12h4M14 15h3"/>',
+    tarih:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 13h2M14 13h2M8 16.5h2"/>',
+    cinsiyet:'<circle cx="9" cy="10" r="4"/><path d="M9 14v6M6 17h6M15 9l4-4M16 5h3v3"/>',
+    meslek:'<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5h6v2.5M3.5 12.5c5 2.1 12 2.1 17 0M11 13h2"/>',
+    telefon:'<path d="M7 4.5 5 6c-.7.5-.9 1.5-.5 2.5 2.2 5.3 5.7 8.8 11 11 .9.4 2 .2 2.5-.5l1.5-2-4-3-1.5 1.5a12.4 12.4 0 0 1-5.5-5.5L10 8.5l-3-4Z"/>',
+    eposta:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m5 7 7 5.5L19 7"/>',
+    fotograf:'<path d="M5 7h3l1.4-2h5.2L16 7h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/>',
+    kaydet:'<path d="M5 4.5h12l2 2V20H5V4.5Z"/><path d="M8 4.5v5h8v-5M8 20v-6h8v6"/>'
+  };
+  return '<svg class="hd-alan-ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(c[tip]||c.kisi)+'</svg>';
+}
 function hdHastaForm(p) {
   const v = k => _hdAttr(p?.[k] || '');
-  return `<div class="card p4 mb3"><h3>${p?'Hasta Bilgilerini Güncelle':'Yeni Hasta Kaydı'}</h3>
-  <p class="footnote">Bu bilgiler yalnızca yönetici dosyasında tutulur. Mevcut hasta hesaplarıyla otomatik eşleştirilmez.</p>
-  <label>Ad</label><input class="input" id="hd-ad" value="${v('ad')}" />
-  <label>Soyad</label><input class="input" id="hd-soyad" value="${v('soyad')}" />
-  <label>TC kimlik numarası (isteğe bağlı)</label><input class="input" id="hd-tc" inputmode="numeric" maxlength="11" value="${v('tc')}" />
-  <label>Doğum tarihi</label><input class="input" id="hd-dogum" type="date" value="${v('dogum')}" />
-  <label>Cinsiyet</label><select class="input" id="hd-cinsiyet">${['Belirtilmedi','Kadın','Erkek','Diğer'].map(x=>`<option ${x===(p?.cinsiyet||'Belirtilmedi')?'selected':''}>${x}</option>`).join('')}</select>
-  <label>Meslek</label><input class="input" id="hd-meslek" value="${v('meslek')}" />
-  <label>Telefon</label><input class="input" id="hd-telefon" type="tel" value="${v('telefon')}" />
-  <label>E-posta</label><input class="input" id="hd-eposta" type="email" value="${v('eposta')}" />
-  <label>Fotoğraf (isteğe bağlı)</label><input class="input" id="hd-foto" type="file" accept="image/jpeg,image/png,image/webp" />
-  <button class="btn-primary" data-action="hd-hasta-kaydet">💾 Hasta Kaydet</button><button class="btn-primary" style="margin-top:5px;background:#607D8B;" data-action="hd-iptal">Vazgeç</button></div>`;
+  const etiket=(id,tip,yazi)=>`<label class="hd-alan-etiket" for="${id}"><span class="hd-ikon-kutu">${hdAlanSimge(tip)}</span><span>${yazi}</span></label>`;
+  return `<div class="card p4 mb3 hd-hasta-form"><div class="hd-form-baslik"><span class="hd-form-amblem">${hdAlanSimge('kimlik')}</span><div><span class="hd-form-ustyazi">HASTA DOSYASI</span><h3>${p?'Hasta Bilgilerini Güncelle':'Yeni Hasta Kaydı'}</h3></div></div>
+  <p class="footnote hd-form-bilgi">Bu bilgiler yalnızca yönetici dosyasında tutulur. Mevcut hasta hesaplarıyla otomatik eşleştirilmez.</p>
+  ${etiket('hd-ad','kisi','Ad')}<input class="input" id="hd-ad" value="${v('ad')}" />
+  ${etiket('hd-soyad','kisi','Soyad')}<input class="input" id="hd-soyad" value="${v('soyad')}" />
+  ${etiket('hd-tc','kimlik','TC kimlik numarası (isteğe bağlı)')}<input class="input" id="hd-tc" inputmode="numeric" maxlength="11" value="${v('tc')}" />
+  ${etiket('hd-dogum','tarih','Doğum tarihi')}<input class="input" id="hd-dogum" type="date" value="${v('dogum')}" />
+  ${etiket('hd-cinsiyet','cinsiyet','Cinsiyet')}<select class="input" id="hd-cinsiyet">${['Belirtilmedi','Kadın','Erkek','Diğer'].map(x=>`<option ${x===(p?.cinsiyet||'Belirtilmedi')?'selected':''}>${x}</option>`).join('')}</select>
+  ${etiket('hd-meslek','meslek','Meslek')}<input class="input" id="hd-meslek" value="${v('meslek')}" />
+  ${etiket('hd-telefon','telefon','Telefon')}<input class="input" id="hd-telefon" type="tel" value="${v('telefon')}" />
+  ${etiket('hd-eposta','eposta','E-posta')}<input class="input" id="hd-eposta" type="email" value="${v('eposta')}" />
+  ${etiket('hd-foto','fotograf','Fotoğraf (isteğe bağlı)')}<input class="input" id="hd-foto" type="file" accept="image/jpeg,image/png,image/webp" />
+  <button class="btn-primary hd-kaydet" data-action="hd-hasta-kaydet">${hdAlanSimge('kaydet')} Hasta Kaydet</button><button class="btn-primary hd-vazgec" data-action="hd-iptal">Vazgeç</button></div>`;
 }
+
 function renderHastaDosyalari() {
   if (!state.adminLoggedIn || !window.fb?.getCurrentUser?.()?.isAdmin) return '<p>Yönetici girişi gerekli.</p>';
   hdBaslat();
