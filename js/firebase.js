@@ -481,6 +481,13 @@ function wireFirebase() {
 
   window.fb.onAuthChange((user) => {
     state.user = user;
+    if (user && typeof gvOturumuGeriYukle === "function" && gvOturumuGeriYukle(user)) {
+      startAdminSubscriptions();
+    } else if (state.adminLoggedIn && (!user || !user.isAdmin)) {
+      state.adminLoggedIn = false;
+      try { sessionStorage.removeItem("nurdis_admin_sekme_v116"); } catch (e) {}
+      try { stopAdminSubscriptions(); } catch (e) {}
+    }
     /* Müşteri giriş/çıkış yaptığında kendi sipariş akışını bağla veya kes */
     try {
       if (user && user.uid) { if (typeof musteriSiparisAbone === "function") musteriSiparisAbone(); }

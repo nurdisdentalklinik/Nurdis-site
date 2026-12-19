@@ -4,7 +4,7 @@
    Sektör standardı (OWASP ASVS v3/v7, HIPAA/KVKK teknik tedbirleri)
    temel alınarak hazırlandı. Statik bir PWA'da uygulanabilen kontroller:
 
-    1. Yönetici oturum zaman aşımı (boşta 20 dk + mutlak 8 saat)
+    1. Yönetici oturum zaman aşımı (1 saat hareketsizlik)
     2. Oturum parmak izi (başka cihazdan devralma tespiti)
     3. Giriş denemesi sınırı (5 hatalı deneme → kademeli kilit)
     4. Denetim kaydı (kim, ne zaman, ne yaptı) — yerel + bulut
@@ -14,8 +14,7 @@
    ===================================================================== */
 
 const GV = {
-  BOSTA_DK: 20,          // boşta kalma süresi (dakika)
-  MUTLAK_SAAT: 8,        // toplam oturum ömrü (saat)
+  BOSTA_DK: 60,          // boşta kalma süresi (dakika)
   DENEME_LIMIT: 5,       // kaç hatalı denemeden sonra kilit
   KILIT_DK: 15,          // kilit süresi (dakika)
   UYARI_SN: 60,          // kapanmadan kaç saniye önce uyarı
@@ -31,75 +30,109 @@ let _gvGirisZamani = 0;
 let _gvSayacZaman = null;
 let _gvUyariGosterildi = false;
 
-function gvOturumBaslat() {
-  _gvSonAktivite = Date.now();
-  _gvGirisZamani = Date.now();
-  _gvUyariGosterildi = false;
-
+// Yalnız bu sekmenin oturumu: parola veya Firebase jetonu saklanmaz.
+// sessionStorage, sayfa yenilemelerinde korunur; tarayıcı/sekme kapatma
+// davranışı tarayıcının oturum geri yükleme ayarlarına bağlıdır.
+const GV_SEKME = "nurdis_admin_sekme_v116";
+const GV_ORTAK_AKTIVITE = "nurdis_admin_aktivite_v116";
+function gvOrtakAktivite(uid) {
   try {
-    localStorage.setItem("nurdis_gv_oturum", JSON.stringify({
-      baslangic: _gvGirisZamani,
-      parmak: gvParmakIzi()
-    }));
-  } catch (e) {}
-
+    const k = JSON.parse(localStorage.getItem(GV_ORTAK_AKTIVITE) || "null");
+    return k && k.uid === uid && Number.isFinite(k.zaman) && k.zaman <= Date.now() + 60000 ? k.zaman : 0;
+  } catch (e) { return 0; }
+}
+function gvOrtakAktiviteYaz(uid, zaman) {
+  try { localStorage.setItem(GV_ORTAK_AKTIVITE, JSON.stringify({ uid, zaman })); } catch (e) {}
+}
+function gvSekmeOku() {
+  try { return JSON.parse(sessionStorage.getItem(GV_SEKME) || "null"); }
+  catch (e) { return null; }
+}
+function gvSekmeYaz(uid, baslangic, sonAktivite) {
+  try { sessionStorage.setItem(GV_SEKME, JSON.stringify({ uid, baslangic, sonAktivite })); }
+  catch (e) { /* Tarayıcı depolaması kapalıysa yalnızca mevcut sayfada çalışır. */ }
+}
+function gvOturumBaslat() {
+  const user = window.fb && window.fb.getCurrentUser && window.fb.getCurrentUser();
+  _gvSonAktivite = Date.now();
+  _gvGirisZamani = _gvSonAktivite;
+  _gvUyariGosterildi = false;
+  if (user && user.isAdmin && user.uid) {
+    gvSekmeYaz(user.uid, _gvGirisZamani, _gvSonAktivite);
+    gvOrtakAktiviteYaz(user.uid, _gvSonAktivite);
+  }
+  try { localStorage.setItem("nurdis_gv_oturum", JSON.stringify({ baslangic: _gvGirisZamani })); } catch (e) {}
   gvDenetim("oturum-basladi", "Yönetici oturumu açıldı");
   gvSayaciBaslat();
 }
-
+function gvOturumuGeriYukle(user) {
+  if (state.adminLoggedIn || !user || !user.isAdmin || !user.uid) return false;
+  const k = gvSekmeOku(), simdi = Date.now();
+  if (k && k.uid === user.uid && Number.isFinite(k.sonAktivite)) k.sonAktivite = Math.max(k.sonAktivite, gvOrtakAktivite(user.uid));
+  if (!k || k.uid !== user.uid || !Number.isFinite(k.sonAktivite) ||
+      k.sonAktivite > simdi + 60000 || simdi - k.sonAktivite >= GV.BOSTA_DK * 60000) {
+    try { sessionStorage.removeItem(GV_SEKME); } catch (e) {}
+    if (k && k.uid === user.uid && Number.isFinite(k.sonAktivite) && simdi - k.sonAktivite >= GV.BOSTA_DK * 60000) {
+      try { if (window.fb && window.fb.signOutNow) Promise.resolve(window.fb.signOutNow()).catch(() => {}); } catch (e) {}
+    }
+    return false;
+  }
+  _gvGirisZamani = k.baslangic || k.sonAktivite;
+  _gvSonAktivite = k.sonAktivite;
+  _gvUyariGosterildi = false;
+  state.adminLoggedIn = true;
+  state.adminError = "";
+  gvSayaciBaslat();
+  return true;
+}
+function gvOturumGecerliMi() {
+  if (!state.adminLoggedIn) return false;
+  const user = window.fb && window.fb.getCurrentUser && window.fb.getCurrentUser();
+  if (!user || !user.isAdmin) return false;
+  const ortak = gvOrtakAktivite(user.uid);
+  if (ortak > _gvSonAktivite) {
+    _gvSonAktivite = ortak;
+    gvSekmeYaz(user.uid, _gvGirisZamani, _gvSonAktivite);
+  }
+  if (Date.now() - _gvSonAktivite >= GV.BOSTA_DK * 60000 || Date.now() < _gvSonAktivite - 60000) {
+    gvOturumBitir("bosta"); return false;
+  }
+  return true;
+}
 function gvOturumBitir(sebep) {
   const vardi = !!state.adminLoggedIn;
   state.adminLoggedIn = false;
-  try { localStorage.removeItem("nurdis_admin_logged_in"); localStorage.removeItem("nurdis_gv_oturum"); } catch (e) {}
+  try { sessionStorage.removeItem(GV_SEKME); localStorage.removeItem("nurdis_admin_logged_in"); localStorage.removeItem("nurdis_gv_oturum"); localStorage.removeItem(GV_ORTAK_AKTIVITE); } catch (e) {}
   if (_gvSayacZaman) { clearInterval(_gvSayacZaman); _gvSayacZaman = null; }
-  if (window.fb && window.fb.signOutNow) { try { window.fb.signOutNow(); } catch (e) {} }
+  try { if (typeof stopAdminSubscriptions === "function") stopAdminSubscriptions(); } catch (e) {}
+  if (window.fb && window.fb.signOutNow) { try { Promise.resolve(window.fb.signOutNow()).catch(() => {}); } catch (e) {} }
   gvDenetim("oturum-kapandi", sebep || "Çıkış");
-
   if (vardi) {
     state.screen = "admin-login";
-    state.adminError = sebep === "bosta"
-      ? "Güvenlik: 20 dakika işlem yapılmadığı için oturum kapatıldı."
-      : sebep === "sure"
-      ? "Güvenlik: 8 saatlik oturum süresi doldu, tekrar giriş yapın."
-      : sebep === "cihaz"
-      ? "Güvenlik: Bu oturum başka bir cihazda açılmış. Güvenlik için kapatıldı."
-      : "";
+    state.adminError = sebep === "bosta" ? "Güvenlik: 1 saat işlem yapılmadığı için oturum kapatıldı." : "";
   }
   try { render(); } catch (e) {}
 }
-
 function gvAktiviteYenile() {
-  if (!state.adminLoggedIn) return;
+  if (!gvOturumGecerliMi()) return false;
   _gvSonAktivite = Date.now();
   _gvUyariGosterildi = false;
+  const user = window.fb.getCurrentUser();
+  gvSekmeYaz(user.uid, _gvGirisZamani, _gvSonAktivite);
+  gvOrtakAktiviteYaz(user.uid, _gvSonAktivite);
+  return true;
 }
-
 function gvSayaciBaslat() {
   if (_gvSayacZaman) clearInterval(_gvSayacZaman);
   _gvSayacZaman = setInterval(() => {
     if (!state.adminLoggedIn) { clearInterval(_gvSayacZaman); _gvSayacZaman = null; return; }
-
-    const bosta = (Date.now() - _gvSonAktivite) / 60000;
-    const toplam = (Date.now() - _gvGirisZamani) / 3600000;
-
-    // Mutlak süre
-    if (toplam >= GV.MUTLAK_SAAT) { gvOturumBitir("sure"); return; }
-
-    // Başka cihazdan devralma
-    if (gvParmakIziDegisti()) { gvOturumBitir("cihaz"); return; }
-
-    // Boşta uyarı
-    const kalanSn = (GV.BOSTA_DK - bosta) * 60;
+    if (!gvOturumGecerliMi()) return;
+    const kalanSn = (GV.BOSTA_DK - (Date.now() - _gvSonAktivite) / 60000) * 60;
     if (kalanSn <= GV.UYARI_SN && kalanSn > 0 && !_gvUyariGosterildi) {
       _gvUyariGosterildi = true;
-      try {
-        showNotif("⏰ Oturum kapanıyor", "1 dakika içinde işlem yapmazsanız güvenlik için çıkış yapılacak.");
-      } catch (e) {}
+      try { showNotif("⏰ Oturum kapanıyor", "1 dakika içinde işlem yapmazsanız güvenlik için çıkış yapılacak."); } catch (e) {}
     }
-
-    // Boşta süre doldu
-    if (bosta >= GV.BOSTA_DK) { gvOturumBitir("bosta"); }
-  }, 30000);   // 30 saniyede bir kontrol
+  }, 30000);
 }
 
 /* ------------------------------------------------------------------ */
@@ -238,23 +271,26 @@ function gvEskiKayitlar(liste, tarihAlani, gun) {
 /*  7. OLAY BAĞLAMA                                                   */
 /* ------------------------------------------------------------------ */
 
-/* Kullanıcı etkinliği → oturum sayacı sıfırlanır */
+/* Zaman aşımı, yeni etkinlik kaydedilmeden önce kontrol edilir. */
 ["click", "keydown", "touchstart", "scroll"].forEach(ev => {
-  document.addEventListener(ev, () => { if (state.adminLoggedIn) gvAktiviteYenile(); }, { passive: true });
+  document.addEventListener(ev, (event) => {
+    if (!state.adminLoggedIn) return;
+    if (!gvAktiviteYenile() && (ev === "click" || ev === "keydown" || ev === "touchstart")) {
+      if (event.cancelable) event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, { capture: true, passive: ev === "scroll" });
 });
-
-/* Sayfa tekrar görünür olduğunda süre kontrolü */
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && state.adminLoggedIn) {
-    const bosta = (Date.now() - _gvSonAktivite) / 60000;
-    if (bosta >= GV.BOSTA_DK) gvOturumBitir("bosta");
-  }
+  if (!document.hidden && state.adminLoggedIn) gvOturumGecerliMi();
 });
 
 /* Sekmeler arası çıkış senkronu: bir sekmede çıkış yapılırsa diğerleri de kapanır */
 window.addEventListener("storage", (e) => {
   if (e.key === "nurdis_admin_logged_in" && e.newValue === null && state.adminLoggedIn) {
     state.adminLoggedIn = false;
+    try { sessionStorage.removeItem(GV_SEKME); } catch (err) {}
+    try { if (typeof stopAdminSubscriptions === "function") stopAdminSubscriptions(); } catch (err) {}
     state.screen = "admin-login";
     state.adminError = "Güvenlik: oturum başka bir sekmede kapatıldı.";
     try { render(); } catch (err) {}

@@ -13,7 +13,7 @@ import {
   sendPasswordResetEmail, onAuthStateChanged, deleteUser,
   signInWithRedirect, getRedirectResult,
   getMultiFactorResolver, TotpMultiFactorGenerator,
-  PhoneAuthProvider, PhoneMultiFactorGenerator
+  PhoneAuthProvider, PhoneMultiFactorGenerator, setPersistence, browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp,
@@ -232,6 +232,9 @@ async function _googleGirisDene() {
 
 async function adminGoogleSignIn() {
   try {
+    // Yönetici oturumu mümkünse yalnızca açık sekme/tarayıcı oturumunda kalır.
+    await setPersistence(auth, browserSessionPersistence);
+    try { sessionStorage.removeItem("nurdis_admin_sekme_v116"); } catch (e) {}
     const sonuc = await _googleGirisDene();
     if (sonuc.tip === "redirect") return { ok: false, redirect: true, error: "" };
     if (sonuc.tip === "hata") return { ok: false, error: sonuc.error };

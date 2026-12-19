@@ -74,6 +74,9 @@ function render() {
   stopCameraHardware();
   const screenEl = document.getElementById("screen");
   let target = state.screen;
+  if (target === "admin-login" && state.adminLoggedIn && typeof gvOturumGecerliMi === "function" && gvOturumGecerliMi()) {
+    target = state.screen = "admin-panel";
+  }
   if (target === "store" && state.checkoutStatus === "form") target = "store"; // checkout handled inside renderStore
   const fn = SCREEN_MAP[target] || renderHome;
   screenEl.innerHTML = fn();
