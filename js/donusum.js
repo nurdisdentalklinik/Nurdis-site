@@ -31,7 +31,7 @@ const WORKER_ADRES = "https://nurdis-worker.nurdisdentalklinik.workers.dev";
    panelinden guncellenebilir), yoksa varsayilan. */
 function yorumPuani() {
   if (state.googlePuan && state.googlePuan.puan) return state.googlePuan;
-  return { puan: 4.9, adet: 127, platform: "Google" };
+  return { puan: 0, adet: 0, platform: "Google" };
 }
 
 /* WhatsApp linki — otomatik karsilama mesaji ile
@@ -73,22 +73,8 @@ function ucretsizRandevuButonuHTML(opts) {
 /* ---------------- 4) GOOGLE YORUM PUANI ROZETI ---------------- */
 
 function yorumRozetiHTML() {
-  const y = yorumPuani();
-  const yildizlar = "★".repeat(Math.round(y.puan)) + "☆".repeat(5 - Math.round(y.puan));
-  return `
-  <button data-action="goto" data-screen="reviews"
-    style="display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.96);border:none;
-    border-radius:13px;padding:10px 14px;font-family:inherit;cursor:pointer;
-    box-shadow:0 3px 14px rgba(0,0,0,.16);text-align:left;">
-    <span style="display:flex;flex-direction:column;line-height:1.1;">
-      <span style="font-size:17px;font-weight:800;color:#0B6E86;">${y.puan.toFixed(1).replace(".", ",")}</span>
-      <span style="font-size:9.5px;color:#FFB300;letter-spacing:.5px;">${yildizlar}</span>
-    </span>
-    <span style="border-left:1px solid #E0E0E0;padding-left:9px;line-height:1.25;">
-      <span style="display:block;font-size:10.5px;font-weight:800;color:#333;">${y.adet} yorum</span>
-      <span style="display:block;font-size:8.5px;color:#888;">${y.platform} değerlendirmesi</span>
-    </span>
-  </button>`;
+  // Harici kaynak doğrulanmadığı sürece puan veya yorum adedi uydurulmaz.
+  return `<button data-action="goto" data-screen="reviews" style="display:flex;align-items:center;gap:9px;background:#dcefe8;border:1px solid #a8cdb9;border-radius:13px;padding:10px 14px;font-family:inherit;cursor:pointer;color:#194b40;font-weight:700;">⭐ Yorumları görüntüle</button>`;
 }
 
 /* ---------------- 2) CANLI ZIYARETCI SAYACI ----------------
@@ -462,7 +448,7 @@ function googlePuanAyariHTML() {
   return `
   <div class="card p4 mb3">
     <p style="font-size:13px;font-weight:700;margin:0 0 4px;">⭐ Google Yorum Puanı</p>
-    <p class="footnote" style="margin:0 0 10px;">Ana sayfada gösterilir. Gerçek puanınızı girin.</p>
+    <p class="footnote" style="margin:0 0 10px;">Puan ve yorum sayısı, doğrulanmış bir kaynak bağlanana kadar ana sayfada gösterilmez.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div class="field" style="margin:0;">
         <label style="font-size:10.5px;">Puan (0-5)</label>
@@ -491,7 +477,7 @@ function donusumAction(el, action) {
     if (window.fb && state.fbReady && window.fb.savePublicData) {
       window.fb.savePublicData({ googlePuan: state.googlePuan }).catch(function () {});
     }
-    if (typeof showNotif === "function") showNotif("⭐ Kaydedildi", "Google puanı ana sayfaya yansıtıldı.");
+    if (typeof showNotif === "function") showNotif("⭐ Kaydedildi", "Puan kaydedildi; doğrulama kaynağı bağlanana kadar gösterilmez.");
     render();
     return true;
   }

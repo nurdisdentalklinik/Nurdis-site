@@ -159,7 +159,7 @@ window.addEventListener("hashchange", () => {
 
 function refreshDisabled() {
   const map = {
-    "submit-booking": () => !(state.bookingForm.date && state.bookingForm.time && state.bookingForm.name && state.bookingForm.phone && state.bookingForm.kvkk),
+    "submit-booking": () => !(state.bookingForm.date && state.bookingForm.time && state.bookingForm.name && state.bookingForm.phone),
     "submit-contact": () => !(state.contactForm.name && state.contactForm.msg),
     "submit-review": () => !(state.reviewForm.name && state.reviewForm.text),
     "submit-order": () => !(state.checkoutForm.name && state.checkoutForm.phone && state.checkoutForm.address),
@@ -174,11 +174,12 @@ function bindFieldEvents() {
   const $ = id => document.getElementById(id);
   /* smile scale slider kaldırıldı */
   if (state.screen === "booking") {
-    const d=$("f-date"), n=$("f-name"), p=$("f-phone"), k=$("f-kvkk");
+    const d=$("f-date"), n=$("f-name"), p=$("f-phone"), k=$("f-kvkk"), not=$("f-note");
     if (d) d.onchange = e => { state.bookingForm.date = e.target.value; state.bookingStatus="idle"; render(); };
     if (n) n.oninput = e => { state.bookingForm.name = e.target.value; refreshDisabled(); };
     if (p) p.oninput = e => { state.bookingForm.phone = e.target.value; refreshDisabled(); };
     if (k) k.onchange = e => { state.bookingForm.kvkk = e.target.checked; render(); };
+    if (not) not.oninput = e => { state.bookingForm.note = e.target.value; };
   }
   if (state.screen === "contact") {
     const n=$("c-name"), p=$("c-phone"), m=$("c-msg");
@@ -388,6 +389,15 @@ document.addEventListener("change", (e) => {
     return;
   }
 
+  if (tur === "rv-zaman-saat" || tur === "rv-zaman-dakika") {
+    const saat=tur==='rv-zaman-saat'?el.value:(state.rvSaatGrup==null?'':String(state.rvSaatGrup).padStart(2,'0'));
+    const dakika=tur==='rv-zaman-dakika'?el.value:(state.rvDakika==null?'':String(state.rvDakika));
+    const saatGecerli=/^(?:[01]\d|2[0-3])$/.test(saat), dakikaGecerli=/^(?:00|15|30|45)$/.test(dakika);
+    state.rvSaatGrup=saatGecerli?Number(saat):null;state.rvDakika=dakikaGecerli?dakika:null;
+    state.bookingForm.time=saatGecerli && dakikaGecerli?saat+':'+dakika:'';
+    state.bookingStatus='idle';render();return;
+  }
+
   if (tur === "set-booking-doctor") {
     if (!state.bookingForm) state.bookingForm = {};
     state.bookingForm.doctor = el.value;
@@ -559,7 +569,6 @@ document.addEventListener("click", async (e) => {
     if (!(f.date && f.time && f.name && f.phone)) return;
     // Bot tuzağı: görünmez alan doldurulmuşsa sessizce durdur
     if (typeof gvTuzakDolu === "function" && gvTuzakDolu()) return;
-    if (!f.kvkk) { alert("Devam etmek için KVKK aydınlatma metnini onaylamanız gerekir."); return; }
 
     const booker = state.user || guestUser();
     const note = document.getElementById("f-note")?.value?.trim() || "";
@@ -579,8 +588,8 @@ document.addEventListener("click", async (e) => {
       note, service: "Muayene",
       doctor: f.doctor || "",
       status: "bekliyor",
-      kvkkOnay: true,
-      kvkkTarih: new Date().toISOString(),
+      kvkkOnay: !!f.kvkk,
+      kvkkTarih: f.kvkk ? new Date().toISOString() : null,
       uid: booker.uid,
       misafir: !state.user || state.user.isGuest,
       aileId: aileBilgi.uyeId ? aileBilgi.aileId : "",
@@ -633,6 +642,7 @@ document.addEventListener("click", async (e) => {
 
       state.bookingStatus = bulutOk ? "done" : "done_offline";
       state.bookingForm = { date: "", time: "", name: "", phone: "", note: "", kvkk: false, doctor: "" };
+      state.rvSaatGrup = null; state.rvDakika = null;
       state.bookingHastaId = "";
       playSound("success");
       render();

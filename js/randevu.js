@@ -163,26 +163,13 @@ function randevuMesaj(tip, r) {
 function renderBookingV2() {
   const f = state.bookingForm;
 
-  /* Saat seçimi: 24 saat, 15 dk aralık. Seçili saat grubu state'te tutulur. */
-  const seciliSaatGrubu = state.rvSaatGrup != null ? state.rvSaatGrup
-    : (f.time ? parseInt(f.time.split(":")[0]) : new Date().getHours());
-
-  const saatButonlari = Array.from({ length: 24 }, (_, h) => {
-    const aktif = h === seciliSaatGrubu;
-    const gece = h >= 22 || h < 7;
-    return `<button data-action="saat-grup" data-h="${h}" style="flex:0 0 auto;min-width:44px;padding:7px 4px;border-radius:9px;font-size:11px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;border:1px solid ${aktif ? (gece ? "#4527A0" : "#0B6E86") : "var(--line)"};background:${aktif ? (gece ? "#4527A0" : "#0B6E86") : (gece ? "#F3E5F5" : "rgba(255,255,255,.75)")};color:${aktif ? "#fff" : "var(--ink)"};cursor:pointer;">${String(h).padStart(2, "0")}</button>`;
-  }).join("");
-
-  const dakikaButonlari = saatDilimGrubu(seciliSaatGrubu).map(t => {
-    const aktif = f.time === t;
-    return `<div class="slot ${aktif ? "active" : ""}" data-action="pick-time" data-time="${t}" style="margin:0;">${t.split(":")[1]}</div>`;
-  }).join("");
-
-  const geceUyari = (seciliSaatGrubu >= 22 || seciliSaatGrubu < 7)
-    ? `<div class="card p3 mt2" style="background:#F3E5F5;border:1px solid #CE93D8;">
-         <p style="font-size:11px;color:#4527A0;margin:0;line-height:1.5;">🌙 <b>Gece / acil saat</b> — kliniğimiz acil durumlar için açıktır. Randevunuz öncelikli işleme alınacaktır.</p>
-       </div>`
-    : "";
+  // İki açık seçim: 00–23 saat ve 15 dakikalık dakika aralıkları.
+  const seciliSaatGrubu=state.rvSaatGrup != null ? String(state.rvSaatGrup).padStart(2,'0') : (f.time ? f.time.slice(0,2) : '');
+  const seciliDakika=state.rvDakika != null ? state.rvDakika : (f.time ? f.time.slice(3,5) : '');
+  const saatSecenekleri=Array.from({length:24},(_,h)=>{const x=String(h).padStart(2,'0');return `<option value="${x}" ${x===seciliSaatGrubu?'selected':''}>${x}</option>`;}).join('');
+  const dakikaSecenekleri=['00','15','30','45'].map(x=>`<option value="${x}" ${x===seciliDakika?'selected':''}>${x}</option>`).join('');
+  const geceUyari = seciliSaatGrubu!=='' && (Number(seciliSaatGrubu)>=22 || Number(seciliSaatGrubu)<7)
+    ? `<div class="card p3 mt2" style="background:#F3E5F5;border:1px solid #CE93D8;"><p style="font-size:11px;color:#4527A0;margin:0;line-height:1.5;">🌙 <b>Gece / acil saat</b> — Randevu talebiniz klinik tarafından değerlendirilecektir.</p></div>` : '';
 
   const canSubmit = f.date && f.time && f.name && f.phone;
 
@@ -214,10 +201,11 @@ function renderBookingV2() {
         <div class="field"><label>Tarih</label><input class="input" type="date" id="f-date" value="${escapeAttr(f.date)}" min="${accToday()}" /></div>
 
         <div class="field">
-          <label>Saat <span style="color:var(--muted);font-weight:400;">(24 saat açık · 15 dk aralık)</span></label>
-          <div style="display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;">${saatButonlari}</div>
-          <p style="font-size:9.5px;color:#888;margin:0 0 6px;">Saat seçin, ardından dakikayı seçin</p>
-          <div class="slot-grid" style="grid-template-columns:repeat(4,1fr);">${dakikaButonlari}</div>
+          <label>Randevu saati <span style="color:var(--muted);font-weight:400;">(15 dakika aralıklarla)</span></label>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+            <label for="rv-saat-sec" style="font-size:11px;">Saat<select class="input" id="rv-saat-sec" data-change="rv-zaman-saat"><option value="" ${seciliSaatGrubu===''?'selected':''}>Saat seçin</option>${saatSecenekleri}</select></label>
+            <label for="rv-dakika-sec" style="font-size:11px;">Dakika<select class="input" id="rv-dakika-sec" data-change="rv-zaman-dakika"><option value="" ${seciliDakika===''?'selected':''}>Dakika seçin</option>${dakikaSecenekleri}</select></label>
+          </div>
           ${f.time ? `<p style="font-size:12px;font-weight:700;color:${geceMi(f.time) ? "#4527A0" : "var(--teal)"};margin:8px 0 0;text-align:center;">Seçilen saat: ${escapeHtml(f.time)}${geceMi(f.time) ? " 🌙" : ""}</p>` : ""}
           ${geceUyari}
         </div>
@@ -240,7 +228,7 @@ function renderBookingV2() {
           <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
             <input type="checkbox" id="f-kvkk" ${f.kvkk ? "checked" : ""} style="margin-top:2px;flex-shrink:0;" />
             <span style="font-size:10.5px;color:#33691E;line-height:1.6;">
-              <b>Kişisel verilerimin işlenmesine onay veriyorum.</b><br/>
+              <b>Kişisel verilerimin işlenmesine açık rıza veriyorum (isteğe bağlı).</b><br/>
               Randevu ve tedavi amacıyla ad, telefon ve sağlık bilgilerimin
               <button type="button" data-action="goto" data-screen="kvkk" style="background:none;border:none;padding:0;color:#2E7D32;text-decoration:underline;font-size:10.5px;cursor:pointer;font-weight:700;">KVKK Aydınlatma Metni</button>
               kapsamında işlenmesini kabul ediyorum.
@@ -248,10 +236,9 @@ function renderBookingV2() {
           </label>
         </div>
 
-        <button class="btn-primary" data-action="submit-booking" ${!canSubmit || !f.kvkk || state.bookingStatus === "saving" ? "disabled" : ""}>
+        <button class="btn-primary" data-action="submit-booking" ${!canSubmit || state.bookingStatus === "saving" ? "disabled" : ""}>
           ${state.bookingStatus === "saving" ? "Kaydediliyor…" : "📅 Randevuyu Onayla"}
         </button>
-        ${canSubmit && !f.kvkk ? `<p style="font-size:10.5px;color:#C62828;text-align:center;margin:8px 0 0;">⚠️ Devam etmek için KVKK onayını işaretleyin</p>` : ""}
         ${statusHtml}
       </div>
 

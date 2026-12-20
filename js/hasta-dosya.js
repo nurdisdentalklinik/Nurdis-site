@@ -145,7 +145,7 @@ function hdHastaForm(p) {
   ${etiket('hd-soyad','kisi','Soyad')}<input class="input" id="hd-soyad" value="${v('soyad')}" />
   ${etiket('hd-tc','kimlik','TC kimlik numarası (isteğe bağlı)')}<input class="input" id="hd-tc" inputmode="numeric" maxlength="11" value="${v('tc')}" />
   ${etiket('hd-dogum','tarih','Doğum tarihi')}<input class="input" id="hd-dogum" type="date" value="${v('dogum')}" />
-  ${etiket('hd-cinsiyet','cinsiyet','Cinsiyet')}<select class="input" id="hd-cinsiyet">${['Belirtilmedi','Kadın','Erkek','Diğer'].map(x=>`<option ${x===(p?.cinsiyet||'Belirtilmedi')?'selected':''}>${x}</option>`).join('')}</select>
+  ${etiket('hd-cinsiyet','cinsiyet','Cinsiyet')}<select class="input" id="hd-cinsiyet"><option value="" disabled ${!['Kadın','Erkek'].includes(p?.cinsiyet)?'selected':''}>Seçiniz</option>${['Kadın','Erkek'].map(x=>`<option value="${x}" ${x===p?.cinsiyet?'selected':''}>${x}</option>`).join('')}</select>${p?.cinsiyet && !['Kadın','Erkek'].includes(p.cinsiyet)?'<p class="footnote">Önceki kayıt korunur; seçim yaparsanız güncellenir.</p>':''}
   ${etiket('hd-meslek','meslek','Meslek')}<input class="input" id="hd-meslek" value="${v('meslek')}" />
   ${etiket('hd-telefon','telefon','Telefon')}<input class="input" id="hd-telefon" type="tel" value="${v('telefon')}" />
   ${etiket('hd-eposta','eposta','E-posta')}<input class="input" id="hd-eposta" type="email" value="${v('eposta')}" />
@@ -249,7 +249,7 @@ function hastaDosyaAction(action, el) {
       if(tc && !/^\d{11}$/.test(tc))throw Error('TC numarası 11 rakam olmalıdır.');
       if(eposta && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta))throw Error('Geçerli bir e-posta girin.');
       const foto=await hdFotoOku(hdSeciliDosya('hd-foto'));
-      const data={ad,soyad,tc,dogum:val('hd-dogum'),cinsiyet:val('hd-cinsiyet'),meslek:val('hd-meslek'),telefon:val('hd-telefon'),eposta};if(foto)data.foto=foto;
+      const data={ad,soyad,tc,dogum:val('hd-dogum'),meslek:val('hd-meslek'),telefon:val('hd-telefon'),eposta};const cinsiyet=val('hd-cinsiyet');if(cinsiyet && !['Kadın','Erkek'].includes(cinsiyet))throw Error('Geçerli bir cinsiyet seçin.');if(cinsiyet)data.cinsiyet=cinsiyet;if(foto)data.foto=foto;
       if(hedefMod==='duzenle'){await window.fb.hdHastaGuncelle(hedefHasta,data);if(_hdHasta===hedefHasta)_hdMod='dosya';}
       else{const r=await window.fb.hdHastaEkle(data);_hdHasta=r.id;hdAc(r.id);}
       alert('Hasta dosyası kaydedildi.');render();return;
