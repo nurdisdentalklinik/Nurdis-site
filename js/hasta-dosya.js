@@ -181,7 +181,7 @@ function hdOzetHTML(p, olaylar) {
     if(o.tip==='tedavi_plani') {
       tpDogrula(o);
       const satirlar=o.kalemler.map(k=>`<tr><td>${_hdEscape(o.tarih||'')}</td><td>Plan: ${_hdEscape(k.islem)} — ${_hdEscape(tpKapsamAd(k))}</td><td>${hdPara(k.birimKurus)}</td></tr>`);
-      if(o.indirimKurus) satirlar.push(`<tr><td></td><td>Plan indirimi</td><td>−${hdPara(o.indirimKurus)}</td></tr>`);
+      if(Number.isSafeInteger(o.indirimKurus) && o.indirimKurus>0) satirlar.push(`<tr><td></td><td>Plan indirimi</td><td>−${hdPara(o.indirimKurus)}</td></tr>`);
       return satirlar;
     }
     return [];
