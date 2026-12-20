@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v128";
+const CACHE_VERSION = "v129";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
@@ -8,6 +8,7 @@ const ASSETS = [
   "./assets/hasta-simge/kisi.webp", "./assets/hasta-simge/kimlik.webp", "./assets/hasta-simge/tarih.webp",
   "./assets/hasta-simge/cinsiyet.webp", "./assets/hasta-simge/meslek.webp", "./assets/hasta-simge/telefon.webp",
   "./assets/hasta-simge/eposta.webp", "./assets/hasta-simge/fotograf.webp", "./assets/hasta-simge/kaydet.webp", "./assets/hasta-simge/dis.webp",
+  "./assets/cene/temsili-cene.webp",
   "./assets/dis-gercekci/kesici.webp", "./assets/dis-gercekci/kopek.webp", "./assets/dis-gercekci/kucuk-azi.webp", "./assets/dis-gercekci/azi.webp",
   "./icon-portal.webp",
   "./icon-kvkk.webp",
