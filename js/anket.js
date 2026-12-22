@@ -316,6 +316,47 @@ function renderAccRandevuHatirlatma() {
   `;
 }
 
+// Yeni randevu formu canlı veri güncellemelerinde silinmesin.
+function rvGirdiYakala() {
+  const form=document.getElementById('rv-yeni-form');if(!form)return null;
+  const values={};form.querySelectorAll('input,select,textarea').forEach(e=>{if(e.id)values[e.id]=e.value;});return values;
+}
+function rvGirdiGeriYukle(values) {
+  const form=document.getElementById('rv-yeni-form');if(!form||!values)return;
+  for(const [id,value] of Object.entries(values)){const el=document.getElementById(id);if(el)el.value=value;}
+  rvHastaAlanYenile();
+}
+function rvHastaListeYenile() {
+  const sel=document.getElementById('rv-hasta-id');if(!sel)return;
+  const old=sel.value,ara=(document.getElementById('rv-hasta-ara')?.value||'').trim().toLocaleLowerCase('tr-TR');
+  const kayitlar=(typeof _hdHastalar==='undefined'?[]:_hdHastalar).filter(p=>!ara || [p.ad,p.soyad,p.hastaNo].join(' ').toLocaleLowerCase('tr-TR').includes(ara));
+  sel.innerHTML='<option value="">Hasta seçin</option><option value="__yeni__">+ Yeni hasta oluştur</option>'+
+    kayitlar.map(p=>`<option value="${escapeAttr(p.id)}">${escapeHtml((p.ad||'')+' '+(p.soyad||''))} — ${escapeHtml(p.hastaNo||'numara atanıyor')}</option>`).join('');
+  if([...sel.options].some(x=>x.value===old))sel.value=old;
+  rvHastaAlanYenile();
+}
+function rvHastaAlanYenile(){
+  const f=document.getElementById('rv-hasta-alani'),yeni=document.getElementById('rv-yeni-hasta');if(!f)return;
+  f.disabled=!(document.getElementById('rv-date')?.value && document.getElementById('rv-time')?.value);
+  if(yeni)yeni.hidden=document.getElementById('rv-hasta-id')?.value!=='__yeni__';
+}
+document.addEventListener('input',e=>{if(e.target?.id==='rv-hasta-ara')rvHastaListeYenile();});
+document.addEventListener('change',e=>{if(['rv-date','rv-time','rv-hasta-id'].includes(e.target?.id))rvHastaAlanYenile();});
+function rvYeniForm() {
+  const kayitlar=typeof _hdHastalar==='undefined'?[]:_hdHastalar;
+  return `<div class="card p4 mb3" id="rv-yeni-form" style="border:2px solid #1976d2;background:#edf6fc;">
+    <h3>Yeni randevu</h3><p class="footnote">1. Önce tarih ve saat seçin.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><label>Tarih<input class="input" type="date" id="rv-date"/></label>
+    <label>Saat<select class="input" id="rv-time"><option value="">Saat seçin</option>${TIME_SLOTS.map(t=>`<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('')}</select></label></div>
+    <fieldset id="rv-hasta-alani" disabled style="border:0;margin:8px 0;padding:0;"><legend>2. Hasta seçin</legend>
+    <label>Ad soyad veya hasta numarası<input class="input" id="rv-hasta-ara" placeholder="Hasta ara"/></label>
+    <select class="input" id="rv-hasta-id"><option value="">Hasta seçin</option><option value="__yeni__">+ Yeni hasta oluştur</option>${kayitlar.map(p=>`<option value="${escapeAttr(p.id)}">${escapeHtml((p.ad||'')+' '+(p.soyad||''))} — ${escapeHtml(p.hastaNo||'numara atanıyor')}</option>`).join('')}</select>
+    <div id="rv-yeni-hasta" hidden><p class="footnote">Yeni hasta dosyası randevuyla birlikte oluşturulur.</p><label>Ad<input class="input" id="rv-yeni-ad"/></label><label>Soyad<input class="input" id="rv-yeni-soyad"/></label><label>Telefon<input class="input" id="rv-yeni-telefon" type="tel"/></label></div>
+    <label>Hizmet<select class="input" id="rv-service">${["Muayene","Kontrol","Dolgu","Kanal Tedavisi","İmplant","Zirkonyum","Beyazlatma","Ortodonti","Protez","Çekim","Diğer"].map(s=>`<option>${s}</option>`).join('')}</select></label>
+    <label>Durum<select class="input" id="rv-status">${Object.entries(RANDEVU_DURUM).map(([k,v])=>`<option value="${k}">${v.ikon} ${v.ad}</option>`).join('')}</select></label>
+    <label>Not<input class="input" id="rv-note"/></label><button class="btn-primary" data-action="rv-save-yeni">💾 Randevuyu Kaydet</button></fieldset>
+    <button data-action="rv-cancel">İptal</button></div>`;
+}
 function renderAppointmentsAdmin() {
   const filtre = state.rvFiltre || "gelecek";
   const ara = (state.rvArama || "").toLowerCase().trim();
@@ -324,7 +365,7 @@ function renderAppointmentsAdmin() {
   if (ara) {
     liste = liste.filter(r =>
       (r.name || "").toLowerCase().includes(ara) ||
-      (r.phone || "").replace(/\s/g, "").includes(ara.replace(/\s/g, ""))
+      (r.phone || "").replace(/\s/g, "").includes(ara.replace(/\s/g, "")) || String(r.hastaNo || "").includes(ara)
     );
   }
   liste = liste.sort((a, b) => {
@@ -347,7 +388,8 @@ function renderAppointmentsAdmin() {
 
   const ed = state.rvEdit;
   let formHtml = "";
-  if (ed !== null && ed !== undefined) {
+  if (ed === "") formHtml=rvYeniForm();
+  else if (ed !== null && ed !== undefined) {
     const r = (state.appointments || []).find(x => x.id === ed) || {
       id: "", date: accToday(), time: "09:00", name: "", phone: "", note: "", status: "bekliyor", service: "Muayene"
     };
@@ -389,7 +431,7 @@ function renderAppointmentsAdmin() {
     return `<div class="card p3 mb2" style="border-left:4px solid ${d.renk};">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
         <div style="flex:1;min-width:0;">
-          <p style="font-size:12.5px;font-weight:700;margin:0;">${escapeHtml(r.name || "-")}</p>
+          <p style="font-size:12.5px;font-weight:700;margin:0;">${escapeHtml(r.name || "-")}${r.hastaNo ? ` · #${escapeHtml(r.hastaNo)}` : ""}</p>
           <p style="font-size:11px;color:${y.renk};font-weight:700;margin:2px 0 0;">${d.ikon} ${escapeHtml(r.date || "")} · ${escapeHtml(r.time || "")} <span style="opacity:.7;font-weight:500;">(${y.etiket})</span></p>
           <p style="font-size:10px;color:var(--muted);margin:2px 0 0;">${escapeHtml(r.service || "Muayene")}${r.note ? " · " + escapeHtml(r.note) : ""}</p>
           <p style="font-size:10px;color:#888;margin:2px 0 0;">${escapeHtml(r.phone || "telefon yok")}</p>
@@ -442,7 +484,7 @@ function renderAppointmentsAdmin() {
       </div>
     </div>
 
-    <input class="input mb3" id="rv-arama" placeholder="🔍 İsim veya telefon ara..." value="${escapeAttr(state.rvArama || "")}" data-action-blur="rv-ara" style="font-size:12px;" />
+    <input class="input mb3" id="rv-arama" placeholder="🔍 İsim, telefon veya hasta numarası ara..." value="${escapeAttr(state.rvArama || "")}" data-action-blur="rv-ara" style="font-size:12px;" />
 
     <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;">
       ${filtreChip("bugun", "Bugün", bugun)}

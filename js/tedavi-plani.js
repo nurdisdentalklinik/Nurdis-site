@@ -85,6 +85,7 @@ function tpSimge(tip) {
 function tpIslemTuru(ad) {
   const t=String(ad||'').toLocaleLowerCase('tr-TR');
   if(t.includes('implant'))return 'implant';
+  if(t.includes('köprü')||t.includes('kopru'))return 'kopru';
   if(t.includes('şeffaf')||t.includes('seffaf')||t.includes('plak'))return 'plak';
   if(t.includes('kaplama')||t.includes('zirkonyum')||t.includes('lamine')||t.includes('veneer')||t.includes('kron'))return 'kaplama';
   if(t.includes('kanal'))return 'kanal';
@@ -101,6 +102,7 @@ function tpIslemKapsami(ad) {
   const t=String(ad||'').trim().toLocaleLowerCase('tr-TR');
   if(t.includes('beyazlat') || ((t.includes('diş taşı') || t.includes('dis tasi')) && t.includes('temiz'))) return 'tum-otomatik';
   if(t.includes('ortodonti') || ((t.includes('şeffaf') || t.includes('seffaf')) && t.includes('plak'))) return 'cene';
+  if(t.includes('köprü') || t.includes('kopru')) return 'dis';
   return 'serbest';
 }
 function tpIslemSimge(tip) {
@@ -125,7 +127,7 @@ function tpDisGorselDurumu(n, satir) {
   const turler=satir.map(k=>tpIslemTuru(k.islem));
   const sonYapisal=[...turler].reverse().find(t=>t==='implant'||t==='cekim'||t==='kanal');
   let ana=sonYapisal||[...turler].reverse().find(t=>['kaplama','kanal','dolgu'].includes(t))||'dogal';
-  return {ana,kaplama:turler.includes('kaplama'),dolgu:turler.includes('dolgu'),
+  return {ana,kaplama:turler.includes('kaplama') || turler.includes('kopru'),dolgu:turler.includes('dolgu'),
     tel:satir.some(k=>tpIslemTuru(k.islem)==='ortodonti'),
     plak:satir.some(k=>tpIslemTuru(k.islem)==='plak'),
     beyaz:satir.some(k=>tpIslemTuru(k.islem)==='beyazlatma'),tekSayisi:tek.length};
@@ -278,6 +280,7 @@ function tpAction(action,el) {
       if(!_tpHedef) throw Error('Önce bir diş veya çene seçin.');
       const ad=el.dataset.islem||'',fiyat=hdFiyatlar()[ad];if(fiyat===undefined)throw Error('İşlem fiyatı bulunamadı.');
       let kapsam=_tpHedef.kapsam,dis=_tpHedef.dis;const tur=tpIslemKapsami(ad);
+      if(tur==='dis' && kapsam!=='dis')throw Error('Köprü için her dişi ayrı seçin; ücret diş başına hesaplanır.');
       if(tur==='tum-otomatik'){kapsam='tum';dis=null;}
       else if(tur==='cene') {
         if(kapsam==='dis'){if(!TP_DISLER.includes(Number(dis)))throw Error('Geçerli diş seçin.');kapsam=Number(dis)<30?'ust':'alt';dis=null;}
@@ -301,6 +304,7 @@ function tpAction(action,el) {
     try {
       const fiyat=hdFiyatlar()[_tpIslem];if(fiyat===undefined)throw Error('Önce işlem seçin.');
       const tur=tpIslemKapsami(_tpIslem);let kapsam=el.dataset.kapsam, dis=el.dataset.dis;
+      if(tur==='dis' && kapsam!=='dis')throw Error('Köprü için her dişi ayrı seçin; ücret diş başına hesaplanır.');
       if(tur==='tum-otomatik') {if(_tpKalemler.some(k=>k.islem===_tpIslem && k.kapsam==='tum'))throw Error('Bu işlem zaten tüm ağıza eklendi.');kapsam='tum';dis=null;}
       if(tur==='cene') {if(kapsam==='dis'){const n=Number(dis);if(!TP_DISLER.includes(n))throw Error('Geçerli diş seçin.');kapsam=n<30?'ust':'alt';dis=null;}if(kapsam!=='ust' && kapsam!=='alt')throw Error('Bu işlem için üst veya alt çeneyi ayrı seçin.');}
       _tpKalemler=tpKalemEkle(_tpKalemler,_tpIslem,kapsam,dis,hdKurus(String(fiyat)));render();
@@ -308,6 +312,7 @@ function tpAction(action,el) {
   }
   if(action==='tp-sil'){const i=Number(el.dataset.index);if(Number.isInteger(i)&&i>=0&&i<_tpKalemler.length){tpAnimBaslat(_tpKalemler[i],_tpKalemler);_tpKalemler.splice(i,1);render();}return true;}
   if(action==='tp-onay'){
+    if(_hdMesgul)return true;
     let h;try{if(!_tpKalemler.length)throw Error('Önce plana diş veya çene üzerinden işlem ekleyin.');if(!_hdOlayHazir)throw Error('Hasta hareketleri sunucudan doğrulanmadı.');h=tpHesapla(_tpKalemler,_tpIndirimTip,_tpIndirimMetin);}catch(e){alert(e.message);return true;}
     // Önceden kaydedilmiş hareketler korunur; olası mükerrer borcu sessizce eklemeyin.
     const adNorm=x=>String(x||'').trim().toLocaleLowerCase('tr-TR');
@@ -326,7 +331,17 @@ function tpAction(action,el) {
     const hasta=_tpHasta, id=_tpId, rev=_tpRev, isEdit=_tpDuzenle;
     const veri={tip:'tedavi_plani',kalemler:_tpKalemler.map(k=>({...k})),brutKurus:h.brut,indirimKurus:h.indirim,indirimTip:_tpIndirimTip,indirimDeger:h.deger,kurus:h.net,tarih:_tpTarih};
     _hdMesgul=true;el.disabled=true;
-    Promise.resolve().then(()=>isEdit?window.fb.hdPlanGuncelle(hasta,id,rev,veri):window.fb.hdPlanEkle(hasta,id,veri)).then(()=>{if(_hdHasta===hasta){tpTemizle();_hdMod='dosya';render();}alert('Tedavi planı kaydedildi.');}).catch(e=>{alert('Plan kaydedilemedi: '+(e?.message||'Bağlantı hatası')+' Tekrar denemeden önce hasta dosyasındaki planları kontrol edin.');}).finally(()=>{_hdMesgul=false;el.disabled=false;});
+    Promise.resolve().then(()=>isEdit?window.fb.hdPlanGuncelle(hasta,id,rev,veri):window.fb.hdPlanEkle(hasta,id,veri)).then(()=>{
+      if(_hdHasta===hasta){
+        // Sunucunun transaction onayından sonra eski snapshot yeni planı geçici olarak geri almasın.
+        const i=_hdOlaylar.findIndex(x=>x.id===id), once=i>=0?_hdOlaylar[i]:{};
+        const kayit={...once,...veri,id,rev:isEdit?rev+1:1,zaman:once.zaman||new Date().toISOString()};
+        _hdOnaylananPlanlar.set(id,kayit);if(i>=0)_hdOlaylar[i]=kayit;else _hdOlaylar.push(kayit);
+        tpTemizle();_hdMod='dosya';
+        try{render();}catch(hata){console.error('Kaydedilen plan ekranı güncellenemedi',hata);alert('Plan sunucuya kaydedildi; görüntüyü yenilemek için sayfayı yenileyin.');return;}
+      }
+      alert('Tedavi planı sunucuya kaydedildi.');
+    }).catch(e=>{alert('Plan kaydedilemedi: '+(e?.message||'Bağlantı hatası')+' Değişiklikler bu ekranda korunuyor; önce hasta dosyasındaki planları kontrol edin.');}).finally(()=>{_hdMesgul=false;el.disabled=false;});
     return true;
   }
   return true;

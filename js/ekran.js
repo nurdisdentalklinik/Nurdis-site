@@ -67,6 +67,7 @@ function renderMoreSheet() {
 
 function render() {
   const hdGeciciGirdi = typeof hdGirdiYakala === "function" ? hdGirdiYakala() : null;
+  const rvGeciciGirdi = typeof rvGirdiYakala === "function" ? rvGirdiYakala() : null;
   /* İlk çizimde URL hash'ini uygula (#hesap-sil gibi doğrudan bağlantılar) */
   if (!window.__hashIlkYukleme) {
     window.__hashIlkYukleme = 1;
@@ -82,6 +83,7 @@ function render() {
   const fn = SCREEN_MAP[target] || renderHome;
   screenEl.innerHTML = fn();
   if (typeof hdGirdiGeriYukle === "function") hdGirdiGeriYukle(hdGeciciGirdi);
+  if (typeof rvGirdiGeriYukle === "function") rvGirdiGeriYukle(rvGeciciGirdi);
   if (typeof tpEkranYenile === "function") tpEkranYenile();
   document.getElementById("navbar").innerHTML = renderNav();
   document.getElementById("more-sheet").innerHTML = renderMoreSheet();

@@ -26,10 +26,10 @@
 (function () {
   "use strict";
 
-  /* SIRA ÖNEMLİ: firebase-init ilk (bağımlılıkları çeker), sonra arayüz. */
+  /* Etkileşim erken yüklenir; Firebase bağımsız ağ isteği olarak başlatılır. */
   var MODULLER = [
-    "firebase-init.js|module",
     "js/i18n.js",
+    "js/ekran.js", // Tıklama dinleyicisi Firebase ve diğer modülleri beklemez.
     "js/domain-yonlendirme.js",
     "js/tembel.js",
     "js/duyuru.js",
@@ -49,7 +49,6 @@
     "js/mali.js",
     "js/ozet-filtre.js",
     "js/vergi-kunye.js",
-    "js/ekran.js",
     "js/kargo.js",
     "js/hesap.js",
     "js/hukuk.js",           /* v110 — hukuki esikler TEK KAYNAK, aile den once */
@@ -72,7 +71,7 @@
     "js/erken-cizim.js"
   ];
 
-  var V = "133";          /* cache-bust sürümü */
+  var V = "134";          /* cache-bust sürümü */
   var i = 0, basladi = false, biten = 0;
 
   function sonraki() {
@@ -93,7 +92,11 @@
   window.__nurdisModulleriBaslat = function () {
     if (basladi) return;
     basladi = true;
-    setTimeout(sonraki, 30);
+    // Firebase SDK ağa bağlı gecikebilir; diğer scriptlerin sırasını bloke etmesin.
+    var fb = document.createElement("script");
+    fb.type = "module"; fb.src = "firebase-init.js?v=" + V;
+    document.body.appendChild(fb);
+    setTimeout(sonraki, 0);
   };
 
   /* v102 — SPLASH VARKEN
@@ -101,8 +104,7 @@
      kullanıcı splash'i izlerken arka planda her şey hazır olur —
      splash kapanınca uygulama ANINDA çalışır (bekleme yok).
      Splash yoksa (tekrar gelen ziyaretçi) 900 ms sonra başlar. */
-  var splashVar = !!document.getElementById("splash-screen");
-  setTimeout(window.__nurdisModulleriBaslat, splashVar ? 2600 : 900);
+  setTimeout(window.__nurdisModulleriBaslat, 0);
 
   window.__nurdisModulDurum = function () {
     return { basladi: basladi, istenen: i, biten: biten, toplam: MODULLER.length };

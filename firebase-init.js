@@ -13,7 +13,7 @@ import {
   sendPasswordResetEmail, onAuthStateChanged, deleteUser,
   signInWithRedirect, getRedirectResult,
   getMultiFactorResolver, TotpMultiFactorGenerator,
-  PhoneAuthProvider, PhoneMultiFactorGenerator, setPersistence, browserSessionPersistence
+  PhoneAuthProvider, PhoneMultiFactorGenerator, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp,
@@ -133,6 +133,7 @@ let _bekleyenMfa = null;
 
 async function adminSignIn(email, password) {
   try {
+    await setPersistence(auth, browserLocalPersistence);
     const res = await signInWithEmailAndPassword(auth, email, password);
     if (res.user.email !== ADMIN_EMAIL) {
       await signOut(auth);
@@ -232,8 +233,8 @@ async function _googleGirisDene() {
 
 async function adminGoogleSignIn() {
   try {
-    // Yönetici oturumu mümkünse yalnızca açık sekme/tarayıcı oturumunda kalır.
-    await setPersistence(auth, browserSessionPersistence);
+    // Firebase kimliği cihazda kalır; yönetici paneli 3 günlük süreyi ayrıca denetler.
+    await setPersistence(auth, browserLocalPersistence);
     try { sessionStorage.removeItem("nurdis_admin_sekme_v116"); } catch (e) {}
     const sonuc = await _googleGirisDene();
     if (sonuc.tip === "redirect") return { ok: false, redirect: true, error: "" };
@@ -1167,6 +1168,41 @@ async function pushYerelTest() {
   }
 }
 
+// Numaralar yalnızca özel yönetici koleksiyonunda tutulur. Aynı anda çalışan
+// cihazlarda benzersizlik indeks belgesinin transaction içinde alınmasıyla sağlanır.
+function hdRastgeleNo() { return String(Math.floor(Math.random()*100000)).padStart(5,'0'); }
+async function hdNumaraliIslem(hastaId, yeniHasta, randevu, randevuId) {
+  const hastaRef=hastaId ? doc(db,'clinic_patients',hastaId) : doc(collection(db,'clinic_patients'));
+  const randevuRef=randevu ? (randevuId ? doc(db,'appointments',randevuId) : doc(collection(db,'appointments'))) : null;
+  for(let deneme=0;deneme<60;deneme++) {
+    const aday=hdRastgeleNo(), indis=doc(db,'clinic_patient_numbers',aday);
+    try {
+      return await runTransaction(db,async tx=>{
+        const hasta=await tx.get(hastaRef);
+        const randevuOnce=randevuRef ? await tx.get(randevuRef) : null;
+        if(randevuOnce && randevuOnce.exists()) return {id:randevuOnce.data().patientId, randevuId:randevuRef.id, tekrar:true};
+        if(yeniHasta && hasta.exists()) throw Error('Hasta kaydı zaten mevcut.');
+        if(!yeniHasta && !hasta.exists()) throw Error('Hasta bulunamadı; listeyi yenileyin.');
+        const kayit=yeniHasta || hasta.data();
+        let no=String(kayit.hastaNo||'');
+        const yeniNumara=!/^\d{5}$/.test(no);
+        if(yeniNumara) {
+          const numara=await tx.get(indis);
+          if(numara.exists()) { const e=Error('Numara çakışması');e.hdNoDolu=true;throw e; }
+          no=aday;
+        }
+        if(yeniNumara)tx.set(indis,{hastaId:hastaRef.id});
+        if(yeniHasta)tx.set(hastaRef,{...yeniHasta,hastaNo:no,olusturma:new Date().toISOString()});
+        else if(yeniNumara)tx.update(hastaRef,{hastaNo:no});
+        if(randevuRef)tx.set(randevuRef,{...randevu,patientId:hastaRef.id,hastaNo:no,
+          name:[kayit.ad,kayit.soyad].filter(Boolean).join(' '),phone:kayit.telefon||'',createdAt:serverTimestamp()});
+        return {id:hastaRef.id,hastaNo:no,randevuId:randevuRef?.id};
+      });
+    }catch(e){if(e.hdNoDolu)continue;throw e;}
+  }
+  throw Error('Benzersiz hasta numarası oluşturulamadı; yeniden deneyin.');
+}
+
 window.fb = {
   pushBaslat,
   pushDurum,
@@ -1390,7 +1426,10 @@ window.fb = {
     const list=[]; snap.forEach(d=>list.push({id:d.id,...d.data()}));
     list.sort((a,b)=>String(a.ad||'').localeCompare(String(b.ad||''),'tr')); cb(list);
   }, hata),
-  hdHastaEkle: data => addDoc(collection(db,"clinic_patients"), {...data, olusturma:new Date().toISOString()}),
+  hdHastaEkle: data => hdNumaraliIslem(null,data,null,null),
+  hdHastaNoAta: id => hdNumaraliIslem(id,null,null,null),
+  hdRandevuId: () => doc(collection(db,'appointments')).id,
+  hdRandevuOlustur: (hastaId,yeniHasta,randevu,randevuId) => hdNumaraliIslem(hastaId,yeniHasta,randevu,randevuId),
   hdHastaGuncelle: (id,data) => updateDoc(doc(db,"clinic_patients",id), {...data,guncelleme:new Date().toISOString()}),
   hdOlaylariDinle: (id,cb,hata) => onSnapshot(collection(db,"clinic_patients",id,"events"), {includeMetadataChanges:true}, snap=>{const list=[];snap.forEach(d=>list.push({id:d.id,...d.data()}));cb(list,!snap.metadata.fromCache && !snap.metadata.hasPendingWrites);},hata),
   hdOlaylariSunucudanGetir: async id => {

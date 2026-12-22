@@ -2078,9 +2078,29 @@ function accAction(action, el) {
 
   /* ---- RANDEVU YÖNETİMİ ---- */
   if (A("rv-filtre")) { state.rvFiltre = el.dataset.f; render(); return true; }
-  if (A("rv-new")) { state.rvEdit = ""; render(); window.scrollTo(0, 0); return true; }
+  if (A("rv-new")) { state.rvEdit = ""; state.rvYeniId=window.fb?.hdRandevuId?.()||""; if(typeof hdBaslat==="function")hdBaslat(); render(); window.scrollTo(0, 0); return true; }
   if (A("rv-edit")) { state.rvEdit = el.dataset.id; render(); window.scrollTo(0, 0); return true; }
   if (A("rv-cancel")) { state.rvEdit = undefined; render(); return true; }
+
+  if (A("rv-save-yeni")) {
+    const val=id=>(document.getElementById(id)?.value||'').trim();
+    const date=val('rv-date'),time=val('rv-time'),secim=val('rv-hasta-id');
+    if(!date||!time){alert('Önce tarih ve saat seçin.');return true;}
+    if(!secim){alert('Hasta seçin veya yeni hasta oluşturun.');return true;}
+    let yeniHasta=null;
+    if(secim==='__yeni__'){
+      yeniHasta={ad:val('rv-yeni-ad'),soyad:val('rv-yeni-soyad'),telefon:val('rv-yeni-telefon')};
+      if(!yeniHasta.ad||!yeniHasta.soyad||!yeniHasta.telefon){alert('Yeni hasta için ad, soyad ve telefon gerekli.');return true;}
+    } else if(typeof _hdHastalar==='undefined' || !_hdHastalar.some(p=>p.id===secim)) {alert('Hasta bulunamadı; listeyi yenileyin.');return true;}
+    if(!state.adminLoggedIn || !window.fb?.getCurrentUser?.()?.isAdmin || !state.fbReady || !window.fb?.hdRandevuOlustur){alert('Yönetici oturumu veya bulut bağlantısı doğrulanamadı.');return true;}
+    if(el.disabled || state.rvKaydediliyor)return true;
+    const rec={date,time,service:val('rv-service')||'Muayene',status:val('rv-status')||'bekliyor',note:val('rv-note')};
+    state.rvKaydediliyor=true;el.disabled=true;const requestId=state.rvYeniId||(state.rvYeniId=window.fb.hdRandevuId());
+    Promise.resolve().then(()=>window.fb.hdRandevuOlustur(yeniHasta?null:secim,yeniHasta,rec,requestId)).then(()=>{
+      state.rvEdit=undefined;state.rvYeniId='';alert('Randevu ve hasta kaydı doğrulandı.');render();
+    }).catch(e=>alert('Randevu kaydedilemedi: '+(e?.message||'Bağlantı hatası')+' Formdaki bilgiler korunuyor.'))
+      .finally(()=>{state.rvKaydediliyor=false;el.disabled=false;});return true;
+  }
 
   if (A("rv-save")) {
     const id = el.dataset.id;
@@ -3151,12 +3171,10 @@ function renderAdminPanel() {
     { id: "videos", label: "🎥 Videolar", count: 0 },
     { id: "social", label: "📱 Sosyal Medya", count: 0 },
     { id: "reviews", label: "⭐ Yorumlar", count: state.reviews.length },
-    { id: "patient-files", label: "👤 Hasta Dosyaları", count: 0 },
-    { id: "treatments", label: "🦷 Tedaviler", count: state.treatments.length },
+    { id: "patient-files", label: "👤 Hasta ve Tedavileri", count: (state.patientNotes || []).filter(n => !n.doktorYanit).length + (state.patientFiles || []).filter(f => !f.doktorGordu).length },
     { id: "treatment-prices", label: "💲 Tedavi Fiyatları", count: 0 },
     { id: "tips", label: "💡 İpuçları", count: state.healthTips.length },
     { id: "announcements", label: "📢 Duyurular", count: state.announcements.length },
-    { id: "portal", label: "🏥 Hasta Portalı", count: (state.patientNotes || []).filter(n => !n.doktorYanit).length + (state.patientFiles || []).filter(f => !f.doktorGordu).length },
     { id: "accounting", label: "💰 Muhasebe", count: 0 },
     { id: "yedek", label: "💾 YEDEKLEME", count: 0 },
     { id: "guvenlik", label: "🔐 Güvenlik", count: 0 }
@@ -3174,7 +3192,8 @@ function renderAdminPanel() {
   const tabButtons = tabs.map(t => {
     const simge=menuSimgeleri[t.id];
     const etiket=simge?t.label.replace(/^[^\p{L}\p{N}]+/u, ''):t.label;
-    return `<button class="admin-tab ${state.adminTab === t.id ? 'active' : ''}" data-action="admin-tab" data-tab="${t.id}" ${state.adminTab === t.id ? 'aria-current="page"' : ''}>
+    const secili=state.adminTab===t.id || (t.id==='patient-files' && ['treatments','portal'].includes(state.adminTab));
+    return `<button class="admin-tab ${secili ? 'active' : ''}" data-action="admin-tab" data-tab="${t.id}" ${state.adminTab === t.id ? 'aria-current="page"' : ''}>
       ${simge?`<img class="admin-menu-ikon" src="./${simge}" alt="" aria-hidden="true" decoding="async"/>`:''}<span>${etiket}</span>${t.count > 0 ? ` <span class="tab-badge">${t.count}</span>` : ''}
     </button>`;
   }).join("");
@@ -3469,6 +3488,7 @@ function renderAdminPanel() {
     <div class="content admin-panel-content">
       <div class="admin-tabs admin-main-tabs">${tabButtons}</div>
       ${typeof bildirimSerit !== "undefined" ? bildirimSerit : ""}
+      ${['patient-files','treatments','portal'].includes(state.adminTab) ? `<div class="card p3 mb3"><b>Hasta ve Tedavileri</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${[['patient-files','Hasta dosyaları'],['treatments','Eski tedavi kayıtları'],['portal','Hasta portalı yönetimi']].map(([id,ad])=>`<button data-action="admin-tab" data-tab="${id}" ${state.adminTab===id?'aria-current="page"':''}>${ad}</button>`).join('')}</div><p class="footnote">Eski kayıtlar korunur; aynı isimdeki hastalar otomatik eşleştirilmez.</p></div>` : ''}
       ${tabContent}
       <button class="linklike" data-action="admin-logout">Çıkış yap</button>
       <p class="footnote" style="margin-top:14px;">${state.fbReady ? "✓ Firebase'e bağlı — bu liste tüm cihazlarda anlık günceldir." : "⚠ Firebase bağlantısı bekleniyor, geçici olarak yalnızca bu cihazdaki veriler görünüyor."}</p>

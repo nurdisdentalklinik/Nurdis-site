@@ -3,7 +3,7 @@
 let _hdHastalar = [], _hdOlaylar = [], _hdDosyalar = [];
 let _hdListeDurdur = null, _hdOlayDurdur = null, _hdDosyaDurdur = null;
 let _hdHata = "", _hdMesgul = false, _hdHasta = "", _hdMod = "liste", _hdEditOlay = "", _hdOlayHazir = false;
-let _hdDosyaBaglami = '', _hdSeciliDosyalar = {};
+let _hdDosyaBaglami = '', _hdSeciliDosyalar = {}, _hdNoIslemde = new Set(), _hdOnaylananPlanlar = new Map();
 // Dış Firestore güncellemeleri sayfayı yeniden çizdiğinde yazılan formu koru.
 function hdGirdiYakala() {
   const marker=document.getElementById('hd-context'),root=document.getElementById('screen');
@@ -26,6 +26,7 @@ function hdGirdiGeriYukle(kayit) {
     if(!v || el.type==='file')return; if(v.checked)el.checked=v.value;else el.value=v.value;
   });
   hdDisSecimYenile();
+  if(typeof hdHastaAramaYenile==='function')hdHastaAramaYenile();
 }
 function hdSeciliDosya(id) {
   const marker=document.getElementById('hd-context');
@@ -89,18 +90,42 @@ function hdCizimGuncelle() {
 }
 function hdBaslat() {
   if (_hdListeDurdur || !window.fb?.hdHastalariDinle) return;
-  _hdListeDurdur = window.fb.hdHastalariDinle(items => { _hdHastalar=items; _hdHata=''; hdCizimGuncelle(); }, err => { _hdHata='Hasta listesi okunamadı: '+(err?.message||'bağlantı hatası'); hdCizimGuncelle(); });
+  _hdListeDurdur = window.fb.hdHastalariDinle(items => { _hdHastalar=items; _hdHata=''; hdCizimGuncelle(); if(typeof rvHastaListeYenile==='function')rvHastaListeYenile(); hdEksikNumaralariAta(items); }, err => { _hdHata='Hasta listesi okunamadı: '+(err?.message||'bağlantı hatası'); hdCizimGuncelle(); });
 }
+// Eski kayıtları isimle eşleştirmeden, aynı belgeye güvenli şekilde numaralandır.
+function hdEksikNumaralariAta(items) {
+  if(!state.adminLoggedIn || typeof window.fb?.hdHastaNoAta!=='function')return;
+  for(const p of items) {
+    if(/^\d{5}$/.test(String(p.hastaNo||'')) || _hdNoIslemde.has(p.id))continue;
+    _hdNoIslemde.add(p.id);
+    Promise.resolve(window.fb.hdHastaNoAta(p.id)).catch(()=>{
+      _hdHata='Bazı eski hastalara numara atanamadı; bağlantıyı kontrol edip yeniden açın.';
+      hdCizimGuncelle();
+    });
+  }
+}
+function hdHastaAramaYenile() {
+  const q=(document.getElementById('hd-hasta-ara')?.value||'').trim().toLocaleLowerCase('tr-TR');
+  document.querySelectorAll('[data-hd-arama]').forEach(el=>{el.hidden=!!q && !el.dataset.hdArama.toLocaleLowerCase('tr-TR').includes(q);});
+}
+document.addEventListener('input',e=>{if(e.target?.id==='hd-hasta-ara')hdHastaAramaYenile();});
 function hdKapat() {
   for (const f of [_hdListeDurdur,_hdOlayDurdur,_hdDosyaDurdur]) { try { if(f) f(); } catch(e){} }
   _hdListeDurdur=_hdOlayDurdur=_hdDosyaDurdur=null;
-  _hdHastalar=[]; _hdOlaylar=[]; _hdDosyalar=[]; _hdHata=''; _hdHasta=''; _hdMod='liste'; _hdEditOlay=''; _hdOlayHazir=false; _hdSeciliDosyalar={}; _hdDosyaBaglami='';
+  _hdHastalar=[]; _hdOlaylar=[]; _hdDosyalar=[]; _hdHata=''; _hdHasta=''; _hdMod='liste'; _hdEditOlay=''; _hdOlayHazir=false; _hdSeciliDosyalar={}; _hdDosyaBaglami=''; _hdNoIslemde.clear(); _hdOnaylananPlanlar.clear();
   try { if(typeof tpTemizle==='function') tpTemizle(); } catch(e) {}
 }
 function hdAc(id) {
   if (_hdOlayDurdur) _hdOlayDurdur(); if (_hdDosyaDurdur) _hdDosyaDurdur();
+  if(_hdHasta!==id)_hdOnaylananPlanlar.clear();
   _hdHasta=id; _hdMod='dosya'; _hdOlaylar=[]; _hdDosyalar=[]; _hdEditOlay=''; _hdHata=''; _hdOlayHazir=false;
-  _hdOlayDurdur=window.fb.hdOlaylariDinle(id, (items,sunucudan)=>{if(_hdHasta!==id)return;_hdOlaylar=items;_hdOlayHazir=!!sunucudan;hdCizimGuncelle();}, e=>{if(_hdHasta!==id)return;_hdOlayHazir=false;_hdHata='İşlemler okunamadı: '+(e?.message||'bağlantı hatası');hdCizimGuncelle();});
+  _hdOlayDurdur=window.fb.hdOlaylariDinle(id, (items,sunucudan)=>{if(_hdHasta!==id)return;_hdOlaylar=items.slice();
+    for(const [planId,kayit] of _hdOnaylananPlanlar){
+      const i=_hdOlaylar.findIndex(x=>x.id===planId), gelen=i<0?null:_hdOlaylar[i];
+      if(gelen && (Number(gelen.rev)||1)>=kayit.rev && sunucudan)_hdOnaylananPlanlar.delete(planId);
+      else if(!gelen || (Number(gelen.rev)||1)<kayit.rev){if(i<0)_hdOlaylar.push(kayit);else _hdOlaylar[i]=kayit;}
+    }
+    _hdOlayHazir=!!sunucudan;hdCizimGuncelle();}, e=>{if(_hdHasta!==id)return;_hdOlayHazir=false;_hdHata='İşlemler okunamadı: '+(e?.message||'bağlantı hatası');hdCizimGuncelle();});
   _hdDosyaDurdur=window.fb.hdDosyalariDinle(id, items=>{if(_hdHasta!==id)return;_hdDosyalar=items;hdCizimGuncelle();}, e=>{if(_hdHasta!==id)return;_hdHata='Dosyalar okunamadı: '+(e?.message||'bağlantı hatası');hdCizimGuncelle();});
 }
 function hdDisSecimYenile() {
@@ -158,7 +183,7 @@ function renderHastaDosyalari() {
   hdBaslat();
   let html = `<input type="hidden" id="hd-context" value="${_hdAttr(_hdMod+'|'+_hdHasta+'|'+_hdEditOlay)}"/>` + (_hdHata ? `<p style="color:#b71c1c;">${_hdEscape(_hdHata)}</p>` : '');
   if (_hdMod==='yeni' || _hdMod==='duzenle') return html + hdHastaForm(_hdMod==='duzenle'?_hdHastalar.find(p=>p.id===_hdHasta):null);
-  if (_hdMod==='liste') return html + `<div class="card p4"><h3>👤 Hasta Dosyaları</h3><p class="footnote">Yeni dosyalar eski tedavi kayıtlarıyla otomatik birleştirilmez.</p><button class="btn-primary" data-action="hd-yeni">+ Hasta Kaydet</button></div>` + (_hdHastalar.map(p=>`<div class="card p3 mb2" style="display:flex;align-items:center;gap:10px;">${/^data:image\/(jpeg|png|webp);base64,/i.test(p.foto||'')?`<img src="${_hdAttr(p.foto)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;"/>`:''}<span style="flex:1;font-weight:700;">${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</span><button data-action="hd-ac" data-id="${_hdAttr(p.id)}">📁 Dosya</button></div>`).join('')||'<p class="footnote">Henüz yeni hasta dosyası yok.</p>');
+  if (_hdMod==='liste') return html + `<div class="card p4"><h3>👤 Hasta ve Tedavileri</h3><p class="footnote">Eski kayıtlar isim benzerliğiyle otomatik birleştirilmez.</p><label for="hd-hasta-ara">Hasta adı veya numarası</label><input id="hd-hasta-ara" class="input" placeholder="Ad, soyad veya 5 haneli numara"/><button class="btn-primary" data-action="hd-yeni">+ Hasta Kaydet</button></div>` + (_hdHastalar.map(p=>`<div class="card p3 mb2" data-hd-arama="${_hdAttr([p.ad,p.soyad,p.hastaNo].join(' '))}" style="display:flex;align-items:center;gap:10px;">${/^data:image\/(jpeg|png|webp);base64,/i.test(p.foto||'')?`<img src="${_hdAttr(p.foto)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;"/>`:''}<span style="flex:1;font-weight:700;">${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}<br/><small>Hasta No: ${_hdEscape(p.hastaNo||'atanıyor')}</small></span><button data-action="hd-ac" data-id="${_hdAttr(p.id)}">📁 Dosya</button></div>`).join('')||'<p class="footnote">Henüz yeni hasta dosyası yok.</p>');
   const p=_hdHastalar.find(x=>x.id===_hdHasta);
   if (!p) return html+'<p class="footnote">Hasta yükleniyor veya bulunamadı.</p><button data-action="hd-liste">Listeye dön</button>';
   if (_hdMod==='plan') return html + (typeof tpRender==='function' ? tpRender(p) : '<p>Plan modülü yüklenemedi.</p>');
@@ -166,7 +191,7 @@ function renderHastaDosyalari() {
   try { toplam=hdToplam(_hdOlaylar); } catch(e) { maliHata=e.message || 'Mali hareket hatası'; }
   const edit=_hdOlaylar.find(x=>x.id===_hdEditOlay && x.tip==='tedavi');
   const metin=edit?.tedavi||'', tutar=edit ? (edit.kurus/100).toFixed(2) : '';
-  return html+`<div class="card p4 mb3"><button data-action="hd-liste">← Hasta listesi</button><div style="display:flex;gap:10px;align-items:center;margin-top:10px;">${/^data:image\/(jpeg|png|webp);base64,/i.test(p.foto||'')?`<img src="${_hdAttr(p.foto)}" alt="Hasta fotoğrafı" style="width:65px;height:65px;border-radius:50%;object-fit:cover;"/>`:''}<div><h3 style="margin:0;">${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</h3><p class="footnote">TC: ${_hdEscape(p.tc||'—')} · Doğum: ${_hdEscape(p.dogum||'—')}</p><p class="footnote">${_hdEscape(p.telefon||'—')} · ${_hdEscape(p.eposta||'—')}</p><p class="footnote">${_hdEscape(p.cinsiyet||'—')} · ${_hdEscape(p.meslek||'—')}</p></div></div><button data-action="hd-hasta-duzenle">✏️ Hasta bilgilerini güncelle</button></div>
+  return html+`<div class="card p4 mb3"><button data-action="hd-liste">← Hasta listesi</button><div style="display:flex;gap:10px;align-items:center;margin-top:10px;">${/^data:image\/(jpeg|png|webp);base64,/i.test(p.foto||'')?`<img src="${_hdAttr(p.foto)}" alt="Hasta fotoğrafı" style="width:65px;height:65px;border-radius:50%;object-fit:cover;"/>`:''}<div><h3 style="margin:0;">${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</h3><p class="footnote">Hasta No: ${_hdEscape(p.hastaNo||'atanıyor')} · TC: ${_hdEscape(p.tc||'—')} · Doğum: ${_hdEscape(p.dogum||'—')}</p><p class="footnote">${_hdEscape(p.telefon||'—')} · ${_hdEscape(p.eposta||'—')}</p><p class="footnote">${_hdEscape(p.cinsiyet||'—')} · ${_hdEscape(p.meslek||'—')}</p></div></div><button data-action="hd-hasta-duzenle">✏️ Hasta bilgilerini güncelle</button></div>
   <div class="card p4 mb3"><h3>💰 Hasta mali özeti</h3><p>${maliHata ? _hdEscape(maliHata) : _hdOlayHazir ? `Tedavi / plan toplamı: <b>${hdPara(toplam.tutar)}</b> · Ödenen: <b>${hdPara(toplam.odeme)}</b> · Kalan: <b>${hdPara(toplam.kalan)}</b>` : 'Mali hareketler sunucudan doğrulanıyor…'}</p><p class="footnote">Yalnız bu dosyada kaydedilen hareketler dahildir. Eski tedavi kayıtları otomatik aktarılmaz.</p><label>Alınan ödeme (₺)</label><input class="input" type="number" id="hd-odeme" min="0.01" step="0.01"/><button data-action="hd-odeme-ekle">💳 Ödeme Al</button> <button data-action="hd-yazdir">🖨️ Hastaya özet yazdır</button></div>
   <div class="card p4 mb3" style="border:1px solid #80cbc4;background:#e0f2f1;"><p style="margin:0 0 6px;font-weight:700;">🦷 Tedavi planı</p><p class="footnote">Yeni işlemleri bu plandan ekleyin. Önceden kaydedilmiş işlemler korunur ve ayrıca toplamda sayılır.</p><button class="btn-primary" data-action="hd-plan-yeni">📋 Tedavi Planı Oluştur</button></div>
   ${edit ? `<div class="card p4 mb3"><h3>${edit?'✏️ Tedaviyi Güncelle':'🦷 Tedavi Ekle'}</h3><label>Yapılan işlem</label><input class="input" id="hd-tedavi" list="hd-tedavi-list" value="${_hdAttr(metin)}" placeholder="Tedavi seçin veya yazın"/><datalist id="hd-tedavi-list">${Object.entries(hdFiyatlar()).map(([ad,fiyat])=>`<option value="${_hdAttr(ad)}">${_hdEscape(ad)} — ${_hdEscape(fiyat)} ₺</option>`).join('')}</datalist><label>Tedavi tutarı (₺)</label><input class="input" id="hd-tutar" type="number" min="0" step="0.01" value="${_hdAttr(tutar)}"/><label>Tarih</label><input class="input" id="hd-tarih" type="date" value="${_hdAttr(edit?.tarih||new Date().toISOString().slice(0,10))}"/>${hdDisler(edit?.tumAgiz?'tum':(edit?.disler||[]))}<button class="btn-primary" data-action="hd-tedavi-kaydet">${edit?'Güncellemeyi Kaydet':'Tedavi Kaydet'}</button>${edit?'<button data-action="hd-tedavi-iptal">Düzenlemeyi İptal Et</button>':''}</div>` : ''}

@@ -714,6 +714,7 @@ function musteriSiparisAbone() {
 let _unsubAdminTreatments = null;
 function startAdminSubscriptions() {
   if (!window.fb || !state.fbReady) return;
+  try { if (typeof hdBaslat === "function") hdBaslat(); } catch (e) {}
 
   if (_unsubAdminTreatments) _unsubAdminTreatments();
   if (window.fb.subscribeTreatments) _unsubAdminTreatments = window.fb.subscribeTreatments(items => {
@@ -967,7 +968,7 @@ history.replaceState({ screen: state.screen }, "", "#" + state.screen);
 render();
 
 /* v101b — geç gelen firebase-init için (SCREEN_MAP artık tanımlı) */
-if (window.fb && window.fb.ready) wireFirebase();
+if (window.fb && window.fb.ready) { wireFirebase(); _googleDonusKontrol(); }
 
 /* ══════════════════════════════════════════════════════════════════
    OTOMATİK YEDEK HATIRLATMASI KALDIRILDI (v74)
