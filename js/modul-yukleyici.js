@@ -45,6 +45,7 @@
     "js/anket.js",
     "js/prim.js",
     "js/hasta-dosya.js",
+    "js/hasta-birlestir.js",
     "js/tedavi-plani.js",
     "js/mali.js",
     "js/ozet-filtre.js",
@@ -71,7 +72,7 @@
     "js/erken-cizim.js"
   ];
 
-  var V = "134";          /* cache-bust sürümü */
+  var V = "135";          /* cache-bust sürümü */
   var i = 0, basladi = false, biten = 0;
 
   function sonraki() {

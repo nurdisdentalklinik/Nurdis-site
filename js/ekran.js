@@ -445,6 +445,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const action = el.dataset.action;
+  if (typeof hbAction === "function" && hbAction(action, el)) return;
   if (typeof tpAction === "function" && tpAction(action, el)) return;
   if (typeof hastaDosyaAction === "function" && hastaDosyaAction(action, el)) return;
 

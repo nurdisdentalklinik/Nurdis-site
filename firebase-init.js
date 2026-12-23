@@ -18,7 +18,7 @@ import {
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp,
   doc, setDoc, updateDoc, deleteDoc, getDocs, getDoc, where, deleteField,
-  increment, writeBatch, getDocsFromServer, runTransaction
+  increment, writeBatch, getDocsFromServer, getDocFromServer, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   initializeAppCheck, ReCaptchaV3Provider, ReCaptchaEnterpriseProvider
@@ -1203,6 +1203,93 @@ async function hdNumaraliIslem(hastaId, yeniHasta, randevu, randevuId) {
   throw Error('Benzersiz hasta numarası oluşturulamadı; yeniden deneyin.');
 }
 
+// Yöneticiye özel ilişkilendirme: kaynak kayıtları taşınmaz veya silinmez.
+// Hiçbir zaman hasta tarafına okuma yetkisi vermez, mali hareket oluşturmaz.
+function hbKimlikDogrula(v) {
+  if(typeof v!=='string' || !v || v.includes('/') || v.length>1500)throw Error('Geçersiz kayıt kimliği.');
+  return v;
+}
+function hbProfilOzet(p) { return {firstName:String(p.firstName||''),lastName:String(p.lastName||''),email:String(p.email||''),telefon:String(p.phone||'')}; }
+function hbTedaviOzet(p) { return {userName:String(p.userName||''),treatmentName:String(p.treatmentName||''),date:String(p.date||'')}; }
+function hbHastaOzet(p) { return {ad:String(p.ad||''),soyad:String(p.soyad||''),hastaNo:String(p.hastaNo||'')}; }
+function hbAyniKimlik(a,b) { return !!b && Object.keys(a).every(k=>a[k]===b[k]); }
+async function hbHesapBagla(hastaId, uid, beklenen, hastaBeklenen, ipucu) {
+  hbKimlikDogrula(hastaId);hbKimlikDogrula(uid);
+  const hastaRef=doc(db,'clinic_patients',hastaId), profilRef=doc(db,'user_profiles',uid), indis=doc(db,'clinic_account_links',uid);
+  return runTransaction(db,async tx=>{
+    const hasta=await tx.get(hastaRef), profil=await tx.get(profilRef), bag=await tx.get(indis);
+    const randevu=ipucu ? await tx.get(doc(db,'appointments',hbKimlikDogrula(ipucu.id))) : null;
+    if(!hasta.exists())throw Error('Hasta dosyası bulunamadı.');
+    if(!hbAyniKimlik(hbHastaOzet(hasta.data()),hastaBeklenen))throw Error('Hasta bilgileri değişti; dosyayı yenileyip tekrar doğrulayın.');
+    if(!profil.exists())throw Error('Seçilen hesap profili bulunamadı; listeyi yenileyin.');
+    if(auth.currentUser?.uid===uid)throw Error('Yönetici hesabı hasta hesabı olarak bağlanamaz.');
+    if(!hbAyniKimlik(hbProfilOzet(profil.data()),beklenen))throw Error('Hesap bilgileri değişti. Tekrar seçip doğrulayın.');
+    if(ipucu && (!randevu.exists() || randevu.data().uid!==uid || String(randevu.data().name||'')!==ipucu.name || String(randevu.data().phone||'')!==ipucu.phone))throw Error('Hesap randevusu değişti. Tekrar seçip doğrulayın.');
+    if(String(profil.data().email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase())throw Error('Yönetici hesabı hasta hesabı olarak bağlanamaz.');
+    if(bag.exists() && bag.data().hastaId!==hastaId)throw Error('Bu hesap başka bir hasta dosyasına bağlı. Önce mevcut bağlantıyı kaldırın.');
+    const onceki=String(hasta.data().hesapUid||'');
+    if(onceki && onceki!==uid)throw Error('Önce bu dosyanın mevcut hesap bağlantısını kaldırın.');
+    tx.set(indis,{hastaId,baglandi:serverTimestamp()});tx.update(hastaRef,{hesapUid:uid});
+    return {uid};
+  });
+}
+async function hbHesapAyir(hastaId, uid) {
+  hbKimlikDogrula(hastaId);hbKimlikDogrula(uid);
+  const hastaRef=doc(db,'clinic_patients',hastaId), indis=doc(db,'clinic_account_links',uid);
+  return runTransaction(db,async tx=>{
+    const hasta=await tx.get(hastaRef), bag=await tx.get(indis);
+    if(!hasta.exists() || hasta.data().hesapUid!==uid)throw Error('Bağlantı değişmiş; dosyayı yenileyin.');
+    if(bag.exists() && bag.data().hastaId!==hastaId)throw Error('Bağlantı tutarsız; işlem durduruldu.');
+    if(bag.exists())tx.delete(indis);tx.update(hastaRef,{hesapUid:deleteField()});
+  });
+}
+async function hbEskiTedaviDogrula(tedaviId) {
+  hbKimlikDogrula(tedaviId);const snap=await getDocFromServer(doc(db,'treatments',tedaviId));
+  if(!snap.exists() || snap.data().uid)throw Error('Eski tedavi bulunamadı veya bir hesaba bağlanmış.');
+  return hbTedaviOzet(snap.data());
+}
+async function hbEskiTedaviBagla(hastaId, tedaviId, beklenen, hastaBeklenen) {
+  hbKimlikDogrula(hastaId);hbKimlikDogrula(tedaviId);
+  const hastaRef=doc(db,'clinic_patients',hastaId), kaynak=doc(db,'treatments',tedaviId), indis=doc(db,'clinic_legacy_links',tedaviId);
+  return runTransaction(db,async tx=>{
+    const hasta=await tx.get(hastaRef), tedavi=await tx.get(kaynak), bag=await tx.get(indis);
+    if(!hasta.exists() || !tedavi.exists())throw Error('Hasta veya eski tedavi bulunamadı.');
+    if(!hbAyniKimlik(hbHastaOzet(hasta.data()),hastaBeklenen))throw Error('Hasta bilgileri değişti; dosyayı yenileyip tekrar doğrulayın.');
+    if(tedavi.data().uid)throw Error('Bu kayıt bir hasta hesabına bağlı; hesabı ilişkilendirin.');
+    if(!hbAyniKimlik(hbTedaviOzet(tedavi.data()),beklenen))throw Error('Eski kayıt değişti; tekrar seçip doğrulayın.');
+    if(bag.exists() && bag.data().hastaId!==hastaId)throw Error('Bu kayıt başka bir hasta dosyasına bağlı.');
+    tx.set(indis,{hastaId,baglandi:serverTimestamp()});
+  });
+}
+async function hbEskiTedaviAyir(hastaId, tedaviId) {
+  hbKimlikDogrula(hastaId);hbKimlikDogrula(tedaviId);
+  const ref=doc(db,'clinic_legacy_links',tedaviId);
+  return runTransaction(db,async tx=>{const bag=await tx.get(ref);if(!bag.exists() || bag.data().hastaId!==hastaId)throw Error('Kayıt bağlantısı değişmiş.');tx.delete(ref);});
+}
+async function hbHesapListesi() {
+  const snap=await getDocsFromServer(collection(db,'user_profiles'));const out=[];
+  snap.forEach(d=>{const p=d.data();if(d.id!==auth.currentUser?.uid && String(p.email||'').toLowerCase()!==ADMIN_EMAIL.toLowerCase()){const o=hbProfilOzet(p);out.push({uid:d.id,...o,ad:[o.firstName,o.lastName].filter(Boolean).join(' ')});}});
+  return out.sort((a,b)=>String(a.ad||a.email||a.uid).localeCompare(String(b.ad||b.email||b.uid),'tr'));
+}
+async function hbKayitlariGetir(hastaId) {
+  hbKimlikDogrula(hastaId);const hastaRef=doc(db,'clinic_patients',hastaId);
+  const hasta=await getDocFromServer(hastaRef);if(!hasta.exists())throw Error('Hasta dosyası bulunamadı.');
+  const uid=String(hasta.data().hesapUid||'');
+  const linkler=await getDocsFromServer(query(collection(db,'clinic_legacy_links'),where('hastaId','==',hastaId)));
+  const tedaviler=await Promise.all(linkler.docs.map(d=>getDocFromServer(doc(db,'treatments',d.id))));
+  const eski=tedaviler.filter(d=>d.exists() && !d.data().uid).map(d=>({id:d.id,...d.data(),bagTip:'manuel'}));
+  let notlar=[],dosyalar=[],hesapTedaviler=[];
+  if(uid) {
+    const indis=await getDocFromServer(doc(db,'clinic_account_links',hbKimlikDogrula(uid)));
+    if(!indis.exists() || indis.data().hastaId!==hastaId)throw Error('Hesap bağlantısı tutarsız; kayıtlar gösterilmedi.');
+    const getir=async kol=>{const snap=await getDocsFromServer(query(collection(db,kol),where('uid','==',uid)));return snap.docs.map(d=>({id:d.id,...d.data()}));};
+    [notlar,dosyalar,hesapTedaviler]=await Promise.all([getir('patient_notes'),getir('patient_files'),getir('treatments')]);
+    const kontrol=await getDocFromServer(hastaRef), sonIndis=await getDocFromServer(doc(db,'clinic_account_links',uid));
+    if(!kontrol.exists() || kontrol.data().hesapUid!==uid || !sonIndis.exists() || sonIndis.data().hastaId!==hastaId)throw Error('Hesap bağlantısı değişti; kayıtlar gösterilmedi.');
+  }
+  return {uid,eski,notlar,dosyalar,hesapTedaviler};
+}
+
 window.fb = {
   pushBaslat,
   pushDurum,
@@ -1426,6 +1513,7 @@ window.fb = {
     const list=[]; snap.forEach(d=>list.push({id:d.id,...d.data()}));
     list.sort((a,b)=>String(a.ad||'').localeCompare(String(b.ad||''),'tr')); cb(list);
   }, hata),
+  hbHesapListesi, hbHesapBagla, hbHesapAyir, hbEskiTedaviDogrula, hbEskiTedaviBagla, hbEskiTedaviAyir, hbKayitlariGetir,
   hdHastaEkle: data => hdNumaraliIslem(null,data,null,null),
   hdHastaNoAta: id => hdNumaraliIslem(id,null,null,null),
   hdRandevuId: () => doc(collection(db,'appointments')).id,

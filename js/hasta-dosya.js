@@ -114,11 +114,13 @@ function hdKapat() {
   _hdListeDurdur=_hdOlayDurdur=_hdDosyaDurdur=null;
   _hdHastalar=[]; _hdOlaylar=[]; _hdDosyalar=[]; _hdHata=''; _hdHasta=''; _hdMod='liste'; _hdEditOlay=''; _hdOlayHazir=false; _hdSeciliDosyalar={}; _hdDosyaBaglami=''; _hdNoIslemde.clear(); _hdOnaylananPlanlar.clear();
   try { if(typeof tpTemizle==='function') tpTemizle(); } catch(e) {}
+  try { if(typeof hbTemizle==='function') hbTemizle(); } catch(e) {}
 }
 function hdAc(id) {
   if (_hdOlayDurdur) _hdOlayDurdur(); if (_hdDosyaDurdur) _hdDosyaDurdur();
   if(_hdHasta!==id)_hdOnaylananPlanlar.clear();
   _hdHasta=id; _hdMod='dosya'; _hdOlaylar=[]; _hdDosyalar=[]; _hdEditOlay=''; _hdHata=''; _hdOlayHazir=false;
+  if(typeof hbHastaDegistir==='function')hbHastaDegistir(id);
   _hdOlayDurdur=window.fb.hdOlaylariDinle(id, (items,sunucudan)=>{if(_hdHasta!==id)return;_hdOlaylar=items.slice();
     for(const [planId,kayit] of _hdOnaylananPlanlar){
       const i=_hdOlaylar.findIndex(x=>x.id===planId), gelen=i<0?null:_hdOlaylar[i];
@@ -192,6 +194,7 @@ function renderHastaDosyalari() {
   const edit=_hdOlaylar.find(x=>x.id===_hdEditOlay && x.tip==='tedavi');
   const metin=edit?.tedavi||'', tutar=edit ? (edit.kurus/100).toFixed(2) : '';
   return html+`<div class="card p4 mb3"><button data-action="hd-liste">← Hasta listesi</button><div style="display:flex;gap:10px;align-items:center;margin-top:10px;">${/^data:image\/(jpeg|png|webp);base64,/i.test(p.foto||'')?`<img src="${_hdAttr(p.foto)}" alt="Hasta fotoğrafı" style="width:65px;height:65px;border-radius:50%;object-fit:cover;"/>`:''}<div><h3 style="margin:0;">${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</h3><p class="footnote">Hasta No: ${_hdEscape(p.hastaNo||'atanıyor')} · TC: ${_hdEscape(p.tc||'—')} · Doğum: ${_hdEscape(p.dogum||'—')}</p><p class="footnote">${_hdEscape(p.telefon||'—')} · ${_hdEscape(p.eposta||'—')}</p><p class="footnote">${_hdEscape(p.cinsiyet||'—')} · ${_hdEscape(p.meslek||'—')}</p></div></div><button data-action="hd-hasta-duzenle">✏️ Hasta bilgilerini güncelle</button></div>
+  ${typeof hbPanel==='function'?hbPanel(p):''}
   <div class="card p4 mb3"><h3>💰 Hasta mali özeti</h3><p>${maliHata ? _hdEscape(maliHata) : _hdOlayHazir ? `Tedavi / plan toplamı: <b>${hdPara(toplam.tutar)}</b> · Ödenen: <b>${hdPara(toplam.odeme)}</b> · Kalan: <b>${hdPara(toplam.kalan)}</b>` : 'Mali hareketler sunucudan doğrulanıyor…'}</p><p class="footnote">Yalnız bu dosyada kaydedilen hareketler dahildir. Eski tedavi kayıtları otomatik aktarılmaz.</p><label>Alınan ödeme (₺)</label><input class="input" type="number" id="hd-odeme" min="0.01" step="0.01"/><button data-action="hd-odeme-ekle">💳 Ödeme Al</button> <button data-action="hd-yazdir">🖨️ Hastaya özet yazdır</button></div>
   <div class="card p4 mb3" style="border:1px solid #80cbc4;background:#e0f2f1;"><p style="margin:0 0 6px;font-weight:700;">🦷 Tedavi planı</p><p class="footnote">Yeni işlemleri bu plandan ekleyin. Önceden kaydedilmiş işlemler korunur ve ayrıca toplamda sayılır.</p><button class="btn-primary" data-action="hd-plan-yeni">📋 Tedavi Planı Oluştur</button></div>
   ${edit ? `<div class="card p4 mb3"><h3>${edit?'✏️ Tedaviyi Güncelle':'🦷 Tedavi Ekle'}</h3><label>Yapılan işlem</label><input class="input" id="hd-tedavi" list="hd-tedavi-list" value="${_hdAttr(metin)}" placeholder="Tedavi seçin veya yazın"/><datalist id="hd-tedavi-list">${Object.entries(hdFiyatlar()).map(([ad,fiyat])=>`<option value="${_hdAttr(ad)}">${_hdEscape(ad)} — ${_hdEscape(fiyat)} ₺</option>`).join('')}</datalist><label>Tedavi tutarı (₺)</label><input class="input" id="hd-tutar" type="number" min="0" step="0.01" value="${_hdAttr(tutar)}"/><label>Tarih</label><input class="input" id="hd-tarih" type="date" value="${_hdAttr(edit?.tarih||new Date().toISOString().slice(0,10))}"/>${hdDisler(edit?.tumAgiz?'tum':(edit?.disler||[]))}<button class="btn-primary" data-action="hd-tedavi-kaydet">${edit?'Güncellemeyi Kaydet':'Tedavi Kaydet'}</button>${edit?'<button data-action="hd-tedavi-iptal">Düzenlemeyi İptal Et</button>':''}</div>` : ''}
@@ -236,7 +239,7 @@ function hastaDosyaAction(action, el) {
   if (!state.adminLoggedIn || !window.fb?.getCurrentUser?.()?.isAdmin) { alert('Yönetici girişi gerekli.'); return true; }
   if (_hdMesgul) return true;
   if (action==='hd-yeni') {_hdMod='yeni';_hdHasta='';render();return true;}
-  if (action==='hd-liste') {if(_hdOlayDurdur)_hdOlayDurdur();if(_hdDosyaDurdur)_hdDosyaDurdur();_hdOlayDurdur=_hdDosyaDurdur=null;_hdHasta='';_hdMod='liste';render();return true;}
+  if (action==='hd-liste') {if(_hdOlayDurdur)_hdOlayDurdur();if(_hdDosyaDurdur)_hdDosyaDurdur();_hdOlayDurdur=_hdDosyaDurdur=null;_hdHasta='';_hdMod='liste';if(typeof hbTemizle==='function')hbTemizle();render();return true;}
   if (action==='hd-ac') {hdAc(el.dataset.id);render();return true;}
   if (action==='hd-hasta-duzenle') {_hdMod='duzenle';render();return true;}
   if (action==='hd-iptal') {_hdMod=_hdHasta?'dosya':'liste';render();return true;}
