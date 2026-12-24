@@ -333,6 +333,7 @@ function rvHastaListeYenile() {
   sel.innerHTML='<option value="">Hasta seçin</option><option value="__yeni__">+ Yeni hasta oluştur</option>'+
     kayitlar.map(p=>`<option value="${escapeAttr(p.id)}">${escapeHtml((p.ad||'')+' '+(p.soyad||''))} — ${escapeHtml(p.hastaNo||'numara atanıyor')}</option>`).join('');
   if([...sel.options].some(x=>x.value===old))sel.value=old;
+  sel.size=ara?Math.min(6,Math.max(2,sel.options.length)):1;
   rvHastaAlanYenile();
 }
 function rvHastaAlanYenile(){
@@ -341,7 +342,8 @@ function rvHastaAlanYenile(){
   if(yeni)yeni.hidden=document.getElementById('rv-hasta-id')?.value!=='__yeni__';
 }
 document.addEventListener('input',e=>{if(e.target?.id==='rv-hasta-ara')rvHastaListeYenile();});
-document.addEventListener('change',e=>{if(['rv-date','rv-time','rv-hasta-id'].includes(e.target?.id))rvHastaAlanYenile();});
+document.addEventListener('click',e=>{if(e.target?.id!=='rv-yeni-hasta-ac')return;const sel=document.getElementById('rv-hasta-id');if(!sel || sel.disabled)return;sel.value='__yeni__';rvHastaAlanYenile();const ad=document.getElementById('rv-yeni-adsoyad');if(ad && !ad.value)ad.value=(document.getElementById('rv-hasta-ara')?.value||'').trim();ad?.focus();});
+document.addEventListener('change',e=>{if(['rv-date','rv-time','rv-hasta-id'].includes(e.target?.id)){if(e.target.id==='rv-hasta-id')e.target.size=1;rvHastaAlanYenile();}});
 function rvYeniForm() {
   const kayitlar=typeof _hdHastalar==='undefined'?[]:_hdHastalar;
   return `<div class="card p4 mb3" id="rv-yeni-form" style="border:2px solid #1976d2;background:#edf6fc;">
@@ -351,7 +353,7 @@ function rvYeniForm() {
     <fieldset id="rv-hasta-alani" disabled style="border:0;margin:8px 0;padding:0;"><legend>2. Hasta seçin</legend>
     <label>Ad soyad veya hasta numarası<input class="input" id="rv-hasta-ara" placeholder="Hasta ara"/></label>
     <select class="input" id="rv-hasta-id"><option value="">Hasta seçin</option><option value="__yeni__">+ Yeni hasta oluştur</option>${kayitlar.map(p=>`<option value="${escapeAttr(p.id)}">${escapeHtml((p.ad||'')+' '+(p.soyad||''))} — ${escapeHtml(p.hastaNo||'numara atanıyor')}</option>`).join('')}</select>
-    <div id="rv-yeni-hasta" hidden><p class="footnote">Yeni hasta dosyası randevuyla birlikte oluşturulur.</p><label>Ad<input class="input" id="rv-yeni-ad"/></label><label>Soyad<input class="input" id="rv-yeni-soyad"/></label><label>Telefon<input class="input" id="rv-yeni-telefon" type="tel"/></label></div>
+    <button type="button" id="rv-yeni-hasta-ac">+ Yeni hasta oluştur</button><div id="rv-yeni-hasta" hidden><p class="footnote">Yeni hasta dosyası randevuyla birlikte oluşturulur.</p><label>Ad soyad<input class="input" id="rv-yeni-adsoyad" autocomplete="name"/></label><label>Telefon<input class="input" id="rv-yeni-telefon" type="tel"/></label></div>
     <label>Hizmet<select class="input" id="rv-service">${["Muayene","Kontrol","Dolgu","Kanal Tedavisi","İmplant","Zirkonyum","Beyazlatma","Ortodonti","Protez","Çekim","Diğer"].map(s=>`<option>${s}</option>`).join('')}</select></label>
     <label>Durum<select class="input" id="rv-status">${Object.entries(RANDEVU_DURUM).map(([k,v])=>`<option value="${k}">${v.ikon} ${v.ad}</option>`).join('')}</select></label>
     <label>Not<input class="input" id="rv-note"/></label><button class="btn-primary" data-action="rv-save-yeni">💾 Randevuyu Kaydet</button></fieldset>
@@ -450,6 +452,7 @@ function renderAppointmentsAdmin() {
         <button data-action="rv-edit" data-id="${r.id}" style="background:#FFF3E0;border:none;border-radius:7px;padding:8px 2px;cursor:pointer;font-size:13px;">✏️</button>
         <button data-action="rv-delete" data-id="${r.id}" style="background:#FFEBEE;border:none;border-radius:7px;padding:8px 2px;cursor:pointer;font-size:13px;color:#C62828;">🗑️</button>
       </div>
+      ${r.patientId ? `<button type="button" data-action="rv-hasta-dosya" data-id="${escapeAttr(r.id)}" style="width:100%;margin-top:6px;padding:8px;">📁 Hasta dosyasını aç</button>` : '<p class="footnote">Bu eski randevu bir hasta dosyasına bağlı değil.</p>'}
       ${r.status === "iptal" && telOk ? `
       <button data-action="rv-iptal-bildir" data-id="${r.id}"
         style="width:100%;margin-top:6px;background:#ECEFF1;border:1px solid #CFD8DC;border-radius:7px;
@@ -467,6 +470,7 @@ function renderAppointmentsAdmin() {
   return `
     <div class="card p4 mb3" style="background:linear-gradient(135deg,#004D40,#00695C);color:#fff;border:none;">
       <p style="font-size:13px;font-weight:700;margin:0 0 2px;">📅 Randevu Yönetimi</p>
+      <button type="button" data-action="rv-hasta-listesi">📁 Hasta dosyaları</button>
       <p style="font-size:10.5px;opacity:.85;margin:0 0 10px;">${toplam} toplam randevu</p>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
         <div style="background:rgba(255,255,255,.15);border-radius:9px;padding:7px;text-align:center;">

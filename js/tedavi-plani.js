@@ -147,8 +147,8 @@ function tpDisResmi(n, durum) {
 function tpYariKaplama(n,durum) {
   if(!durum.kaplama||durum.ana==='cekim')return '';
   const kok=durum.ana==='implant'||durum.ana==='kanal';
-  const tip=kok?tpDisTemelTip(n):tpDisResimTip(n,durum);
-  return `<img class="tp-yari-kaplama ${n>=30?'alt':''} ${kok?'kok':''}" src="./assets/cene133/${tip}.webp" alt="" aria-hidden="true"/><span class="tp-yari-sinir ${n>=30?'alt':''} ${kok?'kok':''}" aria-hidden="true"></span>`;
+  const tip=n%10>=4?'molar':'front';
+  return `<img class="tp-yari-kaplama ${n>=30?'alt':''} ${kok?'kok':''}" src="./assets/cene136/${tip}.webp" alt="" aria-hidden="true"/>`;
 }
 function tpAnimBaslat(k, oncekiListe) {
   const alan=tpKapsamDisleri(k), sayac=++_tpAnimNesil;
@@ -188,7 +188,7 @@ function tpBuyukOnizleme() {
   if(!_tpHedef || _tpHedef.kapsam!=='dis')return '';
   const n=Number(_tpHedef.dis),satir=_tpKalemler.filter(k=>tpKapsamDisleri(k).includes(n)),g=tpDisGorselDurumu(n,satir),kok=g.ana==='implant'||g.ana==='kanal';
   const dolgu=g.dolgu&&g.ana!=='cekim'&&!(g.ana==='dolgu'&&n%10<=2)?'<span class="tp-restorasyon" aria-hidden="true"></span>':'';
-  return `<div class="tp-onizleme"><div class="tp-buyuk-dis ${n>=30?'alt':'ust'} ${kok?'kok':''}" aria-hidden="true">${tpDisResmi(n,g)}${tpYariKaplama(n,g)}${dolgu}${g.tel&&g.ana!=='cekim'?'<span class="tp-braket"></span>':''}${g.plak&&g.ana!=='cekim'?'<span class="tp-plak-katman"></span>':''}</div><div><b>${n} numaralı diş</b><p>Temsili görünüm${g.kaplama?' · Bir yarısı doğal, bir yarısı kaplama':''}</p></div></div>`;
+  return `<div class="tp-onizleme"><div class="tp-buyuk-dis ${n>=30?'alt':'ust'} ${kok?'kok':''}" aria-hidden="true">${tpDisResmi(n,g)}${tpYariKaplama(n,g)}${dolgu}${g.tel&&g.ana!=='cekim'?'<span class="tp-braket"></span>':''}${g.plak&&g.ana!=='cekim'?'<span class="tp-plak-katman"></span>':''}</div><div><b>${n} numaralı diş</b><p>Temsili görünüm${g.kaplama?' · Diş üzerine oturan kaplama':''}</p></div></div>`;
 }
 function tpIslemPenceresi() {
   if(!_tpHedef) return '';
@@ -211,13 +211,20 @@ function tpRender(p) {
     .tp-cene-sahne{background-color:#103d45;box-shadow:inset 0 0 0 1px rgba(0,35,39,.22)}.tp-cene-dis-resim{height:78%;object-fit:fill;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}.tp-cene-dis-resim.alt{top:22%}.tp-cene-dis-resim.tp-koklu{height:155%;top:-55%}.tp-cene-dis-resim.alt.tp-koklu{top:0}.tp-cene-dis-no{top:75%;background:rgba(13,53,60,.58);color:white;border-radius:4px;font-size:clamp(6px,1.3vw,10px);padding:0 1px}.tp-cene-dis.alt .tp-cene-dis-no{top:25%}.tp-cene-dis.secili .tp-cene-dis-no{background:rgba(13,53,60,.58)}.tp-cene-dis.tp-beyaz .tp-cene-dis-resim{filter:brightness(1.08) drop-shadow(0 1px 1px rgba(0,0,0,.25))}.tp-kac{position:absolute;right:0;top:0;background:#1d7380;color:white;font-size:7px;line-height:11px;min-width:11px;border-radius:50%;font-weight:800}.tp-cek-bosluk{position:absolute;left:20%;right:20%;top:48%;height:18%;border-radius:50%;background:#9c5458;box-shadow:inset 0 2px 5px #582f35;border:1px solid #d28b8d}.tp-braket{position:absolute;left:25%;right:25%;top:47%;height:13%;border-radius:2px;border:1px solid #62777f;background:linear-gradient(120deg,#f4f9f9,#8299a0,#f2f4f3);box-shadow:0 1px 2px #35474a}.tp-braket:before{content:"";position:absolute;left:-60%;right:-60%;top:45%;border-top:1px solid #a5b9bd}.tp-plak-katman{position:absolute;inset:8% 8%;border:1px solid rgba(93,194,220,.8);border-radius:35% 35% 22% 22%;background:rgba(125,210,230,.10)}.tp-porselen{position:absolute;left:14%;right:14%;top:17%;border-top:1.5px solid #dce8e7;border-radius:50%;filter:drop-shadow(0 1px 1px #697d7d)}.tp-restorasyon{position:absolute;right:20%;top:56%;width:22%;height:18%;border:1px solid rgba(135,145,139,.8);border-radius:40%;background:rgba(245,245,237,.78)}
     .tp-diseti-on{position:absolute;inset:0;z-index:2;pointer-events:none;background:url('./assets/cene130/diseti.webp') center/100% 100% no-repeat}.tp-diseti-on.ust{clip-path:polygon(0 0,100% 0,100% 34.2%,95% 27.3%,90% 25.5%,85% 20.4%,80% 18.4%,75% 15.7%,70% 14%,65% 14.3%,60% 10.9%,55% 10.4%,50% 13.4%,45% 10.4%,40% 10.9%,35% 14.5%,30% 14.2%,25% 15.7%,20% 18.4%,15% 20.6%,10% 25.5%,5% 27.3%,0 34.3%)}.tp-diseti-on.alt{clip-path:polygon(0 100%,100% 100%,100% 60.6%,95% 72.4%,90% 76.6%,85% 79.6%,80% 83.7%,75% 83.4%,70% 87.2%,65% 87.3%,60% 87.5%,55% 89%,50% 87.9%,45% 89%,40% 87.6%,35% 87.2%,30% 87.2%,25% 83.4%,20% 83.7%,15% 79.6%,10% 76.4%,5% 72.4%,0 60%)}.tp-tamekran .tp-cene-dis.tp-koklu-dis{z-index:3}.tp-porselen{left:9%;right:9%;top:3%;bottom:20%;border:1px solid rgba(173,135,48,.25);border-radius:40% 40% 25% 25%;background:rgba(213,176,73,.19);mix-blend-mode:multiply;filter:none}.tp-cene-dis.alt .tp-porselen{top:21%;bottom:3%}.tp-cene-dis.tp-koklu-dis.ust .tp-porselen{top:27%;bottom:3%}.tp-cene-dis.tp-koklu-dis.alt .tp-porselen{top:3%;bottom:27%}.tp-restorasyon{left:23%;right:23%;top:30%;width:auto;height:37%;border:1px solid #5c676b;border-radius:35%;background:linear-gradient(120deg,#dbe1e1 0%,#778386 40%,#bfc7c9 62%,#626e73 100%);box-shadow:inset 0 0 2px #f2f7f7}.tp-plak-ark{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}.tp-plak-dolgu{fill:none;stroke:#b7eaf4;stroke-opacity:.23;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.tp-plak-parlak{fill:none;stroke:#e5fbff;stroke-opacity:.65;stroke-width:.35;stroke-linecap:round}
     .tp-yari-kaplama{position:absolute;left:0;top:0;width:100%;height:78%;object-fit:fill;clip-path:inset(0 0 0 50%);filter:sepia(.45) saturate(1.15) brightness(1.02);pointer-events:none}.tp-yari-kaplama.alt{top:22%;transform:rotate(180deg)}.tp-yari-kaplama.kok{top:30%;height:70%}.tp-yari-kaplama.alt.kok{top:0}.tp-yari-sinir{position:absolute;pointer-events:none;left:50%;top:8%;height:62%;border-left:1px solid rgba(151,119,58,.35)}.tp-yari-sinir.alt{top:30%}.tp-yari-sinir.kok{top:37%;height:55%}.tp-yari-sinir.alt.kok{top:8%}@keyframes tp-dogal-gecis{from{opacity:0}to{opacity:1}}@keyframes tp-eski-gecis{from{opacity:1}to{opacity:0}}.tp-gecis-eski{position:absolute;inset:0;pointer-events:none;animation:tp-eski-gecis .55s ease-in-out both}.tp-cene-dis.tp-gecis > .tp-cene-dis-resim,.tp-cene-dis.tp-gecis > .tp-yari-kaplama,.tp-cene-dis.tp-gecis > .tp-cek-bosluk,.tp-cene-dis.tp-gecis > .tp-restorasyon,.tp-cene-dis.tp-gecis > .tp-braket,.tp-cene-dis.tp-gecis > .tp-plak-katman{animation:tp-dogal-gecis .55s ease-in-out both}@media(prefers-reduced-motion:reduce){.tp-cene-dis.tp-gecis > .tp-cene-dis-resim,.tp-cene-dis.tp-gecis > .tp-yari-kaplama,.tp-cene-dis.tp-gecis > .tp-cek-bosluk,.tp-cene-dis.tp-gecis > .tp-restorasyon,.tp-cene-dis.tp-gecis > .tp-braket,.tp-cene-dis.tp-gecis > .tp-plak-katman{animation:none!important}}
+    .tp-yari-kaplama{clip-path:none;filter:sepia(.12) saturate(.8);z-index:1}
+    .tp-cene-dis.tp-beyaz .tp-cene-dis-resim,.tp-cene-dis.tp-beyaz .tp-yari-kaplama{filter:grayscale(.85) brightness(1.15) contrast(.95) drop-shadow(0 0 1px #fff)}
+    @keyframes tp-kron-in-ust{from{opacity:0;transform:translateY(-55%)}to{opacity:1;transform:translateY(0)}}
+    @keyframes tp-kron-in-alt{from{opacity:0;transform:translateY(55%) rotate(180deg)}to{opacity:1;transform:translateY(0) rotate(180deg)}}
+    .tp-cene-dis.tp-gecis > .tp-yari-kaplama{animation:tp-kron-in-ust .65s ease-out both}
+    .tp-cene-dis.alt.tp-gecis > .tp-yari-kaplama{animation:tp-kron-in-alt .65s ease-out both}
+    @media(prefers-reduced-motion:reduce){.tp-cene-dis.tp-gecis > .tp-yari-kaplama{animation:none!important}}
     .tp-onizleme{display:flex;align-items:center;gap:14px;margin:8px 0 10px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#d9ece8,#f4f9f5);border:1px solid #b9d9d1;color:#244c45}.tp-onizleme p{font-size:11px;line-height:1.4;margin:3px 0}.tp-buyuk-dis{position:relative;flex:none;width:60px;height:90px}.tp-buyuk-dis .tp-cene-dis-resim.tp-koklu{height:100%;top:0}.tp-buyuk-dis .tp-yari-kaplama.kok{top:52%;height:48%}.tp-buyuk-dis .tp-yari-kaplama.alt.kok{top:0}.tp-buyuk-dis .tp-yari-sinir.kok{top:55%;height:40%}.tp-buyuk-dis .tp-yari-sinir.alt.kok{top:4%}.tp-buyuk-dis .tp-braket:before{left:-15%;right:-15%}
   </style><div class="tp-tamekran" id="tp-tamekran" role="dialog" aria-modal="true" aria-label="Tedavi planı"><div class="card tp-kart" style="border:1px solid #80cbc4;background:linear-gradient(140deg,#f0faf8,#f5f2ff);">
     <button data-action="tp-iptal">← Dosyaya dön</button><h3 style="color:#00695c;">${tpSimge('dis')} Tedavi Planı · ${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</h3>
     <p class="footnote tp-aciklama">Çenedeki dişe dokunun ve işlem seçin. İşlemler dişin üzerinde gösterilir. Temizlik ve beyazlatma tüm ağıza, şeffaf plak ve ortodonti seçilen çeneye uygulanır.</p>
     <div class="tp-duzen"><div class="tp-panel">
       <div class="tp-cene-sahne" role="group" aria-label="Üst ve alt çene, tek tek seçilebilir dişler">${all[0].map(tpDisButon).join('')}${all[1].map(tpDisButon).join('')}<div class="tp-diseti-on ust" aria-hidden="true"></div><div class="tp-diseti-on alt" aria-hidden="true"></div>${tpPlakGorseli()}</div>
-      <p class="tp-legenda">Dişe dokunarak tüm işlemleri görün veya ekleyin. Kaplamada dişin bir yarısı doğal, diğer yarısı kaplama görünümündedir. Görünüm planı temsil eder; işlemlerin tamamlandığı anlamına gelmez. Bir dişe özel birden fazla işlem varsa sayı gösterilir.</p>
+      <p class="tp-legenda">Dişe dokunarak tüm işlemleri görün veya ekleyin. Kaplama, dişin üzerine oturur. Son seçilen işlemi başka bir dişe uygulamak için Ctrl tuşuna basılı tutarak dişe tıklayın. Görünüm planı temsil eder; işlemlerin tamamlandığı anlamına gelmez. Bir dişe özel birden fazla işlem varsa sayı gösterilir.</p>
       <div class="tp-numara-alan"><label for="tp-dis-numara" class="footnote">Numarayla seç:</label><select class="input" id="tp-dis-numara" aria-label="Diş numarası"><option value="">Diş numarası</option>${TP_DISLER.map(n=>`<option value="${n}">${n}</option>`).join('')}</select><button type="button" data-action="tp-numara-sec">İşlem seç</button></div>
       <div class="tp-cene-tuslari"><button class="tp-cene" data-action="tp-hedef-cene" data-kapsam="ust">Üst çene</button><button class="tp-cene" data-action="tp-hedef-cene" data-kapsam="alt">Alt çene</button><button class="tp-cene" data-action="tp-hedef-cene" data-kapsam="tum">Tüm ağız</button></div>
     </div></div>
@@ -258,7 +265,7 @@ document.addEventListener('input',e=>{
   _tpIndirimTip=e.target.id==='tp-yuzde'?'yuzde':'tutar';_tpIndirimMetin=e.target.value;
   tpEkranYenile(e.target.id);
 });
-function tpAction(action,el) {
+function tpAction(action,el,event) {
   if (!action.startsWith('tp-')) return false;
   if (!state.adminLoggedIn || !window.fb?.getCurrentUser?.()?.isAdmin || !_tpHasta || _tpHasta!==_hdHasta || _hdMod!=='plan') {alert('Yönetici oturumu veya hasta dosyası doğrulanamadı.');return true;}
   if (_hdMesgul) return true;
@@ -268,6 +275,17 @@ function tpAction(action,el) {
   if(action==='tp-dis-sec' || action==='tp-numara-sec') {
     const n=Number(action==='tp-dis-sec'?el.dataset.dis:document.getElementById('tp-dis-numara')?.value);
     if(!TP_DISLER.includes(n)){alert('Önce geçerli bir diş numarası seçin.');return true;}
+    if(action==='tp-dis-sec' && event?.ctrlKey){
+      try {
+        const ad=_tpIslem, fiyat=hdFiyatlar()[ad];
+        if(!ad || fiyat===undefined)throw Error('Önce bir işlem seçin.');
+        const tur=tpIslemKapsami(ad);
+        if(tur==='tum-otomatik')throw Error('Bu işlem tüm ağıza uygulanır; diş başına tekrar eklenemez.');
+        const kapsam=tur==='cene'?(n<30?'ust':'alt'):'dis', dis=kapsam==='dis'?n:null;
+        const onceki=_tpKalemler;_tpKalemler=tpKalemEkle(_tpKalemler,ad,kapsam,dis,hdKurus(String(fiyat)));
+        tpAnimBaslat(_tpKalemler[_tpKalemler.length-1],onceki);_tpHedef=null;render();
+      }catch(e){alert(e.message);}return true;
+    }
     _tpHedef={kapsam:'dis',dis:n};render();return true;
   }
   if(action==='tp-hedef-cene') {

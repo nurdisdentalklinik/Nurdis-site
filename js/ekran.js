@@ -446,7 +446,7 @@ document.addEventListener("click", async (e) => {
   if (!el) return;
   const action = el.dataset.action;
   if (typeof hbAction === "function" && hbAction(action, el)) return;
-  if (typeof tpAction === "function" && tpAction(action, el)) return;
+  if (typeof tpAction === "function" && tpAction(action, el, e)) return;
   if (typeof hastaDosyaAction === "function" && hastaDosyaAction(action, el)) return;
 
   if (!_entrySoundPlayed) { _entrySoundPlayed = true; playSound("login"); }

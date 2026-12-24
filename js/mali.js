@@ -2079,6 +2079,14 @@ function accAction(action, el) {
   /* ---- RANDEVU YÖNETİMİ ---- */
   if (A("rv-filtre")) { state.rvFiltre = el.dataset.f; render(); return true; }
   if (A("rv-new")) { state.rvEdit = ""; state.rvYeniId=window.fb?.hdRandevuId?.()||""; if(typeof hdBaslat==="function")hdBaslat(); render(); window.scrollTo(0, 0); return true; }
+  if (A("rv-hasta-listesi") || A("rv-hasta-dosya")) {
+    if(!state.adminLoggedIn || !window.fb?.getCurrentUser?.()?.isAdmin || typeof hdBaslat!=='function' || typeof hdAc!=='function'){alert('Yönetici oturumu veya hasta dosyası servisi doğrulanamadı.');return true;}
+    const r=A("rv-hasta-dosya")?(state.appointments||[]).find(x=>x.id===el.dataset.id):null;
+    if(A("rv-hasta-dosya") && (!r || !r.patientId)){alert('Randevuya bağlı hasta dosyası bulunamadı.');return true;}
+    state.adminTab='patient-files';hdBaslat();
+    if(r)hdAc(r.patientId);else{_hdHasta='';_hdMod='liste';}
+    render();return true;
+  }
   if (A("rv-edit")) { state.rvEdit = el.dataset.id; render(); window.scrollTo(0, 0); return true; }
   if (A("rv-cancel")) { state.rvEdit = undefined; render(); return true; }
 
@@ -2089,7 +2097,8 @@ function accAction(action, el) {
     if(!secim){alert('Hasta seçin veya yeni hasta oluşturun.');return true;}
     let yeniHasta=null;
     if(secim==='__yeni__'){
-      yeniHasta={ad:val('rv-yeni-ad'),soyad:val('rv-yeni-soyad'),telefon:val('rv-yeni-telefon')};
+      const parcalar=val('rv-yeni-adsoyad').split(/\s+/).filter(Boolean);
+      yeniHasta={ad:parcalar.slice(0,-1).join(' '),soyad:parcalar.at(-1)||'',telefon:val('rv-yeni-telefon')};
       if(!yeniHasta.ad||!yeniHasta.soyad||!yeniHasta.telefon){alert('Yeni hasta için ad, soyad ve telefon gerekli.');return true;}
     } else if(typeof _hdHastalar==='undefined' || !_hdHastalar.some(p=>p.id===secim)) {alert('Hasta bulunamadı; listeyi yenileyin.');return true;}
     if(!state.adminLoggedIn || !window.fb?.getCurrentUser?.()?.isAdmin || !state.fbReady || !window.fb?.hdRandevuOlustur){alert('Yönetici oturumu veya bulut bağlantısı doğrulanamadı.');return true;}
