@@ -265,54 +265,10 @@ function sabitIletisimHTML() {
    Uydurma sertifika/belge adı YAZILMAZ — yalnızca doğrulanabilir bilgi. */
 
 function guvenBolumuHTML() {
-  return `
-  <div class="card p4 mb5" style="background:linear-gradient(135deg,#F1F8F5,#E8F5F0);border:1px solid #A5D6A7;">
-    <p style="font-size:12px;font-weight:800;color:#1B5E20;margin:0 0 10px;">🛡️ Neden Nur Diş?</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
-
-      <div style="background:#fff;border-radius:11px;padding:10px;border:1px solid #C8E6C9;">
-        <p style="font-size:16px;margin:0 0 3px;">🧴</p>
-        <p style="font-size:10px;font-weight:800;color:#1B5E20;margin:0 0 3px;">Hijyen & Sterilizasyon</p>
-        <p style="font-size:9px;color:#2E7D32;margin:0;line-height:1.5;">Her hasta için tek kullanımlık malzeme; aletler otoklavda steril edilir.</p>
-      </div>
-
-      <div style="background:#fff;border-radius:11px;padding:10px;border:1px solid #C8E6C9;">
-        <p style="font-size:16px;margin:0 0 3px;">🕐</p>
-        <p style="font-size:10px;font-weight:800;color:#1B5E20;margin:0 0 3px;">Çalışma Saatleri</p>
-        <p style="font-size:9px;color:#2E7D32;margin:0;line-height:1.5;">Hafta içi 09:00–18:00<br/>Cumartesi 10:00–14:00<br/>Pazar kapalı</p>
-      </div>
-
-      <div style="background:#fff;border-radius:11px;padding:10px;border:1px solid #C8E6C9;">
-        <p style="font-size:16px;margin:0 0 3px;">👨‍⚕️</p>
-        <p style="font-size:10px;font-weight:800;color:#1B5E20;margin:0 0 3px;">Hekim</p>
-        <p style="font-size:9px;color:#2E7D32;margin:0;line-height:1.5;">Dt. Ramazan DAĞ<br/>Çukurova Üniv. Diş Hek.<br/>5 yıl klinik deneyim</p>
-      </div>
-
-      <div style="background:#fff;border-radius:11px;padding:10px;border:1px solid #C8E6C9;">
-        <p style="font-size:16px;margin:0 0 3px;">⚡</p>
-        <p style="font-size:10px;font-weight:800;color:#1B5E20;margin:0 0 3px;">Aynı Gün Muayene</p>
-        <p style="font-size:9px;color:#2E7D32;margin:0;line-height:1.5;">Şiddetli ağrı ve şişlikte aynı gün muayene için arayın.</p>
-      </div>
-
-    </div>
-
-    <!-- GERÇEK KLİNİK FOTOĞRAFLARI (kullanıcının kendi çekimleri) -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;">
-      <img src="foto/klinik-ekip.webp" alt="Nur Diş klinik ekibi tedavi sırasında"
-        loading="lazy" style="width:100%;height:150px;object-fit:cover;object-position:center;border-radius:10px;border:1px solid #C8E6C9;" />
-      <img src="foto/klinik-tedavi.webp" alt="Dt. Ramazan DAĞ tedavi uygularken"
-        loading="lazy" style="width:100%;height:150px;object-fit:cover;object-position:center;border-radius:10px;border:1px solid #C8E6C9;" />
-    </div>
-    <p style="font-size:8.5px;color:#558B2F;margin:5px 0 0;text-align:center;">📷 Kliniğimizden gerçek kareler</p>
-
-    <a href="${(typeof klinikHaritaLinki === "function") ? klinikHaritaLinki() : "https://www.google.com/maps/search/?api=1&query=37.228247,40.626556"}"
-       target="_blank" rel="noopener"
-       style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;
-       background:#fff;border:1px solid #A5D6A7;border-radius:10px;padding:9px;text-decoration:none;
-       font-size:10.5px;font-weight:800;color:#1B5E20;">
-      ⭐ Google'da değerlendir / yorumları gör
-    </a>
-  </div>`;
+  /* v141: Bölüm js/vitrin.js'e taşındı (gerçekçi 3D simgeler, hekimin gerçek
+     fotoğrafı, canlı açık/kapalı durumu, emoji yok). Bu ad, eski çağrılar
+     hata vermesin diye duruyor. */
+  return (typeof vitrinNedenHTML === "function") ? vitrinNedenHTML() : "";
 }
 
 /* ---------------- 7d) PWA: ANA EKRANA EKLE YÖNLENDİRMESİ ----------------

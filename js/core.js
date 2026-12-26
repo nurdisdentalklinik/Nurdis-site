@@ -651,10 +651,10 @@ function renderHome() {
     </button>`).join("");
 
   const stats = [
-    { n:"5+", tr:"Yıllık Deneyim", en:"Years Experience" },
-    { n:String(SERVICES.length)+"+", tr:"Tedavi Çeşidi", en:"Treatment Types" },
-    { n:"6", tr:"Gün Açık", en:"Days Open" },
-    { n:"%100", tr:"Steril Ortam", en:"Sterile Care" },
+    { n:"5+", tr:"Yıllık Deneyim", en:"Years Experience", olcer:"parca" },
+    { n:String(SERVICES.length)+"+", tr:"Tedavi Çeşidi", en:"Treatment Types", olcer:"parca" },
+    { n:"6", tr:"Gün Açık", en:"Days Open", olcer:"gun" },
+    { n:"%100", tr:"Steril Ortam", en:"Sterile Care", olcer:"cubuk" },
   ];
 
 
@@ -749,11 +749,13 @@ function renderHome() {
         </div>
       </div>
 
-      <div class="stats-band mb5">
+      <!-- v141: rakam bandı + "Neden Nur Diş?" → js/vitrin.js (3D simgeler, sayaç,
+           canlı açık/kapalı durumu). vitrin.js yüklenemezse eski band çizilir. -->
+      ${(typeof vitrinBandHTML === "function") ? vitrinBandHTML(stats) : `<div class="stats-band mb5">
         ${stats.map(s => `<div class="stat-cell"><p class="stat-num">${s.n}</p><p class="stat-tr">${s.tr}</p><p class="stat-en">${s.en}</p></div>`).join("")}
-      </div>
+      </div>`}
 
-      ${(typeof guvenBolumuHTML === "function") ? guvenBolumuHTML() : ""}
+      ${(typeof vitrinNedenHTML === "function") ? vitrinNedenHTML() : ((typeof guvenBolumuHTML === "function") ? guvenBolumuHTML() : "")}
 
       ${(typeof cihazlarBandiHTML === "function") ? cihazlarBandiHTML() : ""}
 

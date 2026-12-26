@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v140";
+const CACHE_VERSION = "v141";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
@@ -33,6 +33,9 @@ const ASSETS = [
   "./treatment-process.webp", "./info-toothache.webp",
   /* v97: GERÇEK klinik fotoğrafları (kullanıcının kendi çekimleri) */
   "./foto/once-sonra-1.webp", "./foto/klinik-ekip.webp", "./foto/klinik-tedavi.webp",
+  /* v141: ana sayfa vitrini (3D simgeler + hekimin küçük fotoğrafı) */
+  "./js/vitrin.js", "./vitrin/dis-3d.webp", "./vitrin/hijyen.webp", "./vitrin/saat.webp",
+  "./vitrin/acil.webp", "./vitrin/yildiz.webp", "./vitrin/hekim.webp",
   "./foto/surec-kanal.webp", "./foto/surec-kamera.webp",
   /* v98: TEMSİLİ görseller (kliniğe ait değil, etiketli) */
   "./foto/beyazlatma-once-sonra.webp", "./foto/temizlik-once-sonra.webp", "./foto/temsili-implant.webp",
