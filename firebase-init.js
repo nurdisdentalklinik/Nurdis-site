@@ -1213,14 +1213,14 @@ function hbProfilOzet(p) { return {firstName:String(p.firstName||''),lastName:St
 function hbTedaviOzet(p) { return {userName:String(p.userName||''),treatmentName:String(p.treatmentName||''),date:String(p.date||'')}; }
 function hbHastaOzet(p) { return {ad:String(p.ad||''),soyad:String(p.soyad||''),hastaNo:String(p.hastaNo||'')}; }
 function hbAyniKimlik(a,b) { return !!b && Object.keys(a).every(k=>a[k]===b[k]); }
-async function hbHesapBagla(hastaId, uid, beklenen, hastaBeklenen, ipucu) {
+async function hbHesapBagla(hastaId, uid, beklenen, hastaBeklenen, ipucu, beklenenHastaTelefon) {
   hbKimlikDogrula(hastaId);hbKimlikDogrula(uid);
   const hastaRef=doc(db,'clinic_patients',hastaId), profilRef=doc(db,'user_profiles',uid), indis=doc(db,'clinic_account_links',uid);
   return runTransaction(db,async tx=>{
     const hasta=await tx.get(hastaRef), profil=await tx.get(profilRef), bag=await tx.get(indis);
     const randevu=ipucu ? await tx.get(doc(db,'appointments',hbKimlikDogrula(ipucu.id))) : null;
     if(!hasta.exists())throw Error('Hasta dosyası bulunamadı.');
-    if(!hbAyniKimlik(hbHastaOzet(hasta.data()),hastaBeklenen))throw Error('Hasta bilgileri değişti; dosyayı yenileyip tekrar doğrulayın.');
+    if(!hbAyniKimlik(hbHastaOzet(hasta.data()),hastaBeklenen) || (beklenenHastaTelefon!==undefined && String(hasta.data().telefon||'')!==beklenenHastaTelefon))throw Error('Hasta bilgileri değişti; dosyayı yenileyip tekrar doğrulayın.');
     if(!profil.exists())throw Error('Seçilen hesap profili bulunamadı; listeyi yenileyin.');
     if(auth.currentUser?.uid===uid)throw Error('Yönetici hesabı hasta hesabı olarak bağlanamaz.');
     if(!hbAyniKimlik(hbProfilOzet(profil.data()),beklenen))throw Error('Hesap bilgileri değişti. Tekrar seçip doğrulayın.');

@@ -1,8 +1,8 @@
 /* Yönetici dosyası: mevcut verileri taşımadan, açık seçimle ilişkilendirir.
    Hasta hesabına klinik dosyası okuma izni vermez; tüm veriler bellekte kalır. */
-let _hbHasta='', _hbNesil=0, _hbKayit=null, _hbProfiller=[], _hbProfilAcik=false, _hbEskiAcik=false, _hbHata='', _hbYukleniyor=false;
+let _hbHasta='', _hbNesil=0, _hbKayit=null, _hbProfiller=[], _hbProfilAcik=false, _hbEskiAcik=false, _hbHata='', _hbYukleniyor=false, _hbOneriHazir=false, _hbOneriHata='';
 function hbTemizle() {
-  _hbNesil++;_hbHasta='';_hbKayit=null;_hbProfiller=[];_hbProfilAcik=false;_hbEskiAcik=false;_hbHata='';_hbYukleniyor=false;
+  _hbNesil++;_hbHasta='';_hbKayit=null;_hbProfiller=[];_hbProfilAcik=false;_hbEskiAcik=false;_hbHata='';_hbYukleniyor=false;_hbOneriHazir=false;_hbOneriHata='';
 }
 function hbHastaDegistir(id) {
   hbTemizle();_hbHasta=id;if(id)hbYukle();
@@ -10,9 +10,35 @@ function hbHastaDegistir(id) {
 async function hbYukle() {
   const id=_hbHasta, n=++_hbNesil;if(!id || !window.fb?.hbKayitlariGetir)return;
   _hbYukleniyor=true;_hbHata='';
-  try { const sonuc=await window.fb.hbKayitlariGetir(id);if(_hbHasta===id&&_hbNesil===n)_hbKayit=sonuc; }
+  try {
+    const sonuc=await window.fb.hbKayitlariGetir(id);if(_hbHasta!==id||_hbNesil!==n)return;
+    _hbKayit=sonuc;_hbProfiller=[];_hbOneriHazir=false;_hbOneriHata='';
+    if(!sonuc.uid && typeof window.fb.hbHesapListesi==='function') {
+      try { const profiller=await window.fb.hbHesapListesi();if(_hbHasta===id&&_hbNesil===n){_hbProfiller=profiller;_hbOneriHazir=true;} }
+      catch(e){if(_hbHasta===id&&_hbNesil===n)_hbOneriHata='Eşleşmeler yüklenemedi; yeniden deneyin.';}
+    } else if(!sonuc.uid) { _hbOneriHata='Eşleşme servisi hazır değil; yeniden deneyin.'; }
+  }
   catch(e){if(_hbHasta===id&&_hbNesil===n){_hbKayit=null;_hbHata=e?.message||'Bağlı kayıtlar okunamadı.';}}
   finally{if(_hbHasta===id&&_hbNesil===n){_hbYukleniyor=false;hdCizimGuncelle();}}
+}
+// Yalnız karşılaştırma içindir, kimlik veya telefon sahipliği doğrulaması değildir.
+function hbAdNorm(x) { return String(x||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('tr-TR'); }
+function hbTelefonNorm(x) {
+  let v=String(x||'').trim().replace(/[\s().-]/g,'');
+  if(!/^\+?\d+$/.test(v))return '';
+  if(v.startsWith('+90'))v=v.slice(3);else if(v.startsWith('0090'))v=v.slice(4);else if(v.startsWith('90') && v.length===12)v=v.slice(2);else if(v.startsWith('0') && v.length===11)v=v.slice(1);
+  return /^[2-5]\d{9}$/.test(v)?v:'';
+}
+function hbEslesmeAnahtari(ad,soyad,telefon) {
+  const a=hbAdNorm(ad),s=hbAdNorm(soyad),t=hbTelefonNorm(telefon);
+  return a && s && t ? JSON.stringify([a,s,t]) : '';
+}
+function hbTekOneri(hasta) {
+  if(!_hbOneriHazir || !hasta || !Array.isArray(_hbProfiller) || typeof _hdHastalar==='undefined')return null;
+  const key=hbEslesmeAnahtari(hasta.ad,hasta.soyad,hasta.telefon);if(!key)return null;
+  const h=_hdHastalar.filter(x=>hbEslesmeAnahtari(x.ad,x.soyad,x.telefon)===key);
+  const p=_hbProfiller.filter(x=>hbEslesmeAnahtari(x.firstName,x.lastName,x.telefon)===key);
+  return h.length===1 && h[0].id===hasta.id && p.length===1 ? p[0] : null;
 }
 // Randevu bilgisi sadece yöneticinin tanımasına yardımcıdır; kimlik kanıtı değildir.
 function hbHesapIpucu(uid) {
@@ -23,13 +49,14 @@ function hbPanel(p) {
   if(!p || p.id!==_hbHasta)return '';
   const kayit=_hbKayit||{}, uid=kayit.uid||'', eski=kayit.eski||[], teds=kayit.hesapTedaviler||[], notes=kayit.notlar||[], files=kayit.dosyalar||[];
   const aralik=x=>_hdEscape(x||'—');
-  const manuel=(state.treatments||[]).filter(t=>t.id&&!t.uid);
+  const manuel=(state.treatments||[]).filter(t=>t.id&&!t.uid), oneri=!uid?hbTekOneri(p):null;
   const kayitAdi=t=>[t.userName||'İsimsiz',t.treatmentName||'Tedavi',t.date||'tarih yok','ID '+t.id].join(' · ');
   return `<div class="card p4 mb3" style="border:1px solid #9caf88;">
     <h3>🔗 Eski tedaviler ve hasta portalı</h3><button data-action="hb-yenile">Bağlı kayıtları yenile</button>
     <p class="footnote">Bu bölüm yalnız yöneticiye görünür. İsim benzerliğine göre otomatik eşleştirme yapılmaz; hesap bağlamak hastaya klinik dosyası erişimi vermez. Hesap bilgileri hasta tarafından girilmiş olabilir; kimliği ayrıca doğrulayın.</p>
     ${_hbHata?`<p role="alert" style="color:#b71c1c;">${aralik(_hbHata)}</p>`:''}${_hbYukleniyor?'<p class="footnote">Bağlı kayıtlar sunucudan doğrulanıyor…</p>':''}
     ${!_hbKayit?'<p class="footnote">Hesap bağlantısı henüz doğrulanmadı.</p>':uid?`<p>Bağlı hasta hesabı: <b>${aralik(_hbProfiller.find(x=>x.uid===uid)?.email||uid)}</b></p><button data-action="hb-hesap-ayir">Hesap bağlantısını kaldır</button>`:`<p class="footnote">Henüz hasta hesabı bağlanmadı.</p><button data-action="hb-profilleri-ac">Hesap seç</button>`}
+    ${!uid&&_hbKayit?(oneri?`<div class="card p3" style="background:#eaf4e8;border:1px solid #9caf88;"><b>Olası hesap eşleşmesi</b><p>${aralik(oneri.ad)} · ${aralik(oneri.telefon)}${oneri.email?' · '+aralik(oneri.email):''}</p><p class="footnote">Ad, soyad ve telefon listede tek eşleşiyor. Bu bilgiler kimlik kanıtı değildir; hastayla doğrulayın. Bağlantı ancak sizin onayınızla kurulur.</p><button type="button" data-action="hb-oneriyi-bagla">Eşleşmeyi incele ve onayla</button></div>`:_hbOneriHata?`<p class="footnote">${_hdEscape(_hbOneriHata)}</p>`:_hbOneriHazir?'<p class="footnote">Tek bir ad, soyad ve telefon eşleşmesi bulunamadı. Bilgiler eksik, farklı veya birden fazla olabilir.</p>':'<p class="footnote">Olası eşleşmeler kontrol ediliyor…</p>'):''}
     ${_hbProfilAcik&&!uid?`<label for="hb-hesap">Hasta hesabı — kimliği dikkatle doğrulayın</label><select id="hb-hesap" class="input"><option value="">Hesap seçin</option>${_hbProfiller.map(x=>`<option value="${_hdAttr(x.uid)}">${aralik(x.ad)} · ${aralik(x.email)} · ${aralik(x.telefon)} · UID ${aralik(x.uid)}${hbHesapIpucu(x.uid)?' · Randevu: '+aralik(hbHesapIpucu(x.uid).name)+' '+aralik(hbHesapIpucu(x.uid).phone):''}</option>`).join('')}</select><button data-action="hb-hesap-bagla">Seçilen hesabı bağla</button>${!_hbProfiller.length?'<p class="footnote">Kayıtlı hasta profili bulunamadı.</p>':''}`:''}
     <h4>Eski tedaviler <small>(başlangıç bakiyesi: 0)</small></h4>
     <p class="footnote">Bu geçmiş kayıtlar bilgilendirme amaçlıdır; tutarları yeni borca eklenmez.</p>
@@ -61,7 +88,13 @@ function hbAction(action,el) {
   if(action==='hb-dosya-indir'){try{const f=(_hbKayit?.dosyalar||[]).find(x=>x.id===el.dataset.id);if(!f)throw Error('Belge bulunamadı.');hbGuvenliIndir(f);}catch(e){alert(e.message);}return true;}
   let islem;
   if(action==='hb-profilleri-ac') {
-    _hbProfilAcik=true;islem=()=>window.fb.hbHesapListesi().then(items=>{if(_hbHasta===hastaId)_hbProfiller=items;});
+    _hbProfilAcik=true;islem=()=>window.fb.hbHesapListesi().then(items=>{if(_hbHasta===hastaId){_hbProfiller=items;_hbOneriHazir=true;_hbOneriHata='';}});
+  } else if(action==='hb-oneriyi-bagla') {
+    const profil=hbTekOneri(hasta);
+    if(!profil || _hbKayit?.uid){alert('Eşleşme değişti veya artık tek değil; listeyi yenileyin.');return true;}
+    const telefon=String(hasta.telefon||'');
+    if(!confirm(`${hasta.ad} ${hasta.soyad} · #${hasta.hastaNo||'—'} · ${telefon}\n${profil.ad||'—'} · ${profil.telefon||'—'}${profil.email?' · '+profil.email:''}\n\nAd, soyad ve telefon eşleşmesi kimlik kanıtı değildir. Hastayla kimliği doğruladınız mı? Bu hesabı bağlamak istiyor musunuz?`))return true;
+    islem=()=>window.fb.hbHesapBagla(hastaId,profil.uid,{firstName:profil.firstName,lastName:profil.lastName,email:profil.email,telefon:profil.telefon},hastaBeklenen,null,telefon);
   } else if(action==='hb-hesap-bagla') {
     const uid=document.getElementById('hb-hesap')?.value,profil=_hbProfiller.find(x=>x.uid===uid);
     if(!profil){alert('Önce listeden bir hasta hesabı seçin.');return true;}
