@@ -2,6 +2,7 @@
    hesaplanır; plan oluşturmak yapılan tedavi veya tahsilat iddiası değildir. */
 const TP_DISLER = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28,48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
 let _tpHasta='', _tpId='', _tpRev=0, _tpDuzenle=false, _tpIslem='', _tpKalemler=[], _tpIndirimTip='yuzde', _tpIndirimMetin='0', _tpTarih='', _tpDisKaydir=null, _tpIslemKaydir=0, _tpPlanKaydir=0, _tpHedef=null, _tpAnimDisler=new Set(), _tpOncekiDisler=new Map(), _tpAnimNesil=0;
+let _tpEksik=new Set(), _tpEksikMod=false; // v140: eksik dişler ve işaretleme modu
 function tpBugun(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function tpKapsamDisleri(k) {
   if (k.kapsam==='tum') return TP_DISLER;
@@ -55,18 +56,40 @@ function tpKapsamAd(k) {
 function tpBaslat(plan) {
   if (!_hdHasta || !window.fb?.getCurrentUser?.()?.isAdmin) return;
   if (typeof window.fb?.hdYeniPlanId!=='function') { alert('Plan servisi henüz hazır değil. Sayfayı yenileyin.'); return; }
-  _tpHasta=_hdHasta; _tpIslem=''; _tpDisKaydir=null; _tpIslemKaydir=0; _tpPlanKaydir=0; _tpHedef=null; _tpAnimDisler.clear(); _tpOncekiDisler.clear(); _tpAnimNesil++; _tpTarih=plan?.tarih||tpBugun();
+  _tpHasta=_hdHasta; _tpEksikMod=false; _tpIslem=''; _tpDisKaydir=null; _tpIslemKaydir=0; _tpPlanKaydir=0; _tpHedef=null; _tpAnimDisler.clear(); _tpOncekiDisler.clear(); _tpAnimNesil++; _tpTarih=plan?.tarih||tpBugun();
   if (plan) {
     try { tpDogrula(plan); } catch(e) { alert('Plan açılamadı: '+e.message); return; }
     _tpId=plan.id; _tpRev=Number(plan.rev)||1; _tpDuzenle=true;
-    _tpKalemler=plan.kalemler.map(x=>({...x})); _tpIndirimTip=plan.indirimTip; _tpIndirimMetin=(plan.indirimDeger/100).toFixed(2);
+    _tpKalemler=plan.kalemler.map(x=>({...x})); _tpIndirimTip=plan.indirimTip; _tpIndirimMetin=(plan.indirimDeger/100).toFixed(2); _tpEksik=new Set(tpEksikDogrula(plan.eksikDisler));
   } else {
     _tpId=window.fb.hdYeniPlanId(_tpHasta); _tpRev=0; _tpDuzenle=false;
-    _tpKalemler=[]; _tpIndirimTip='yuzde'; _tpIndirimMetin='0';
+    _tpKalemler=[]; _tpIndirimTip='yuzde'; _tpIndirimMetin='0'; _tpEksik=new Set(tpSonEksikDisler());
   }
   _hdMod='plan'; render();
 }
-function tpTemizle() { _tpHasta='';_tpId='';_tpRev=0;_tpDuzenle=false;_tpIslem='';_tpKalemler=[];_tpIndirimTip='yuzde';_tpIndirimMetin='0';_tpTarih='';_tpHedef=null;_tpAnimDisler.clear();_tpOncekiDisler.clear();_tpAnimNesil++; }
+function tpTemizle() { _tpEksik=new Set();_tpEksikMod=false;_tpHasta='';_tpId='';_tpRev=0;_tpDuzenle=false;_tpIslem='';_tpKalemler=[];_tpIndirimTip='yuzde';_tpIndirimMetin='0';_tpTarih='';_tpHedef=null;_tpAnimDisler.clear();_tpOncekiDisler.clear();_tpAnimNesil++; }
+// v140: Eksik dişler hastanın ağzını tanımlar; ücret satırı değildir, planla birlikte saklanır.
+function tpEksikDogrula(a){return Array.isArray(a)?[...new Set(a.map(Number).filter(n=>TP_DISLER.includes(n)))].sort((x,y)=>TP_DISLER.indexOf(x)-TP_DISLER.indexOf(y)):[];}
+function tpEksikListe(){return tpEksikDogrula([..._tpEksik]);}
+function tpSonEksikDisler(){
+  const zaman=o=>{try{return o.guncellemeZamani?.toDate?.().toISOString()||o.zaman||'';}catch(_){return o.zaman||'';}};
+  const planlar=(typeof _hdOlaylar!=='undefined'?_hdOlaylar:[]).filter(o=>o.tip==='tedavi_plani'&&Array.isArray(o.eksikDisler)).sort((a,b)=>String(zaman(b)).localeCompare(String(zaman(a))));
+  return tpEksikDogrula(planlar[0]?.eksikDisler);
+}
+// v140: Tedavi listesi ve ödeme bilgisi WhatsApp'ta hastanın numarasına hazır mesaj olarak açılır.
+function tpWaAc(tel,metin){
+  let url;
+  if(typeof waLink==='function')url=waLink(tel,metin);
+  else{const d=String(tel||'').replace(/\D/g,'');const num=d.length===11&&d.startsWith('0')?'9'+d:d.length===10?'90'+d:d;url='https://wa.me/'+num+'?text='+encodeURIComponent(metin);}
+  const w=window.open(url,'_blank','noopener');if(!w)location.href=url;
+}
+function tpTarihYaz(t){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t||''));return m?m[3]+'.'+m[2]+'.'+m[1]:new Date().toLocaleDateString('tr-TR');}
+function tpWhatsappMetni(p,o){
+  const satirlar=o.kalemler.map((k,i)=>(i+1)+'. '+k.islem+' — '+tpKapsamAd(k)+' — '+hdPara(k.birimKurus)+(k.tamamlandi===true?' (tamamlandı)':''));
+  return ['*Nur Diş & Dental Klinik*','*Tedavi Planı*','Hasta: '+[p?.ad,p?.soyad].filter(Boolean).join(' '),'Tarih: '+tpTarihYaz(o.tarih),'',...satirlar,'',
+    'Ara toplam: '+hdPara(o.brut),...(o.indirim>0?['İndirim: −'+hdPara(o.indirim)]:[]),'*Plan toplamı: '+hdPara(o.net)+'*',
+    ...(o.eksik&&o.eksik.length?['','Eksik dişler: '+o.eksik.join(', ')]:[]),'','Bu plan bilgilendirme amaçlıdır; kesin tedavi muayene sonrası belirlenir.','Nur Diş & Dental Klinik · 0505 105 03 02'].join('\n');
+}
 // Ölçeklenebilir, kendi içinde çizilmiş dental simgeler; harici resim gerektirmez.
 function tpSimge(tip) {
   const bas='<svg class="tp-ikon tp-ikon-'+tip+'" viewBox="0 0 64 64" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">';
@@ -84,6 +107,8 @@ function tpSimge(tip) {
 // İşlem adları yalnızca görsel simge seçimi için sınıflandırılır; kayıtlar aynen saklanır.
 function tpIslemTuru(ad) {
   const t=String(ad||'').toLocaleLowerCase('tr-TR');
+  // v140: Üst yapı (abutment + kron) kaplama olarak çizilir; implant satırı yalnızca vidayı gösterir.
+  if(t.includes('üst yapı')||t.includes('ust yapi')||t.includes('üstyapı')||t.includes('abutment')||t.includes('implant üstü')||t.includes('implant ustu'))return 'kaplama';
   if(t.includes('implant'))return 'implant';
   if(t.includes('köprü')||t.includes('kopru'))return 'kopru';
   if(t.includes('şeffaf')||t.includes('seffaf')||t.includes('plak'))return 'plak';
@@ -127,22 +152,28 @@ function tpDisGorselDurumu(n, satir) {
   const turler=satir.map(k=>tpIslemTuru(k.islem));
   const sonYapisal=[...turler].reverse().find(t=>t==='implant'||t==='cekim'||t==='kanal');
   let ana=sonYapisal||[...turler].reverse().find(t=>['kaplama','kanal','dolgu'].includes(t))||'dogal';
-  return {ana,kaplama:turler.includes('kaplama') || turler.includes('kopru'),dolgu:turler.includes('dolgu'),
-    tel:satir.some(k=>tpIslemTuru(k.islem)==='ortodonti'),
+  // v140: Eksik diş — implant yoksa diş/kök çizilmez; köprü gövdesi (kaplama) yine görünür.
+  const eksik=_tpEksik.has(n)&&ana!=='implant';
+  if(eksik)ana='eksik';
+  return {ana,kaplama:turler.includes('kaplama') || turler.includes('kopru'),dolgu:!eksik&&turler.includes('dolgu'),
+    tel:!eksik&&satir.some(k=>tpIslemTuru(k.islem)==='ortodonti'),
     plak:satir.some(k=>tpIslemTuru(k.islem)==='plak'),
-    beyaz:satir.some(k=>tpIslemTuru(k.islem)==='beyazlatma'),tekSayisi:tek.length};
+    beyaz:satir.some(k=>tpIslemTuru(k.islem)==='beyazlatma'),tekSayisi:tek.length,eksik};
 }
 function tpDisTemelTip(n) { return n%10<=2?'incisor':n%10===3?'canine':'molar'; }
 function tpDisResimTip(n, durum) {
-  if(durum.ana==='implant')return n%10>=4?'implant_molar':'implant';
+  // v140: Yalnızca vida; aynı dişe üst yapı/kaplama eklenince dayanak da çizilir.
+  if(durum.ana==='implant')return (durum.kaplama?'implant_dayanak':'implant')+(n%10>=4?'_molar':'');
   if(durum.ana==='kanal')return 'kanal';
   if(durum.ana==='dolgu' && n%10<=2)return 'metal';
   return tpDisTemelTip(n);
 }
 function tpDisResmi(n, durum) {
   if(durum.ana==='cekim')return '<span class="tp-cek-bosluk" aria-hidden="true"></span>';
+  if(durum.ana==='eksik')return durum.kaplama?'':'<span class="tp-eksik-bosluk" aria-hidden="true"></span>';
   const tip=tpDisResimTip(n,durum),kok=durum.ana==='implant'||durum.ana==='kanal';
-  return `<img class="tp-cene-dis-resim ${n>=30?'alt':''} ${kok?'tp-koklu':''}" src="./assets/cene133/${tip}.webp" alt="" aria-hidden="true"/>`;
+  const klasor=durum.ana==='implant'?'cene140':'cene133'; // v140: kuronsuz implant görselleri
+  return `<img class="tp-cene-dis-resim ${n>=30?'alt':''} ${kok?'tp-koklu':''}" src="./assets/${klasor}/${tip}.webp" alt="" aria-hidden="true"/>`;
 }
 function tpYariKaplama(n,durum) {
   if(!durum.kaplama||durum.ana==='cekim')return '';
@@ -172,8 +203,8 @@ function tpDisButon(n, i) {
   let y=n<30?sinir(ustKenar)-2.5:sinir(altKenar)-23.5;
   const koklu=g.ana==='implant'||g.ana==='kanal';
   if(koklu)y=n<30?Math.max(14,y):Math.min(60,y);
-  const sinif=[n>=30?'alt':'ust',_tpAnimDisler.has(n)?'tp-gecis':'',g.ana==='cekim'?'tp-bos':'',koklu?'tp-koklu-dis':'',g.kaplama?'tp-kaplama':'',g.dolgu?'tp-dolgu':'',g.tel?'tp-tel':'',g.plak?'tp-plak':'',g.beyaz?'tp-beyaz':''].join(' ');
-  return `<button type="button" class="tp-cene-dis ${sinif}" style="left:${x}%;top:${y}%;width:${w*.997}%" data-action="tp-dis-sec" data-dis="${n}" data-gorsel="${g.ana}" aria-label="${n} numaralı diş${adlar?' — planda: '+_hdAttr(adlar):''}. İşlem seç" title="${_hdAttr(n+' numaralı diş'+(adlar?' — '+adlar:''))}">${_tpOncekiDisler.has(n)?`<span class="tp-gecis-eski" aria-hidden="true">${_tpOncekiDisler.get(n)}</span>`:''}${tpDisResmi(n,g)}${tpYariKaplama(n,g)}${g.dolgu&&g.ana!=='cekim'&&!(g.ana==='dolgu'&&n%10<=2)?'<span class="tp-restorasyon" aria-hidden="true"></span>':''}${g.tel&&g.ana!=='cekim'?'<span class="tp-braket" aria-hidden="true"></span>':''}${g.plak&&g.ana!=='cekim'?'<span class="tp-plak-katman" aria-hidden="true"></span>':''}<span class="tp-cene-dis-no">${n}</span>${g.tekSayisi>1?`<span class="tp-kac" aria-hidden="true">${g.tekSayisi}</span>`:''}</button>`;
+  const sinif=[n>=30?'alt':'ust',_tpAnimDisler.has(n)?'tp-gecis':'',g.ana==='cekim'?'tp-bos':'',g.ana==='eksik'?'tp-eksik':'',koklu?'tp-koklu-dis':'',g.kaplama?'tp-kaplama':'',g.dolgu?'tp-dolgu':'',g.tel?'tp-tel':'',g.plak?'tp-plak':'',g.beyaz?'tp-beyaz':''].join(' ');
+  return `<button type="button" class="tp-cene-dis ${sinif}" style="left:${x}%;top:${y}%;width:${w*.997}%" data-action="tp-dis-sec" data-dis="${n}" data-gorsel="${g.ana}" aria-label="${n} numaralı diş${_tpEksik.has(n)?' (eksik)':''}${adlar?' — planda: '+_hdAttr(adlar):''}. ${_tpEksikMod?'Eksik olarak işaretle veya kaldır':'İşlem seç'}"${_tpEksikMod?` aria-pressed="${_tpEksik.has(n)}"`:''} title="${_hdAttr(n+' numaralı diş'+(adlar?' — '+adlar:''))}">${_tpOncekiDisler.has(n)?`<span class="tp-gecis-eski" aria-hidden="true">${_tpOncekiDisler.get(n)}</span>`:''}${tpDisResmi(n,g)}${tpYariKaplama(n,g)}${g.dolgu&&g.ana!=='cekim'&&!(g.ana==='dolgu'&&n%10<=2)?'<span class="tp-restorasyon" aria-hidden="true"></span>':''}${g.tel&&g.ana!=='cekim'?'<span class="tp-braket" aria-hidden="true"></span>':''}${g.plak&&g.ana!=='cekim'?'<span class="tp-plak-katman" aria-hidden="true"></span>':''}<span class="tp-cene-dis-no">${n}</span>${g.tekSayisi>1?`<span class="tp-kac" aria-hidden="true">${g.tekSayisi}</span>`:''}</button>`;
 }
 function tpPlakGorseli() {
   const plaklar=_tpKalemler.filter(k=>tpIslemTuru(k.islem)==='plak');
@@ -219,11 +250,18 @@ function tpRender(p) {
     .tp-cene-dis.alt.tp-gecis > .tp-yari-kaplama{animation:tp-kron-in-alt .65s ease-out both}
     @media(prefers-reduced-motion:reduce){.tp-cene-dis.tp-gecis > .tp-yari-kaplama{animation:none!important}}
     .tp-onizleme{display:flex;align-items:center;gap:14px;margin:8px 0 10px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#d9ece8,#f4f9f5);border:1px solid #b9d9d1;color:#244c45}.tp-onizleme p{font-size:11px;line-height:1.4;margin:3px 0}.tp-buyuk-dis{position:relative;flex:none;width:60px;height:90px}.tp-buyuk-dis .tp-cene-dis-resim.tp-koklu{height:100%;top:0}.tp-buyuk-dis .tp-yari-kaplama.kok{top:52%;height:48%}.tp-buyuk-dis .tp-yari-kaplama.alt.kok{top:0}.tp-buyuk-dis .tp-yari-sinir.kok{top:55%;height:40%}.tp-buyuk-dis .tp-yari-sinir.alt.kok{top:4%}.tp-buyuk-dis .tp-braket:before{left:-15%;right:-15%}
+  
+    .tp-eksik-arac{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}.tp-eksik-dugme{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #9c5458;background:#fff;color:#7a2f35;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}.tp-eksik-arac.acik .tp-eksik-dugme{background:#9c5458;color:#fff}.tp-eksik-ozet{font-size:12px;font-weight:700;color:#5b3b3e}.tp-eksik-temizle{min-height:36px;padding:0 8px;border:0;background:none;color:#7a2f35;text-decoration:underline;font:inherit;font-size:12px;cursor:pointer}
+    .tp-eksik-bilgi{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fbeaea;color:#7a2f35;font-size:12px;font-weight:600}
+    .tp-eksik-bosluk{position:absolute;left:16%;right:16%;top:6%;height:66%;border:2px dashed rgba(255,206,206,.9);border-radius:38% 38% 46% 46%;background:rgba(70,18,26,.35);box-sizing:border-box}.tp-cene-dis.alt .tp-eksik-bosluk{top:28%;border-radius:46% 46% 38% 38%}
+    .tp-cene-sahne.tp-eksik-modu .tp-cene-dis{cursor:crosshair;outline:1px dashed rgba(255,255,255,.4);outline-offset:-2px}.tp-cene-sahne.tp-eksik-modu .tp-cene-dis.tp-eksik{outline:2px solid #ffb4b4}
+    .tp-paylas{display:block;width:100%;min-height:46px;margin:0 0 8px;border:0;border-radius:12px;background:#1fa855;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}.tp-paylas:disabled{opacity:.5;cursor:not-allowed}
   </style><div class="tp-tamekran" id="tp-tamekran" role="dialog" aria-modal="true" aria-label="Tedavi planı"><div class="card tp-kart" style="border:1px solid #80cbc4;background:linear-gradient(140deg,#f0faf8,#f5f2ff);">
     <button data-action="tp-iptal">← Dosyaya dön</button><h3 style="color:#00695c;">${tpSimge('dis')} Tedavi Planı · ${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</h3>
-    <p class="footnote tp-aciklama">Çenedeki dişe dokunun ve işlem seçin. İşlemler dişin üzerinde gösterilir. Temizlik ve beyazlatma tüm ağıza, şeffaf plak ve ortodonti seçilen çeneye uygulanır.</p>
+    <p class="footnote tp-aciklama">Çenedeki dişe dokunun ve işlem seçin. İmplant yalnızca vida olarak görünür; üst yapı için aynı dişe kaplama (ör. Zirkonyum Kaplama) ekleyin. Ağızda olmayan dişleri “Eksik dişleri işaretle” ile çıkarın. İşlemler dişin üzerinde gösterilir. Temizlik ve beyazlatma tüm ağıza, şeffaf plak ve ortodonti seçilen çeneye uygulanır.</p>
     <div class="tp-duzen"><div class="tp-panel">
-      <div class="tp-cene-sahne" role="group" aria-label="Üst ve alt çene, tek tek seçilebilir dişler">${all[0].map(tpDisButon).join('')}${all[1].map(tpDisButon).join('')}<div class="tp-diseti-on ust" aria-hidden="true"></div><div class="tp-diseti-on alt" aria-hidden="true"></div>${tpPlakGorseli()}</div>
+      <div class="tp-eksik-arac${_tpEksikMod?' acik':''}"><button type="button" class="tp-eksik-dugme" data-action="tp-eksik-mod" aria-pressed="${_tpEksikMod}">${_tpEksikMod?'Tamam':'Eksik dişleri işaretle'}</button><span class="tp-eksik-ozet">${_tpEksik.size?'Eksik: '+tpEksikListe().join(', '):'Eksik diş işaretlenmedi'}</span>${_tpEksikMod&&_tpEksik.size?'<button type="button" class="tp-eksik-temizle" data-action="tp-eksik-temizle">Tümünü kaldır</button>':''}</div>${_tpEksikMod?'<p class="tp-eksik-bilgi" role="status">Ağızda olmayan dişlere dokunun; tekrar dokunmak geri alır. Bitince “Tamam”a basın.</p>':''}
+      <div class="tp-cene-sahne${_tpEksikMod?' tp-eksik-modu':''}" role="group" aria-label="Üst ve alt çene, tek tek seçilebilir dişler">${all[0].map(tpDisButon).join('')}${all[1].map(tpDisButon).join('')}<div class="tp-diseti-on ust" aria-hidden="true"></div><div class="tp-diseti-on alt" aria-hidden="true"></div>${tpPlakGorseli()}</div>
       <p class="tp-legenda">Dişe dokunarak tüm işlemleri görün veya ekleyin. Kaplama, dişin üzerine oturur. Son seçilen işlemi başka bir dişe uygulamak için Ctrl tuşuna basılı tutarak dişe tıklayın. Görünüm planı temsil eder; işlemlerin tamamlandığı anlamına gelmez. Bir dişe özel birden fazla işlem varsa sayı gösterilir.</p>
       <div class="tp-numara-alan"><label for="tp-dis-numara" class="footnote">Numarayla seç:</label><select class="input" id="tp-dis-numara" aria-label="Diş numarası"><option value="">Diş numarası</option>${TP_DISLER.map(n=>`<option value="${n}">${n}</option>`).join('')}</select><button type="button" data-action="tp-numara-sec">İşlem seç</button></div>
       <div class="tp-cene-tuslari"><button class="tp-cene" data-action="tp-hedef-cene" data-kapsam="ust">Üst çene</button><button class="tp-cene" data-action="tp-hedef-cene" data-kapsam="alt">Alt çene</button><button class="tp-cene" data-action="tp-hedef-cene" data-kapsam="tum">Tüm ağız</button></div>
@@ -235,6 +273,7 @@ function tpRender(p) {
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;"><label style="font-size:11px;min-width:0;">İndirim %<input class="input" id="tp-yuzde" inputmode="decimal" value="${_hdAttr(yuzde)}"/></label><label style="font-size:11px;min-width:0;">İndirim ₺<input class="input" id="tp-tutar" inputmode="decimal" value="${_hdAttr(tutar)}"/></label></div>
       <p style="font-size:11px;margin:8px 0;">İndirim: <b id="tp-indirim">${hdPara(sonuc.indirim)}</b></p><p style="font-size:15px;color:#00695c;font-weight:800;margin:4px 0;">Plan toplamı: <span id="tp-net">${hdPara(sonuc.net)}</span></p>
       <p id="tp-hata" role="status" style="font-size:11px;color:#b71c1c;">${_hdEscape(hata)}</p><p class="footnote">Bu özel hasta planıdır. Onaylanan plan tutarı hasta bakiyesine eklenir; işlemler tamamlandı sayılmaz. Çene seçimi tek satır ve tek fiyat ekler.</p>
+      <button type="button" class="tp-paylas" data-action="tp-paylas" ${_tpKalemler.length?'':'disabled'}>WhatsApp'ta paylaş</button>
       <button class="btn-primary" data-action="tp-onay" id="tp-onay" ${hata||!_tpKalemler.length?'disabled':''}>💾 ${_tpDuzenle?'Planı Güncelle':'Planı Onayla ve Kaydet'}</button>
     </div>${tpIslemPenceresi()}</div></div>`;
 }
@@ -272,9 +311,20 @@ function tpAction(action,el,event) {
   const plan=document.getElementById('tp-tamekran'), islemler=document.getElementById('tp-islem-kaydir');
   if(plan) _tpPlanKaydir=plan.scrollTop; if(islemler) _tpIslemKaydir=islemler.scrollTop;
   if(action==='tp-iptal'){if(_tpKalemler.length && !confirm('Kaydedilmemiş plan değişikliklerinden vazgeçilsin mi?'))return true;tpTemizle();_hdMod='dosya';render();return true;}
+  if(action==='tp-eksik-mod'){_tpEksikMod=!_tpEksikMod;_tpHedef=null;render();return true;}
+  if(action==='tp-eksik-temizle'){if(_tpEksik.size&&confirm('Tüm eksik diş işaretleri kaldırılsın mı?')){_tpEksik.clear();render();}return true;}
+  if(action==='tp-paylas'){
+    try{
+      if(!_tpKalemler.length)throw Error('Paylaşmak için önce plana işlem ekleyin.');
+      const p=(typeof _hdHastalar!=='undefined'?_hdHastalar:[]).find(x=>x.id===_tpHasta), h=tpHesapla(_tpKalemler,_tpIndirimTip,_tpIndirimMetin);
+      tpWaAc(p?.telefon,tpWhatsappMetni(p,{kalemler:_tpKalemler,brut:h.brut,indirim:h.indirim,net:h.net,tarih:_tpTarih,eksik:tpEksikListe()}));
+    }catch(e){alert(e.message);}
+    return true;
+  }
   if(action==='tp-dis-sec' || action==='tp-numara-sec') {
     const n=Number(action==='tp-dis-sec'?el.dataset.dis:document.getElementById('tp-dis-numara')?.value);
     if(!TP_DISLER.includes(n)){alert('Önce geçerli bir diş numarası seçin.');return true;}
+    if(action==='tp-dis-sec' && _tpEksikMod){if(_tpEksik.has(n))_tpEksik.delete(n);else _tpEksik.add(n);render();return true;}
     if(action==='tp-dis-sec' && event?.ctrlKey){
       try {
         const ad=_tpIslem, fiyat=hdFiyatlar()[ad];
@@ -347,7 +397,7 @@ function tpAction(action,el,event) {
     if(cakisma && !confirm('Bu hastada aynı diş/çene ve işlem için önceden kayıt var. Yeni plan tutarı eski kayda EKLENİR ve iki kez sayılabilir. Kayıtları kontrol ettiniz mi; yine de devam edilsin mi?'))return true;
     if(_tpDuzenle && !confirm('Plan tutarı değişebilir. Önceki ödemeler aynı kalacak; devam edilsin mi?'))return true;
     const hasta=_tpHasta, id=_tpId, rev=_tpRev, isEdit=_tpDuzenle;
-    const veri={tip:'tedavi_plani',kalemler:_tpKalemler.map(k=>({...k})),brutKurus:h.brut,indirimKurus:h.indirim,indirimTip:_tpIndirimTip,indirimDeger:h.deger,kurus:h.net,tarih:_tpTarih};
+    const veri={tip:'tedavi_plani',kalemler:_tpKalemler.map(k=>({...k})),brutKurus:h.brut,indirimKurus:h.indirim,indirimTip:_tpIndirimTip,indirimDeger:h.deger,kurus:h.net,tarih:_tpTarih,eksikDisler:tpEksikListe()};
     _hdMesgul=true;el.disabled=true;
     Promise.resolve().then(()=>isEdit?window.fb.hdPlanGuncelle(hasta,id,rev,veri):window.fb.hdPlanEkle(hasta,id,veri)).then(()=>{
       if(_hdHasta===hasta){

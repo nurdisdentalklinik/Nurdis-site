@@ -3497,6 +3497,7 @@ function renderAdminPanel() {
     <div class="content admin-panel-content">
       <div class="admin-tabs admin-main-tabs">${tabButtons}</div>
       ${typeof bildirimSerit !== "undefined" ? bildirimSerit : ""}
+      ${typeof hatirlaticiSeritHTML === "function" ? hatirlaticiSeritHTML() : ""}
       ${['patient-files','treatments','portal'].includes(state.adminTab) ? `<div class="card p3 mb3"><b>Hasta ve Tedavileri</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${[['patient-files','Hasta dosyaları'],['treatments','Eski tedavi kayıtları'],['portal','Hasta portalı yönetimi']].map(([id,ad])=>`<button data-action="admin-tab" data-tab="${id}" ${state.adminTab===id?'aria-current="page"':''}>${ad}</button>`).join('')}</div><p class="footnote">Eski kayıtlar korunur; aynı isimdeki hastalar otomatik eşleştirilmez.</p></div>` : ''}
       ${tabContent}
       <button class="linklike" data-action="admin-logout">Çıkış yap</button>

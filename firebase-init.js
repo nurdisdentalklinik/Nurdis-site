@@ -1546,6 +1546,11 @@ window.fb = {
   }),
   hdOlayEkle: (id,data) => addDoc(collection(db,"clinic_patients",id,"events"),{...data,sunucuZamani:serverTimestamp()}),
   hdOlayGuncelle: (id,olayId,data) => updateDoc(doc(db,"clinic_patients",id,"events",olayId),{...data,guncellemeZamani:serverTimestamp()}),
+  /* v140 — HATIRLATICILAR (js/hatirlatici.js). Yazma izni: firestore.rules → match /{document=**} (yalnız yönetici). */
+  hatirlaticiDinle: (cb,hata) => onSnapshot(query(collection(db,"clinic_reminders"),orderBy("zamanMs")), s => cb(s.docs.map(d => ({id:d.id,...d.data()}))), hata),
+  hatirlaticiEkle: data => addDoc(collection(db,"clinic_reminders"),{...data,olusturma:serverTimestamp()}),
+  hatirlaticiGuncelle: (id,data) => updateDoc(doc(db,"clinic_reminders",id),{...data,guncelleme:serverTimestamp()}),
+  hatirlaticiSil: id => deleteDoc(doc(db,"clinic_reminders",id)),
   hdDosyalariDinle: (id,cb,hata) => onSnapshot(collection(db,"clinic_patients",id,"files"),snap=>{const list=[];snap.forEach(d=>list.push({id:d.id,...d.data()}));cb(list);},hata),
   hdDosyaEkle: async (id,paket) => {
     // Her parça Firestore 1 MiB belge sınırının altında; tek batch atomiktir.

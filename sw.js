@@ -1,5 +1,5 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v139";
+const CACHE_VERSION = "v140";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
@@ -12,6 +12,9 @@ const ASSETS = [
   "./assets/hasta-simge/cinsiyet.webp", "./assets/hasta-simge/meslek.webp", "./assets/hasta-simge/telefon.webp",
   "./assets/hasta-simge/eposta.webp", "./assets/hasta-simge/fotograf.webp", "./assets/hasta-simge/kaydet.webp", "./assets/hasta-simge/dis.webp",
   "./assets/cene136/front.webp", "./assets/cene136/molar.webp",
+  /* v140: kuronsuz implant (vida) görselleri + hatırlatıcı */
+  "./assets/cene140/implant.webp", "./assets/cene140/implant_molar.webp", "./assets/cene140/implant_dayanak.webp", "./assets/cene140/implant_dayanak_molar.webp",
+  "./assets/hatirlatici/saat.webp", "./js/hatirlatici.js",
   "./assets/cene133/incisor.webp", "./assets/cene133/canine.webp", "./assets/cene133/molar.webp", "./assets/cene133/implant.webp", "./assets/cene133/implant_molar.webp", "./assets/cene133/kanal.webp", "./assets/cene133/metal.webp",
   "./assets/cene132/kanal.webp", "./assets/cene132/kaplama.webp",
   "./assets/cene131/incisor.webp", "./assets/cene131/canine.webp", "./assets/cene131/premolar.webp", "./assets/cene131/molar.webp", "./assets/cene131/implant.webp", "./assets/cene131/implant_molar.webp", "./assets/cene131/kaplama.webp", "./assets/cene131/dolgu.webp", "./assets/cene131/kanal.webp",

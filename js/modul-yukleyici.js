@@ -45,6 +45,7 @@
     "js/anket.js",
     "js/prim.js",
     "js/hasta-dosya.js",
+    "js/hatirlatici.js",      /* v140 — yönetici hatırlatıcıları */
     "js/hasta-birlestir.js",
     "js/tedavi-plani.js",
     "js/mali.js",
@@ -72,7 +73,7 @@
     "js/erken-cizim.js"
   ];
 
-  var V = "139";          /* cache-bust sürümü */
+  var V = "140";          /* cache-bust sürümü */
   var i = 0, basladi = false, biten = 0, hata = 0, tamamlandi = false;
 
   function sonraki() {
