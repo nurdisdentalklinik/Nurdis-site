@@ -1873,6 +1873,29 @@ function renderNav() {
   }).join("");
 }
 
+/* İlk çizim tıklama kodundan önce görünürse yalnız güvenli gezinmeyi beklet.
+   Kayıt/ödeme/silme gibi işlemler kesinlikle kuyruğa alınmaz veya tekrarlanmaz. */
+(function () {
+  var bekleyen = null, bildirim = null, timer = null;
+  document.addEventListener("click", function (e) {
+    if (window.__nurdisTiklamaHazir || !e.target || !e.target.closest) return;
+    var el = e.target.closest("[data-action]");
+    if (!el || !["goto", "goto-service", "toggle-more"].includes(el.dataset.action) || !el.closest("#screen, #navbar, #more-sheet")) return;
+    e.preventDefault(); e.stopImmediatePropagation(); bekleyen = el;
+    if (!bildirim) {
+      bildirim = document.createElement("div"); bildirim.setAttribute("role", "status");
+      bildirim.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:10020;padding:9px 16px;border-radius:12px;background:#174e54;color:#fff;font:600 13px sans-serif;box-shadow:0 3px 12px #0003";
+      document.body.appendChild(bildirim);
+    }
+    bildirim.textContent = "Hazırlanıyor…";
+    clearTimeout(timer); timer=setTimeout(function(){if(bildirim)bildirim.textContent="Bağlantı yavaş; ekran yükleniyor…";}, 5000);
+  }, true);
+  window.addEventListener("nurdis-tiklama-hazir", function () {
+    clearTimeout(timer); if (bildirim) bildirim.remove();
+    var el=bekleyen; bekleyen=null; if (el && el.isConnected) el.click();
+  }, {once:true});
+})();
+
 /* GERÇEK İLK ÇİZİM — core.js biter bitmez, hiçbir şey beklemeden. */
 (function () {
   function ilkKare() {

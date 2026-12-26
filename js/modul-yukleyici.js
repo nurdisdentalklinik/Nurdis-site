@@ -28,8 +28,8 @@
 
   /* Etkileşim erken yüklenir; Firebase bağımsız ağ isteği olarak başlatılır. */
   var MODULLER = [
+    "js/ekran.js", // Tıklama dinleyicisi dil dosyasını veya Firebase’i beklemez.
     "js/i18n.js",
-    "js/ekran.js", // Tıklama dinleyicisi Firebase ve diğer modülleri beklemez.
     "js/domain-yonlendirme.js",
     "js/tembel.js",
     "js/duyuru.js",
@@ -72,11 +72,15 @@
     "js/erken-cizim.js"
   ];
 
-  var V = "137";          /* cache-bust sürümü */
-  var i = 0, basladi = false, biten = 0;
+  var V = "138";          /* cache-bust sürümü */
+  var i = 0, basladi = false, biten = 0, hata = 0, tamamlandi = false;
 
   function sonraki() {
     if (i >= MODULLER.length) {
+      tamamlandi = true;
+      if (window.__nurdisEksikEkran && typeof state !== "undefined" && state.screen === window.__nurdisEksikEkran && typeof render === "function") {
+        try { render(); } catch (e) { console.error("Ekran yüklenemedi:", e); }
+      }
       try { window.dispatchEvent(new Event("nurdis-moduller-hazir")); } catch (e) {}
       return;
     }
@@ -85,8 +89,15 @@
     s.src = parca[0] + "?v=" + V;
     if (parca[1] === "module") s.type = "module";
     s.async = false;
-    s.onload = function () { biten++; sonraki(); };
-    s.onerror = function () { sonraki(); };
+    s.onload = function () {
+      biten++;
+      // Yalnız açılışta henüz yüklenmemiş ekrana yönlendirilmişse tekrar dene.
+      if (window.__nurdisEksikEkran && typeof state !== "undefined" && state.screen === window.__nurdisEksikEkran && typeof render === "function") {
+        try { render(); } catch (e) { console.error("Ekran yüklenemedi:", e); }
+      }
+      sonraki();
+    };
+    s.onerror = function () { hata++; sonraki(); };
     document.body.appendChild(s);
   }
 
@@ -108,6 +119,6 @@
   setTimeout(window.__nurdisModulleriBaslat, 0);
 
   window.__nurdisModulDurum = function () {
-    return { basladi: basladi, istenen: i, biten: biten, toplam: MODULLER.length };
+    return { basladi: basladi, istenen: i, biten: biten, toplam: MODULLER.length, hata: hata, tamamlandi: tamamlandi };
   };
 })();

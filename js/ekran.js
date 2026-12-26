@@ -6,6 +6,8 @@
 /* ---------------- YARDIMCI: ESCAPE ---------------- */
 function escapeHtml(s){ return (s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function escapeAttr(s){ return escapeHtml(s); }
+// Ses modülü yüklenene kadar gezinme sessizce çalışmaya devam etsin.
+function erkenSes(kind){ if (typeof playSound === "function") playSound(kind); }
 
 /* ---------------- ANA RENDER / NAV ---------------- */
 
@@ -73,15 +75,26 @@ function render() {
     window.__hashIlkYukleme = 1;
     try { if (typeof hashUygula === "function") hashUygula(); } catch (e) {}
   }
-  stopCameraHardware();
+  if (typeof stopCameraHardware === "function") stopCameraHardware();
   const screenEl = document.getElementById("screen");
   let target = state.screen;
   if (target === "admin-login" && state.adminLoggedIn && typeof gvOturumGecerliMi === "function" && gvOturumGecerliMi()) {
     target = state.screen = "admin-panel";
   }
   if (target === "store" && state.checkoutStatus === "form") target = "store"; // checkout handled inside renderStore
-  const fn = SCREEN_MAP[target] || renderHome;
-  screenEl.innerHTML = fn();
+  const fn = SCREEN_MAP[target];
+  const durum = typeof window.__nurdisModulDurum === "function" ? window.__nurdisModulDurum() : null;
+  const yukleniyor = durum && !durum.tamamlandi;
+  try {
+    if (!fn) throw new ReferenceError("Ekran modülü bulunamadı");
+    screenEl.innerHTML = fn();
+    window.__nurdisEksikEkran = "";
+  } catch (e) {
+    if (!(e instanceof ReferenceError) || (!yukleniyor && fn && !(durum && durum.hata))) throw e;
+    window.__nurdisEksikEkran = yukleniyor ? target : "";
+    screenEl.innerHTML = yukleniyor ? '<div class="card p4" role="status">Ekran yükleniyor…</div>' : '<div class="card p4" role="alert">Ekran yüklenemedi. Bağlantıyı kontrol edip sayfayı yenileyin.</div>';
+    if (!yukleniyor) console.error("Ekran yüklenemedi:", e);
+  }
   if (typeof hdGirdiGeriYukle === "function") hdGirdiGeriYukle(hdGeciciGirdi);
   if (typeof rvGirdiGeriYukle === "function") rvGirdiGeriYukle(rvGeciciGirdi);
   if (typeof tpEkranYenile === "function") tpEkranYenile();
@@ -131,7 +144,7 @@ function render() {
     if (siKap) siKap.innerHTML = "";
   } catch (e) {}
 
-  if (state.screen === "smile") initSmile();
+  if (state.screen === "smile" && typeof initSmile === "function") initSmile();
   if (state.screen === "chatbot") { const log = document.getElementById("chat-log"); if (log) log.scrollTop = log.scrollHeight; }
 
   /* ÖLÇÜM — ekran kesinleştikten SONRA kaydet (rıza varsa) */
@@ -294,7 +307,7 @@ function sendChat(imageBase64) {
   state.chatLog.push({ from:"user", text: text || "📷 Fotoğraf gönderildi", image: imageBase64 ? ("data:image/jpeg;base64,"+imageBase64) : null });
   state.chatInput = "";
   render();
-  playSound("click");
+  erkenSes("click");
 
   if (AI_ENDPOINT_READY) {
     // Chat geçmişi oluştur (son 10 mesaj)
@@ -445,12 +458,14 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const action = el.dataset.action;
+  // İlk dokunuştan sonra hash işlemi kullanıcının seçimini geri almasın.
+  if (!window.__hashIlkYukleme) { window.__hashIlkYukleme = 1; try { hashUygula(); } catch (e) {} }
   if (typeof hbAction === "function" && hbAction(action, el)) return;
   if (typeof tpAction === "function" && tpAction(action, el, e)) return;
   if (typeof hastaDosyaAction === "function" && hastaDosyaAction(action, el)) return;
 
-  if (!_entrySoundPlayed) { _entrySoundPlayed = true; playSound("login"); }
-  else if (action !== "send-chat") playSound("click"); // sendChat kendi tık sesini zaten çalıyor
+  if (!_entrySoundPlayed) { _entrySoundPlayed = true; erkenSes("login"); }
+  else if (action !== "send-chat") erkenSes("click"); // sendChat kendi tık sesini zaten çalıyor
 
   // Doktorlar
   if (typeof doktorAction === "function" && doktorAction(action, el)) return;
@@ -647,7 +662,7 @@ document.addEventListener("click", async (e) => {
       state.bookingForm = { date: "", time: "", name: "", phone: "", note: "", kvkk: false, doctor: "" };
       state.rvSaatGrup = null; state.rvDakika = null;
       state.bookingHastaId = "";
-      playSound("success");
+      erkenSes("success");
       render();
       window.scrollTo(0, 0);
     })();
@@ -674,8 +689,8 @@ document.addEventListener("click", async (e) => {
         }
         state.contactStatus = "done";
         state.contactForm = { name:"", phone:"", msg:"" };
-        playSound("success");
-      } catch (e) { state.contactStatus = "error"; playSound("error"); }
+        erkenSes("success");
+      } catch (e) { state.contactStatus = "error"; erkenSes("error"); }
       render();
     })();
   }
@@ -695,7 +710,7 @@ document.addEventListener("click", async (e) => {
       try {
         if (window.fb && state.fbReady) await window.fb.addReview(entry);
         else { state.reviews.push({ id:Date.now(), ...entry }); persist("nurdis_reviews", state.reviews); }
-        playSound("success");
+        erkenSes("success");
       } catch (e) { /* sessiz geç, kullanıcıyı engellemeyelim */ }
       state.reviewForm = { name:"", rating:5, text:"" };
       render();
@@ -966,8 +981,8 @@ document.addEventListener("click", async (e) => {
     state.authBusy = true; render();
     window.fb.signInGoogle().then((res) => {
       state.authBusy = false;
-      if (!res.ok) { playSound("error"); alert("Giriş yapılamadı: " + (res.error||"")); }
-      else playSound("login");
+      if (!res.ok) { erkenSes("error"); alert("Giriş yapılamadı: " + (res.error||"")); }
+      else erkenSes("login");
       render();
     });
   }
@@ -1731,7 +1746,7 @@ document.addEventListener("click", async (e) => {
         state.adminError = ""; state.screen = "admin-panel";
         gvOturumBaslat();
         startAdminSubscriptions();
-        playSound("login");
+        erkenSes("login");
         gvDenetim("giris", "Google ile yönetici girişi");
         state.adminGoogleUsed = true;
         try { localStorage.setItem("nurdis_gv_google", "1"); } catch (e) {}
@@ -1740,7 +1755,7 @@ document.addEventListener("click", async (e) => {
         state.adminError = res.error || "Google girişi başarısız.";
         /* Google başarısız olursa e-posta seçeneğini otomatik aç */
         state.mailGirisAcik = true;
-        playSound("error");
+        erkenSes("error");
       }
       render();
     }).catch(() => { state.authBusy = false; render(); });
@@ -1761,11 +1776,11 @@ document.addEventListener("click", async (e) => {
         state.adminError = ""; state.screen = "admin-panel";
         gvOturumBaslat();
         startAdminSubscriptions();
-        playSound("login");
+        erkenSes("login");
         gvDenetim("giris", "İki adımlı doğrulama ile giriş");
       } else {
         state.adminError = res.error || "Kod doğrulanamadı.";
-        playSound("error");
+        erkenSes("error");
       }
       render();
     }).catch(() => { state.authBusy = false; render(); });
@@ -1804,7 +1819,7 @@ document.addEventListener("click", async (e) => {
         state.adminError = ""; state.screen = "admin-panel";
         gvOturumBaslat();
         startAdminSubscriptions();
-        playSound("login");
+        erkenSes("login");
         gvDenetim("giris", "Google ile yönetici girişi");
         state.adminGoogleUsed = true;
         try { localStorage.setItem("nurdis_gv_google", "1"); } catch (e) {}
@@ -1813,7 +1828,7 @@ document.addEventListener("click", async (e) => {
         state.adminError = res.error || "Google girişi başarısız.";
         /* Google başarısız olursa e-posta seçeneğini otomatik aç */
         state.mailGirisAcik = true;
-        playSound("error");
+        erkenSes("error");
       }
       render();
     }).catch(() => { state.authBusy = false; render(); });
@@ -1834,11 +1849,11 @@ document.addEventListener("click", async (e) => {
         state.adminError = ""; state.screen = "admin-panel";
         gvOturumBaslat();
         startAdminSubscriptions();
-        playSound("login");
+        erkenSes("login");
         gvDenetim("giris", "İki adımlı doğrulama ile giriş");
       } else {
         state.adminError = res.error || "Kod doğrulanamadı.";
-        playSound("error");
+        erkenSes("error");
       }
       render();
     }).catch(() => { state.authBusy = false; render(); });
@@ -1860,7 +1875,7 @@ document.addEventListener("click", async (e) => {
     const kilit = (typeof gvKilitDurumu === "function") ? gvKilitDurumu() : { kilitli: false, deneme: 0 };
     if (kilit.kilitli) {
       state.adminError = "Çok fazla hatalı deneme. Güvenlik için " + kilit.kalanDk + " dakika sonra tekrar deneyin.";
-      playSound("error"); render(); return;
+      erkenSes("error"); render(); return;
     }
 
     state.authBusy = true; state.adminError = ""; render();
@@ -1875,7 +1890,7 @@ document.addEventListener("click", async (e) => {
         try { localStorage.removeItem("nurdis_gv_google"); } catch (e) {}
         gvOturumBaslat();          // zaman aşımı sayacı başlar
         startAdminSubscriptions();
-        playSound("login");
+        erkenSes("login");
       } else if (res.mfa) {
         /* Şifre doğru, ikinci faktör gerekiyor */
         state.adminMfa = true;
@@ -1894,7 +1909,7 @@ document.addEventListener("click", async (e) => {
         state.adminError = k.kilitli
           ? "Çok fazla hatalı deneme. " + GV.KILIT_DK + " dakika kilitlendi."
           : "E-posta veya şifre hatalı. (" + k.deneme + "/" + GV.DENEME_LIMIT + ")";
-        playSound("error");
+        erkenSes("error");
       }
       render();
     }).catch(() => { state.authBusy = false; render(); });
@@ -2290,3 +2305,7 @@ document.addEventListener("click", async (e) => {
     }
   }
 });
+
+// İlk tıklama dinleyicisi kurulunca güvenli gezinme dokunuşunu uygula.
+window.__nurdisTiklamaHazir = true;
+window.dispatchEvent(new Event("nurdis-tiklama-hazir"));
