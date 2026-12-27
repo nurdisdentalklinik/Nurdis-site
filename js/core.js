@@ -1585,7 +1585,7 @@ function renderAddress() {
 
   const mapsUrl = (typeof klinikHaritaLinki === "function")
     ? klinikHaritaLinki()
-    : "https://www.google.com/maps/search/?api=1&query=37.228247,40.626556";
+    : "https://maps.google.com/?cid=6751747992823742797";
   const yolTarifi = (typeof klinikYolTarifiLinki === "function")
     ? klinikYolTarifiLinki()
     : "https://www.google.com/maps/dir/?api=1&destination=37.228247,40.626556";

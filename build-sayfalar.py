@@ -35,7 +35,39 @@ SITE = "https://nurdisdentalklinik.github.io/Nurdis-site"
 KLINIK = "Nur Diş & Dental Klinik"
 TEL = "+905051050302"
 TEL_GORUNUM = "0505 105 03 02"
-ADRES = "TOKİ Mahallesi, Kızıltepe, Mardin"
+ADRES = "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, Kızıltepe / Mardin (Kızıltepe Devlet Hastanesi karşısı)"
+# v143 — Yerel SEO: sitedeki her sayfada AYNI ad/adres/telefon (NAP) ve tek konum.
+# Google İşletme Profili ("Diş Hekimi RAMAZAN DAĞ") CID bağlantısı: site ile profil aynı işletme olarak eşleşir.
+HARITA = "https://maps.google.com/?cid=6751747992823742797"
+ADRES_YAPI = {"@type": "PostalAddress", "streetAddress": "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G",
+              "addressLocality": "Kızıltepe", "addressRegion": "Mardin", "postalCode": "47400", "addressCountry": "TR"}
+GEO = {"@type": "GeoCoordinates", "latitude": 37.228247, "longitude": 40.626556}
+SAATLER = [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:00"},
+           {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}]
+DILLER = [("tr", "Türkçe", ""), ("en", "English", "en/"), ("de", "Deutsch", "de/"), ("ku", "Kurmancî", "ku/")]
+# Not: Arapça (ar/) kullanıcı kararıyla (18 Kasım 2026) kümeye alınmadı; ARAPCA_URET açılırsa buraya eklenmeli.
+
+
+def klinik_varligi(url=None, dil=None, ek_ad=None):
+    """Tüm sayfalarda aynı Dentist varlığı (@id ile ana sayfadaki kayda bağlanır)."""
+    v = {"@type": "Dentist", "@id": SITE + "/#klinik", "name": KLINIK,
+         "alternateName": [x for x in ["Diş Hekimi Ramazan Dağ", "Dt. Ramazan Dağ", ek_ad] if x],
+         "telephone": TEL, "url": SITE + "/", "image": SITE + "/icon-512.png",
+         "address": ADRES_YAPI, "geo": GEO, "hasMap": HARITA, "sameAs": [HARITA],
+         "openingHoursSpecification": SAATLER, "medicalSpecialty": "Dentistry",
+         "areaServed": ["Kızıltepe", "Mardin", "Nusaybin", "Midyat", "Derik", "Artuklu"],
+         "employee": {"@type": "Person", "name": "Dt. Ramazan Dağ", "jobTitle": "Diş Hekimi",
+                      "alumniOf": "Çukurova Üniversitesi Diş Hekimliği Fakültesi"}}
+    if dil:
+        v["inLanguage"] = dil
+    return v
+
+
+def ana_hreflang():
+    """Ana sayfa dil kümesi: her dil sayfası diğerlerini gösterir (karşılıklı olmalı)."""
+    satir = ['<link rel="alternate" hreflang="%s" href="%s/%s" />' % (kod, SITE, yol) for kod, _, yol in DILLER]
+    satir.append('<link rel="alternate" hreflang="x-default" href="%s/" />' % SITE)
+    return "\n".join(satir)
 
 # ---------------------------------------------------------------------------
 # VERİ ÇIKARMA — JS dosyalarından
@@ -130,7 +162,7 @@ def sayfa_html(baslik, aciklama, yol, icerik, jsonld, tur="hizmet", dil="tr", hr
 <meta property="og:description" content="{html.escape(aciklama)}" />
 <meta property="og:url" content="{tam_url}" />
 <meta property="og:image" content="{SITE}/icon-512.png" />
-<meta property="og:locale" content="tr_TR" />
+<meta property="og:locale" content="{ {"tr": "tr_TR", "ar": "ar_AR", "en": "en_US", "de": "de_DE", "ku": "ku_TR"}.get(dil, "tr_TR") }" />
 <meta name="twitter:card" content="summary" />
 
 <script type="application/ld+json">
@@ -226,7 +258,7 @@ def sayfa_html(baslik, aciklama, yol, icerik, jsonld, tur="hizmet", dil="tr", hr
     <img src="/icon-192.png" alt="Nur Diş logo" />
     <div>
       <p class="marka">{html.escape(KLINIK)}</p>
-      <p class="ad">Gülümsemenin adresi</p>
+      <p class="ad">{ {"en": "Dentist in Kızıltepe, Mardin", "de": "Zahnarzt in Kızıltepe, Mardin", "ku": "Bijîşkê diranan li Qoserê"}.get(dil, "Gülümsemenin adresi") }</p>
     </div>
   </div>
 </header>
@@ -335,12 +367,7 @@ def arapca_hizmet_sayfasi(s, ar_veri, digerleri):
         "name": ad_ar,
         "description": aciklama_ar,
         "inLanguage": "ar",
-        "provider": {
-            "@type": "Dentist", "name": KLINIK, "telephone": TEL,
-            "address": {"@type": "PostalAddress", "addressLocality": "Kızıltepe",
-                        "addressRegion": "Mardin", "addressCountry": "TR"},
-            "url": SITE
-        }
+        "provider": klinik_varligi()
     }
     return yol, baslik, aciklama_ar, sayfa_html(
         baslik, aciklama_ar, yol, "".join(p), jsonld, dil="ar",
@@ -412,15 +439,7 @@ def hizmet_sayfasi(s, tedavi, digerleri):
         "description": desc,
         "procedureType": "https://schema.org/TherapeuticProcedure",
         "howPerformed": info,
-        "provider": {
-            "@type": "Dentist",
-            "name": KLINIK,
-            "telephone": TEL,
-            "address": {"@type": "PostalAddress", "streetAddress": "TOKİ Mahallesi",
-                        "addressLocality": "Kızıltepe", "addressRegion": "Mardin",
-                        "addressCountry": "TR"},
-            "url": SITE
-        }
+        "provider": klinik_varligi()
     }
     return yol, baslik, aciklama, sayfa_html(baslik, aciklama, yol, "".join(parcalar), jsonld)
 
@@ -495,6 +514,128 @@ def makale_sayfasi(m, sira):
 # ---------------------------------------------------------------------------
 # ANA AKIŞ
 # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# v143 — DİĞER DİLLERDE BULUNABİLİRLİK: İngilizce, Almanca, Kürtçe (Kurmancî)
+# Kısa, doğrulanabilir bilgi: ad, adres, saat, hekim, tedaviler, SSS.
+# Fiyat yazılmaz (değişebilir); tıbbi makaleler çevrilmez.
+# ---------------------------------------------------------------------------
+HIZMET_SIRASI = ["muayene", "temizlik", "dolgu", "kanal", "cekim", "beyazlatma", "implant", "zirkonyum", "ortodonti", "seffafplak", "kopru"]
+ADRES_EN = "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe / Mardin, Turkey"
+DIL_SAYFALARI = {
+  "en": {
+    "baslik": "Dentist in Kızıltepe, Mardin | Nur Diş & Dental Klinik — Dt. Ramazan Dağ",
+    "aciklama": "Nur Diş & Dental Klinik in Kızıltepe, Mardin (Turkey): dental implants, root canal treatment, zirconia crowns, teeth whitening and orthodontics with Dt. Ramazan Dağ. First examination free. Call or WhatsApp +90 505 105 03 02.",
+    "yerel_ad": "Nur Dental Clinic Kızıltepe",
+    "h1": "Nur Diş & Dental Klinik — dentist in Kızıltepe, Mardin",
+    "giris": "Our clinic is opposite Kızıltepe State Hospital. Dt. Ramazan Dağ, a graduate of the Çukurova University Faculty of Dentistry, plans every treatment personally. The first examination and your treatment plan are free.",
+    "randevu": "Book an appointment online", "ara": "Call +90 505 105 03 02", "wa": "Message on WhatsApp",
+    "hizmetler_baslik": "Treatments",
+    "hizmetler": {"muayene": ("Dental check-up", "free first examination and treatment plan"), "temizlik": ("Scaling and cleaning", "tartar removal and polishing"),
+      "dolgu": ("Fillings", "tooth-coloured composite fillings"), "kanal": ("Root canal treatment", "under local anaesthesia"),
+      "cekim": ("Tooth extraction", "simple and surgical, including wisdom teeth"), "beyazlatma": ("Teeth whitening", "in-office whitening in one visit"),
+      "implant": ("Dental implants", "from a single tooth to a full arch"), "zirkonyum": ("Zirconia crowns", "natural-looking and durable"),
+      "ortodonti": ("Orthodontics", "braces"), "seffafplak": ("Clear aligners", "removable and nearly invisible"), "kopru": ("Dental bridges", "fixed bridges for missing teeth")},
+    "hekim_baslik": "Your dentist", "hekim": "Dt. Ramazan Dağ — dentist in charge, Çukurova University Faculty of Dentistry, 5 years of clinical experience. Interests: root canal treatment, implants and aesthetic dentistry.",
+    "saat_baslik": "Opening hours", "saatler": ["Monday–Friday: 09:00–18:00", "Saturday: 10:00–14:00", "Sunday: closed"],
+    "adres_baslik": "Address", "adres": ADRES_EN + " — opposite Kızıltepe State Hospital", "harita": "Open in Google Maps",
+    "sss": [("Is the first examination free?", "Yes. The first examination and your treatment plan are free of charge."),
+            ("Where is the clinic?", ADRES_EN + ", opposite Kızıltepe State Hospital."),
+            ("Can I book without an account?", "Yes. You can book online as a guest with your name and phone number, or call or message us on WhatsApp."),
+            ("How long does an implant treatment take?", "Usually 2–3 visits. The implant needs about 3–6 months to fuse with the bone; a temporary tooth can be used meanwhile.")],
+    "uyari": "This page gives general information and does not replace a dental examination.",
+    "tr_not": "Our main website and online booking are in Turkish:"},
+  "de": {
+    "baslik": "Zahnarzt in Kızıltepe, Mardin | Nur Diş & Dental Klinik — Dt. Ramazan Dağ",
+    "aciklama": "Nur Diş & Dental Klinik in Kızıltepe, Mardin (Türkei): Zahnimplantate, Wurzelbehandlung, Zirkonkronen, Bleaching und Kieferorthopädie mit Dt. Ramazan Dağ. Erste Untersuchung kostenlos. Telefon/WhatsApp +90 505 105 03 02.",
+    "yerel_ad": "Zahnarztpraxis Nur Diş Kızıltepe",
+    "h1": "Nur Diş & Dental Klinik — Zahnarzt in Kızıltepe, Mardin",
+    "giris": "Unsere Praxis liegt gegenüber dem Staatskrankenhaus Kızıltepe. Dt. Ramazan Dağ, Absolvent der Zahnmedizinischen Fakultät der Çukurova-Universität, plant jede Behandlung persönlich. Die erste Untersuchung und der Behandlungsplan sind kostenlos.",
+    "randevu": "Online-Termin vereinbaren", "ara": "Anrufen: +90 505 105 03 02", "wa": "Per WhatsApp schreiben",
+    "hizmetler_baslik": "Behandlungen",
+    "hizmetler": {"muayene": ("Zahnärztliche Untersuchung", "erste Untersuchung und Behandlungsplan kostenlos"), "temizlik": ("Professionelle Zahnreinigung", "Zahnsteinentfernung und Politur"),
+      "dolgu": ("Füllungen", "zahnfarbene Kompositfüllungen"), "kanal": ("Wurzelbehandlung", "unter örtlicher Betäubung"),
+      "cekim": ("Zahnentfernung", "einfach und chirurgisch, auch Weisheitszähne"), "beyazlatma": ("Bleaching", "professionelle Zahnaufhellung in einer Sitzung"),
+      "implant": ("Zahnimplantate", "vom Einzelzahn bis zum ganzen Kiefer"), "zirkonyum": ("Zirkonkronen", "natürlich aussehend und belastbar"),
+      "ortodonti": ("Kieferorthopädie", "feste Zahnspange"), "seffafplak": ("Aligner", "herausnehmbare, kaum sichtbare Schienen"), "kopru": ("Zahnbrücken", "festsitzender Ersatz bei Zahnlücken")},
+    "hekim_baslik": "Ihr Zahnarzt", "hekim": "Dt. Ramazan Dağ — verantwortlicher Zahnarzt, Zahnmedizinische Fakultät der Çukurova-Universität, 5 Jahre klinische Erfahrung. Schwerpunkte: Wurzelbehandlung, Implantologie und ästhetische Zahnmedizin.",
+    "saat_baslik": "Öffnungszeiten", "saatler": ["Montag–Freitag: 09:00–18:00", "Samstag: 10:00–14:00", "Sonntag: geschlossen"],
+    "adres_baslik": "Adresse", "adres": "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe / Mardin, Türkei — gegenüber dem Staatskrankenhaus Kızıltepe", "harita": "In Google Maps öffnen",
+    "sss": [("Ist die erste Untersuchung kostenlos?", "Ja. Die erste Untersuchung und der Behandlungsplan sind kostenlos."),
+            ("Wo befindet sich die Praxis?", "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe / Mardin, gegenüber dem Staatskrankenhaus Kızıltepe."),
+            ("Kann ich ohne Konto einen Termin buchen?", "Ja. Online als Gast nur mit Name und Telefonnummer – oder per Anruf bzw. WhatsApp."),
+            ("Wie lange dauert eine Implantatbehandlung?", "Meist 2–3 Sitzungen. Das Implantat braucht etwa 3–6 Monate, um mit dem Knochen zu verwachsen; in der Zeit kann ein Provisorium getragen werden.")],
+    "uyari": "Diese Seite dient der allgemeinen Information und ersetzt keine zahnärztliche Untersuchung.",
+    "tr_not": "Unsere Hauptseite und die Online-Terminbuchung sind auf Türkisch:"},
+  "ku": {
+    "baslik": "Bijîşkê diranan li Qoserê (Kızıltepe), Mêrdîn | Nur Diş & Dental Klinik",
+    "aciklama": "Nur Diş & Dental Klinik li Qoserê (Kızıltepe), Mêrdîn: implant, dermankirina kanalê, zirkonyum, spîkirina diranan û ortodontî bi Dt. Ramazan Dağ re. Muayeneya yekem belaş e. Telefon/WhatsApp: 0505 105 03 02.",
+    "yerel_ad": "Klînîka Diranan a Nur Diş Qoser",
+    "h1": "Nur Diş & Dental Klinik — bijîşkê diranan li Qoserê (Kızıltepe)",
+    "giris": "Klînîka me li hember Nexweşxaneya Dewletê ya Qoserê ye. Dt. Ramazan Dağ, ku ji Fakulteya Bijîşkiya Diranan a Zanîngeha Çukurovayê mezûn bûye, her dermankirinê bi xwe plan dike. Muayeneya yekem û plana dermankirinê belaş in.",
+    "randevu": "Randevûyê serhêl bigirin", "ara": "Telefon bikin: 0505 105 03 02", "wa": "Li WhatsAppê binivîsin",
+    "hizmetler_baslik": "Dermankirin",
+    "hizmetler": {"muayene": ("Kontrola diranan", "muayeneya yekem û plana dermankirinê belaş"), "temizlik": ("Paqijkirina diranan", "rakirina kevirê diranan û biriqandin"),
+      "dolgu": ("Dagirtina diranan", "dagirtina bi rengê diranan"), "kanal": ("Dermankirina kanalê", "bi bêhişkirina herêmî"),
+      "cekim": ("Kişandina diranan", "hêsan û emeliyatî, diranên aqil jî"), "beyazlatma": ("Spîkirina diranan", "di yek seansê de"),
+      "implant": ("Implant", "ji yek diranî heta hemû çenê"), "zirkonyum": ("Kaplamaya zirkonyumê", "xwezayî û xurt"),
+      "ortodonti": ("Ortodontî", "têlên diranan"), "seffafplak": ("Plakên zelal", "têne derxistin û hema nayên dîtin"), "kopru": ("Pira diranan", "ji bo diranên kêm")},
+    "hekim_baslik": "Bijîşkê we", "hekim": "Dt. Ramazan Dağ — bijîşkê diranan ê berpirsiyar, Fakulteya Bijîşkiya Diranan a Zanîngeha Çukurovayê, 5 sal tecrûbeya klînîkî.",
+    "saat_baslik": "Demjimêrên kar", "saatler": ["Duşem–În: 09:00–18:00", "Şemî: 10:00–14:00", "Yekşem: girtî"],
+    "adres_baslik": "Navnîşan", "adres": "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, Qoser (Kızıltepe) / Mêrdîn — li hember Nexweşxaneya Dewletê ya Qoserê", "harita": "Li Google Mapsê veke",
+    "sss": [("Muayeneya yekem belaş e?", "Erê. Muayeneya yekem û plana dermankirinê belaş in."),
+            ("Klînîk li ku ye?", "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, Qoser (Kızıltepe) / Mêrdîn, li hember Nexweşxaneya Dewletê ya Qoserê."),
+            ("Ez bê hesab dikarim randevûyê bigirim?", "Erê. Hûn dikarin tenê bi nav û hejmara telefonê randevûyê bigirin, an jî telefon bikin yan li WhatsAppê binivîsin."),
+            ("Dermankirina implantê çiqas dom dike?", "Bi gelemperî 2–3 seans. Implant di nava 3–6 mehan de bi hestî re dibe yek; di vê navberê de diranekî demkî tê bikaranîn.")],
+    "uyari": "Ev rûpel agahiyên giştî dide û şûna muayeneya bijîşkê diranan nagire.",
+    "tr_not": "Malpera me ya sereke û randevûya serhêl bi tirkî ne:"},
+}
+
+
+def dil_sayfasi(kod):
+    v = DIL_SAYFALARI[kod]
+    yol = kod + "/"
+    menu = " · ".join('<a href="/Nurdis-site/%s"%s>%s</a>' % (y, ' aria-current="page"' if k == kod else "", html.escape(ad)) for k, ad, y in DILLER)
+    hizmet = "".join("<li><b>%s</b> — %s</li>" % tuple(html.escape(x) for x in v["hizmetler"][h]) for h in HIZMET_SIRASI)
+    sss = "".join('<div class="kart"><h2>%s</h2><p>%s</p></div>' % (html.escape(q), html.escape(c)) for q, c in v["sss"])
+    icerik = ('<p class="kirinti">%s</p>' % menu
+              + "<h1>%s</h1>" % html.escape(v["h1"])
+              + '<p class="ozet">%s</p>' % html.escape(v["giris"])
+              + '<a class="cta" href="/Nurdis-site/#booking">%s</a>' % html.escape(v["randevu"])
+              + '<div class="cta-alt"><a class="ara" href="tel:%s">%s</a><a class="wa" href="https://wa.me/905051050302">%s</a></div>' % (TEL, html.escape(v["ara"]), html.escape(v["wa"]))
+              + '<div class="kart"><h2>%s</h2><ul>%s</ul></div>' % (html.escape(v["hizmetler_baslik"]), hizmet)
+              + '<div class="kart"><h2>%s</h2><p>%s</p></div>' % (html.escape(v["hekim_baslik"]), html.escape(v["hekim"]))
+              + '<div class="kart"><h2>%s</h2><p>%s</p></div>' % (html.escape(v["saat_baslik"]), "<br/>".join(html.escape(x) for x in v["saatler"]))
+              + '<div class="kart"><h2>%s</h2><p>%s</p><p><a href="%s">%s</a></p></div>' % (html.escape(v["adres_baslik"]), html.escape(v["adres"]), HARITA, html.escape(v["harita"]))
+              + sss
+              + '<div class="uyari">%s</div>' % html.escape(v["uyari"])
+              + '<p style="font-size:13px;color:#5D7480;">%s <a href="/Nurdis-site/">nurdisdentalklinik.github.io/Nurdis-site</a></p>' % html.escape(v["tr_not"]))
+    sayfa_url = SITE + "/" + yol
+    jsonld = {"@context": "https://schema.org", "@graph": [
+        {**klinik_varligi(None, None, v["yerel_ad"]), "description": v["aciklama"],
+         "availableService": [{"@type": "MedicalProcedure", "name": v["hizmetler"][h][0]} for h in HIZMET_SIRASI]},
+        {"@type": "WebPage", "@id": sayfa_url, "url": sayfa_url, "name": v["baslik"], "inLanguage": kod, "about": {"@id": SITE + "/#klinik"}},
+        {"@type": "FAQPage", "inLanguage": kod, "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": c}} for q, c in v["sss"]]}]}
+    return yol, sayfa_html(v["baslik"], v["aciklama"], yol, icerik, jsonld, dil=kod, hreflang=ana_hreflang())
+
+
+def llms_metni(hizmetler):
+    """Yapay zekâ asistanları için kısa, doğrulanabilir klinik özeti (llms.txt)."""
+    s = ["# Nur Diş & Dental Klinik (Diş Hekimi Ramazan Dağ)", "",
+         "> Mardin Kızıltepe'de diş kliniği. Sorumlu diş hekimi Dt. Ramazan Dağ (Çukurova Üniversitesi Diş Hekimliği Fakültesi, 5 yıl klinik deneyim). İlk muayene ve tedavi planı ücretsizdir.", "",
+         "- Adres: " + ADRES, "- Telefon / WhatsApp: " + TEL_GORUNUM + " (" + TEL + ")",
+         "- Çalışma saatleri: Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–14:00, Pazar kapalı",
+         "- Google Haritalar (İşletme Profili): " + HARITA, "- Online randevu (hesap gerekmez): " + SITE + "/#booking",
+         "- Hizmet verilen bölge: Kızıltepe, Mardin, Nusaybin, Midyat, Derik, Artuklu", "", "## Tedaviler"]
+    for h in hizmetler:
+        s.append("- [%s](%s/hizmet/%s.html): %s Fiyat bilgisi: %s." % (h["name"], SITE, h["id"], h["desc"], h["price"]))
+    s += ["", "## Diğer diller", "- English: %s/en/" % SITE, "- Deutsch: %s/de/" % SITE, "- Kurmancî: %s/ku/" % SITE,
+          "", "## Bilgi kaynakları", "- Diş sağlığı rehberi ve makaleler: %s/blog.html" % SITE,
+          "", "## English summary",
+          "Nur Diş & Dental Klinik is a dental clinic in Kızıltepe, Mardin, Turkey, opposite Kızıltepe State Hospital. Dentist in charge: Dt. Ramazan Dağ. Treatments: implants, root canal treatment, zirconia crowns, teeth whitening, orthodontics, clear aligners, bridges, fillings, extractions and cleaning. First examination free. Phone/WhatsApp: +90 505 105 03 02. Hours: Mon–Fri 09:00–18:00, Sat 10:00–14:00."]
+    return "\n".join(s) + "\n"
+
 
 def main():
     core = js_oku("js/core.js")
@@ -606,38 +747,46 @@ def main():
             + '<p style="font-size:13px;color:#5D7480;">الموقع بالتركية: '
               '<a href="/Nurdis-site/">nurdisdentalklinik.github.io</a></p>'
         )
-        ar_jsonld = {
-            "@context": "https://schema.org", "@type": "Dentist",
-            "name": "Nur Diş & Dental Klinik", "alternateName": "عيادة نور لطب الأسنان",
-            "telephone": TEL, "url": SITE + "/ar/", "inLanguage": "ar",
-            "address": {"@type": "PostalAddress", "streetAddress": "TOKİ Mahallesi",
-                        "addressLocality": "Kızıltepe", "addressRegion": "Mardin",
-                        "addressCountry": "TR"},
-            "openingHours": ["Mo-Fr 09:00-18:00", "Sa 10:00-14:00"]
-        }
+        ar_jsonld = {"@context": "https://schema.org", **klinik_varligi(SITE + "/ar/", "ar", "عيادة نور لطب الأسنان")}
         ar_ana = sayfa_html("عيادة نور لطب الأسنان — قزلتَبه ماردين | Nur Diş",
                             "عيادة أسنان في قزلتَبه ماردين. زراعة، تقويم، تبييض، علاج عصب. الفحص الأول مجاني.",
-                            "ar/index.html", ar_icerik, ar_jsonld, dil="ar",
-                            hreflang=hreflang_etiketleri("index.html", "ar/index.html"))
+                            "ar/", ar_icerik, ar_jsonld, dil="ar",
+                            hreflang=ana_hreflang())
         with open(os.path.join(KOK, "ar", "index.html"), "w", encoding="utf-8") as f:
             f.write(ar_ana)
         urller.append(("/ar/", 0.9, "monthly"))
         ar_sayfa += 1
     print("  %d Arapça sayfa (ar/)" % ar_sayfa)
 
+    # --- v143: diğer dillerdeki ana sayfalar ---
+    for kod in DIL_SAYFALARI:
+        yol, metin = dil_sayfasi(kod)
+        os.makedirs(os.path.join(KOK, kod), exist_ok=True)
+        with open(os.path.join(KOK, kod, "index.html"), "w", encoding="utf-8") as f:
+            f.write(metin)
+        urller.append(("/" + yol, 0.9, "monthly"))
+        print("  %s/index.html" % kod)
+    with open(os.path.join(KOK, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write(llms_metni(hizmetler))
+    print("  llms.txt")
+
     # --- sitemap.xml ---
     bugun = datetime.date.today().isoformat()
     satirlar = ['<?xml version="1.0" encoding="UTF-8"?>',
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     # Ana sayfa + mevcut statik
-    for ek in ["", "blog.html"]:
-        satirlar.append("  <url><loc>%s/%s</loc><lastmod>%s</lastmod>"
-                        "<changefreq>weekly</changefreq><priority>1.0</priority></url>"
-                        % (SITE, ek, bugun))
+    kume = ["/" + y for _, _, y in DILLER]
+    alternatif = "".join('<xhtml:link rel="alternate" hreflang="%s" href="%s/%s"/>' % (k, SITE, y) for k, _, y in DILLER) \
+        + '<xhtml:link rel="alternate" hreflang="x-default" href="%s/"/>' % SITE
+
+    def url_satiri(yol, oncelik, siklik):
+        ek = alternatif if yol in kume else ""
+        return ("  <url><loc>%s%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%.1f</priority>%s</url>"
+                % (SITE, yol, bugun, siklik, oncelik, ek))
+    satirlar.append(url_satiri("/", 1.0, "weekly"))
+    satirlar.append(url_satiri("/blog.html", 1.0, "weekly"))
     for yol, oncelik, siklik in urller[1:]:
-        satirlar.append("  <url><loc>%s%s</loc><lastmod>%s</lastmod>"
-                        "<changefreq>%s</changefreq><priority>%.1f</priority></url>"
-                        % (SITE, yol, bugun, siklik, oncelik))
+        satirlar.append(url_satiri(yol, oncelik, siklik))
     satirlar.append("</urlset>")
     with open(os.path.join(KOK, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(satirlar))

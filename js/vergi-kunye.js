@@ -47,7 +47,8 @@ var KLINIK_LON = 40.626556;
 
 /* Google Maps'te konumu açan link (yol tarifi için kullanılır) */
 function klinikHaritaLinki() {
-  return "https://www.google.com/maps/search/?api=1&query=" + KLINIK_LAT + "," + KLINIK_LON;
+  /* v143: Google İşletme Profili (yorumlar, fotoğraflar, yol tarifi tek yerde) */
+  return "https://maps.google.com/?cid=6751747992823742797";
 }
 
 /* Yol tarifi (navigasyon) linki — "Yol tarifi al" butonu için */

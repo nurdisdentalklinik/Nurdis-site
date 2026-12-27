@@ -156,7 +156,7 @@ function googleYorumLinki() {
   if (k.googleYorum) return k.googleYorum;
   // Google Maps arama linki (klinik adı + adres)
   return (typeof klinikHaritaLinki === "function") ? klinikHaritaLinki()
-      : "https://www.google.com/maps/search/?api=1&query=37.228247,40.626556";
+      : "https://maps.google.com/?cid=6751747992823742797";
 }
 
 function googleYorumMesaji(ad) {

@@ -1,0 +1,34 @@
+# Nur Diş & Dental Klinik (Diş Hekimi Ramazan Dağ)
+
+> Mardin Kızıltepe'de diş kliniği. Sorumlu diş hekimi Dt. Ramazan Dağ (Çukurova Üniversitesi Diş Hekimliği Fakültesi, 5 yıl klinik deneyim). İlk muayene ve tedavi planı ücretsizdir.
+
+- Adres: Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, Kızıltepe / Mardin (Kızıltepe Devlet Hastanesi karşısı)
+- Telefon / WhatsApp: 0505 105 03 02 (+905051050302)
+- Çalışma saatleri: Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–14:00, Pazar kapalı
+- Google Haritalar (İşletme Profili): https://maps.google.com/?cid=6751747992823742797
+- Online randevu (hesap gerekmez): https://nurdisdentalklinik.github.io/Nurdis-site/#booking
+- Hizmet verilen bölge: Kızıltepe, Mardin, Nusaybin, Midyat, Derik, Artuklu
+
+## Tedaviler
+- [Diş Muayenesi & Kontrol](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/muayene.html): Genel ağız sağlığı kontrolü ve yönlendirme. Fiyat bilgisi: Ücretsiz.
+- [Diş Temizliği (Detertraj)](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/temizlik.html): Diş taşı ve leke temizliği, parlatma. Fiyat bilgisi: 900 ₺.
+- [Dolgu](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/dolgu.html): Estetik kompozit dolgu uygulamaları. Fiyat bilgisi: 700–1.500 ₺.
+- [Kanal Tedavisi](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/kanal.html): Ağrısız kanal tedavisi, tek/çok seans. Fiyat bilgisi: 2.500–4.000 ₺.
+- [Diş Çekimi](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/cekim.html): Basit ve cerrahi çekim işlemleri. Fiyat bilgisi: 800–2.000 ₺.
+- [Diş Beyazlatma](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/beyazlatma.html): Ofis tipi profesyonel beyazlatma. Fiyat bilgisi: 3.000 ₺.
+- [İmplant](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/implant.html): Tek dişten tam çeneye implant çözümleri. Fiyat bilgisi: 12.000–18.000 ₺.
+- [Zirkonyum Kaplama](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/zirkonyum.html): Doğal görünümlü, dayanıklı diş kaplaması. Fiyat bilgisi: 4.500–7.000 ₺ / diş.
+- [Ortodonti (Tel Tedavisi)](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/ortodonti.html): Şeffaf plak ve metal braket seçenekleri. Fiyat bilgisi: Muayene sonrası.
+- [Şeffaf Plak](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/seffafplak.html): Görünmez, çıkarılabilir diş düzeltme plakları. Fiyat bilgisi: Muayene sonrası.
+- [Köprü](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/kopru.html): Eksik dişler için sabit köprü protezi. Fiyat bilgisi: 4.000–9.000 ₺ / diş.
+
+## Diğer diller
+- English: https://nurdisdentalklinik.github.io/Nurdis-site/en/
+- Deutsch: https://nurdisdentalklinik.github.io/Nurdis-site/de/
+- Kurmancî: https://nurdisdentalklinik.github.io/Nurdis-site/ku/
+
+## Bilgi kaynakları
+- Diş sağlığı rehberi ve makaleler: https://nurdisdentalklinik.github.io/Nurdis-site/blog.html
+
+## English summary
+Nur Diş & Dental Klinik is a dental clinic in Kızıltepe, Mardin, Turkey, opposite Kızıltepe State Hospital. Dentist in charge: Dt. Ramazan Dağ. Treatments: implants, root canal treatment, zirconia crowns, teeth whitening, orthodontics, clear aligners, bridges, fillings, extractions and cleaning. First examination free. Phone/WhatsApp: +90 505 105 03 02. Hours: Mon–Fri 09:00–18:00, Sat 10:00–14:00.
