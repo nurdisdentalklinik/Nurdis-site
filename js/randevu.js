@@ -24,11 +24,11 @@ const KLINIK_KONUM = {
   /* v100: kliniğin TAM koordinatı — tek kaynak js/vergi-kunye.js */
   get lat() {
     try { if (typeof KLINIK_LAT === "number") return KLINIK_LAT; } catch (e) {}
-    return 37.228247;
+    return 37.2282399;
   },
   get lon() {
     try { if (typeof KLINIK_LON === "number") return KLINIK_LON; } catch (e) {}
-    return 40.626556;
+    return 40.6265552;
   },
   telefon: "05051050302"
 };
@@ -39,12 +39,9 @@ function klinikKonumAyar() {
 
 /* Google Maps konum linki */
 function konumLinki() {
-  const k = klinikKonumAyar();
-  if (k.lat && k.lon) {
-    return "https://www.google.com/maps/search/?api=1&query=" + k.lat + "," + k.lon;
-  }
-  return "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent("Nur Diş & Dental Klinik " + (k.adres || ""));
+  /* v144: Doğrulanmış Google İşletme Profili (yol tarifi + yorumlar). Tek kaynak: js/vergi-kunye.js */
+  if (typeof klinikHaritaLinki === "function") return klinikHaritaLinki();
+  return "https://maps.google.com/?cid=6751747992823742797";
 }
 
 /* Konumun kısa önizlemesi */

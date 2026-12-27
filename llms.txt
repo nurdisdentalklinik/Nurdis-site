@@ -2,10 +2,12 @@
 
 > Mardin Kızıltepe'de diş kliniği. Sorumlu diş hekimi Dt. Ramazan Dağ (Çukurova Üniversitesi Diş Hekimliği Fakültesi, 5 yıl klinik deneyim). İlk muayene ve tedavi planı ücretsizdir.
 
-- Adres: Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, Kızıltepe / Mardin (Kızıltepe Devlet Hastanesi karşısı)
+- Adres: Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin (Kızıltepe Devlet Hastanesi karşısı)
 - Telefon / WhatsApp: 0505 105 03 02 (+905051050302)
 - Çalışma saatleri: Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–14:00, Pazar kapalı
 - Google Haritalar (İşletme Profili): https://maps.google.com/?cid=6751747992823742797
+- Yol tarifi (doğrudan kliniğe): https://www.google.com/maps/dir/?api=1&destination=Di%C5%9F%20Hekimi%20RAMAZAN%20DA%C4%9E%2C%20K%C4%B1z%C4%B1ltepe&destination_place_id=ChIJI59H7XyBCkARTUE39QYHs10
+- Plus code: 6JHG+7J Kızıltepe, Mardin
 - Online randevu (hesap gerekmez): https://nurdisdentalklinik.github.io/Nurdis-site/#booking
 - Hizmet verilen bölge: Kızıltepe, Mardin, Nusaybin, Midyat, Derik, Artuklu
 
@@ -29,6 +31,10 @@
 
 ## Bilgi kaynakları
 - Diş sağlığı rehberi ve makaleler: https://nurdisdentalklinik.github.io/Nurdis-site/blog.html
+- Kızıltepe diş hekimi (adres, yol tarifi, fiyatlar): https://nurdisdentalklinik.github.io/Nurdis-site/kiziltepe-dis-hekimi.html
+
+## Karıştırılmaması için
+Bu klinik Mardin Kızıltepe'dedir. Ankara Çankaya'da aynı adı taşıyan farklı bir diş hekimi muayenehanesi vardır; Nur Diş & Dental Klinik ile bağlantısı yoktur. Kızıltepe'deki Dt. Ramazan Dağ, Çukurova Üniversitesi Diş Hekimliği Fakültesi mezunudur.
 
 ## English summary
 Nur Diş & Dental Klinik is a dental clinic in Kızıltepe, Mardin, Turkey, opposite Kızıltepe State Hospital. Dentist in charge: Dt. Ramazan Dağ. Treatments: implants, root canal treatment, zirconia crowns, teeth whitening, orthodontics, clear aligners, bridges, fillings, extractions and cleaning. First examination free. Phone/WhatsApp: +90 505 105 03 02. Hours: Mon–Fri 09:00–18:00, Sat 10:00–14:00.

@@ -1575,7 +1575,7 @@ function renderCheckout() {
 /* ---------------- ADRES ---------------- */
 
 function renderAddress() {
-  /* ══════════ v100: TAM KOORDİNAT (37.228247, 40.626556) ══════════
+  /* ══════════ v100: TAM KOORDİNAT (37.2282399, 40.6265552) ══════════
      Önce adres METNİ aranıyordu; Google bazen Plaza'yı bulamıyordu.
      Artık enlem/boylam kullanılıyor → her zaman kliniğin tam kapısı.
      Tek kaynak: js/vergi-kunye.js (KLINIK_LAT / KLINIK_LON).        */
@@ -1588,14 +1588,14 @@ function renderAddress() {
     : "https://maps.google.com/?cid=6751747992823742797";
   const yolTarifi = (typeof klinikYolTarifiLinki === "function")
     ? klinikYolTarifiLinki()
-    : "https://www.google.com/maps/dir/?api=1&destination=37.228247,40.626556";
+    : "https://www.google.com/maps/dir/?api=1&destination=Di%C5%9F%20Hekimi%20RAMAZAN%20DA%C4%9E%2C%20K%C4%B1z%C4%B1ltepe&destination_place_id=ChIJI59H7XyBCkARTUE39QYHs10";
   const embedSrc = (typeof klinikHaritaEmbedLinki === "function")
     ? klinikHaritaEmbedLinki()
-    : "https://maps.google.com/maps?q=37.228247,40.626556&z=17&output=embed";
+    : "https://maps.google.com/maps?cid=6751747992823742797&z=17&output=embed&hl=tr";
 
   /* QR kod — KENDİ dosyamız (v100). Dış servise bağımlı değil, çevrimdışı
      da çalışır, API anahtarı gerekmez. İçeriği koordinattır:
-     https://www.google.com/maps/search/?api=1&query=37.228247,40.626556 */
+     https://maps.google.com/?cid=6751747992823742797 (Google İşletme Profili) */
   const qrUrl = "qr-konum-stil.png";
   return `${topbar("Adresimiz","Bizi haritada bulun veya QR kodu okutun.", {back:"home"})}
     <div class="content">
@@ -1617,8 +1617,8 @@ function renderAddress() {
 
       <div class="card p5 mb4" style="text-align:center;">
         <img src="${qrUrl}" alt="Konum QR kodu — kliniğin tam yeri" style="width:200px;height:200px;margin:0 auto;display:block;border-radius:12px;" />
-        <p class="footnote">QR kodu okutunca <b>kliniğin tam kapısı</b> haritada açılır.<br/>
-        <span style="font-size:9.5px;opacity:.7;">Konum: 37.228247, 40.626556 · Kızıltepe / Mardin</span></p>
+        <p class="footnote">QR kodu okutunca Google'daki <b>işletme profilimiz</b> açılır: yol tarifi, fotoğraflar ve yorumlar.<br/>
+        <span style="font-size:9.5px;opacity:.7;">Plus code: 6JHG+7J · Kızıltepe / Mardin</span></p>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <a href="${yolTarifi}" target="_blank" rel="noopener" class="btn-primary"

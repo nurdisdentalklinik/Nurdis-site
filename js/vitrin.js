@@ -34,7 +34,7 @@
 
   var W = window;
   var TEL = "tel:+905051050302";
-  var HARITA = "https://www.google.com/maps/search/?api=1&query=37.228247,40.626556";
+  var HARITA = "https://maps.google.com/?cid=6751747992823742797";
 
   /* Çalışma saatleri — Türkiye saati, gece yarısından itibaren DAKİKA.
      0 = Pazar … 6 = Cumartesi. Saatler değişirse YALNIZCA burası

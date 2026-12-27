@@ -42,23 +42,31 @@ var LEVHA_ADRES = "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/
    Google Maps paylaşım linki: https://maps.app.goo.gl/H8o9vxuzhCpWuPsP9
    Bu iki sayı TÜM harita bağlantılarının, QR kodunun ve yol tarifinin
    tek kaynağıdır. Adres metni değişse bile konum şaşmaz.            */
-var KLINIK_LAT = 37.228247;
-var KLINIK_LON = 40.626556;
+var KLINIK_LAT = 37.2282399;
+var KLINIK_LON = 40.6265552;
 
-/* Google Maps'te konumu açan link (yol tarifi için kullanılır) */
+/* v144 — DOĞRULANMIŞ GOOGLE İŞLETME PROFİLİ ("Diş Hekimi RAMAZAN DAĞ")
+   Konum = profildeki işaretin tam yeri (27.12.2026) · Plus code: 6JHG+7J Kızıltepe
+   CID profili açar; PLACE_ID yol tarifinin varış noktasını doğrudan profile bağlar.
+   Adres metni vergi levhasıyla aynıdır (LEVHA_ADRES); posta kodu 47400.        */
+var KLINIK_CID = "6751747992823742797";
+var KLINIK_PLACE_ID = "ChIJI59H7XyBCkARTUE39QYHs10";
+var KLINIK_PROFIL_ADI = "Diş Hekimi RAMAZAN DAĞ";
+
+/* Google Haritalar'da işletme profilini açar (yorumlar, fotoğraflar, yol tarifi) */
 function klinikHaritaLinki() {
-  /* v143: Google İşletme Profili (yorumlar, fotoğraflar, yol tarifi tek yerde) */
-  return "https://maps.google.com/?cid=6751747992823742797";
+  return "https://maps.google.com/?cid=" + KLINIK_CID;
 }
 
-/* Yol tarifi (navigasyon) linki — "Yol tarifi al" butonu için */
+/* Yol tarifi — varış noktası koordinat değil, doğrulanmış işletme profili */
 function klinikYolTarifiLinki() {
-  return "https://www.google.com/maps/dir/?api=1&destination=" + KLINIK_LAT + "," + KLINIK_LON;
+  return "https://www.google.com/maps/dir/?api=1&destination=" +
+    encodeURIComponent(KLINIK_PROFIL_ADI + ", Kızıltepe") + "&destination_place_id=" + KLINIK_PLACE_ID;
 }
 
-/* Haritada pin göstermek için embed linki (API anahtarı gerekmez) */
+/* Gömülü harita: profil kartıyla (ad, puan, yol tarifi). API anahtarı gerekmez. */
 function klinikHaritaEmbedLinki() {
-  return "https://maps.google.com/maps?q=" + KLINIK_LAT + "," + KLINIK_LON + "&z=17&output=embed";
+  return "https://maps.google.com/maps?cid=" + KLINIK_CID + "&z=17&output=embed&hl=tr";
 }
 
 /* Varsayılan künye — vergi levhasındaki bilgiler sabit yazıldı */
