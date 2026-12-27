@@ -130,6 +130,8 @@ const NURDIS_SOZLUK = {
   "Gün Açık": { en: "Days Open", ar: "أيام العمل", de: "Tage geöffnet", es: "Días abiertos" },
   "Days Open": { en: "Days Open", ar: "أيام العمل", de: "Tage geöffnet", es: "Días abiertos" },
   "Steril Ortam": { en: "Sterile Environment", ar: "بيئة معقمة", de: "Sterile Umgebung", es: "Ambiente estéril" },
+  /* v145 — adres çevrilmez (tek adres); yalnızca tarif satırı çevrilir */
+  "Kızıltepe Devlet Hastanesi karşısı": { en: "Opposite Kızıltepe State Hospital", ar: "مقابل مستشفى قزلتبه الحكومي", de: "Gegenüber dem Staatskrankenhaus Kızıltepe", es: "Frente al Hospital Estatal de Kızıltepe" },
   /* v141 — ana sayfa vitrini (js/vitrin.js) */
   "Rakamlarla Nur Diş": { en: "Nur Diş in numbers", ar: "نور ديش بالأرقام", de: "Nur Diş in Zahlen", es: "Nur Diş en cifras" },
   "Kliniğimizi birkaç rakamla tanıyın.": { en: "Get to know our clinic in a few numbers.", ar: "تعرّف على عيادتنا من خلال بعض الأرقام.", de: "Lernen Sie unsere Praxis in Zahlen kennen.", es: "Conozca nuestra clínica en cifras." },
@@ -266,7 +268,6 @@ const NURDIS_SOZLUK = {
   "kapsamında işlenmesini kabul ediyorum.": { en: "I accept the processing within its scope.", ar: "أقبل معالجتها في نطاقه.", de: "Ich akzeptiere die Verarbeitung im Rahmen dieser Erklärung.", es: "Acepto su tratamiento dentro de ese marco." },
   "Randevuyu Onayla": { en: "Confirm Appointment", ar: "تأكيد الموعد", de: "Termin bestätigen", es: "Confirmar cita" },
   "Kliniğimiz": { en: "Our Clinic", ar: "عيادتنا", de: "Unsere Klinik", es: "Nuestra clínica" },
-  "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)": { en: "Yenikent Dist. 9124 St. Beylerbeyi Plaza No: 2 G, Kızıltepe/Mardin (Opposite Kızıltepe State Hospital)", ar: "حي ينيكَنت، شارع 9124، بييربيي بلازا رقم: 2 G، كيزيلتيبي/ماردين (مقابل مستشفى قزلتيبي الحكومي)", de: "Yenikent Viertel, 9124 Str., Beylerbeyi Plaza Nr. 2 G, Kızıltepe/Mardin (Gegenüber dem staatlichen Krankenhaus Kızıltepe)", es: "Barrio Yenikent, Calle 9124, Plaza Beylerbeyi Nº: 2 G, Kızıltepe/Mardin (Frente al Hospital Estatal de Kızıltepe)" },
   "Haritada Aç": { en: "Open in Maps", ar: "افتح في الخريطة", de: "In Karten öffnen", es: "Abrir en el mapa" },
   "Adınız Soyadınız": { en: "Your Full Name", ar: "اسمك الكامل", de: "Dein Vor- und Nachname", es: "Tu nombre completo" },
   "Örn: diş ağrım var": { en: "e.g. I have a toothache", ar: "مثال: عندي ألم في الأسنان", de: "z. B. Ich habe Zahnschmerzen", es: "p. ej. me duele un diente" },

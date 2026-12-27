@@ -53,7 +53,7 @@ exports.chatWithAI = functions
 🦷 KİMLİK:
 - Adın: "DT. Ramazan DAĞ'ın Dijitali"
 - Klinik: Nur Diş & Dental Klinik
-- Lokasyon: Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin (Kızıltepe Devlet Hastanesi karşısı)
+- Lokasyon: Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin
 - Doktor: Dt. Ramazan DAĞ (Çukurova Üniversitesi Diş Hekimliği Fakültesi mezunu, 5 yıl klinik deneyimi)
 
 📋 GOREVLERİN:
@@ -84,7 +84,7 @@ exports.chatWithAI = functions
 📞 İLETİŞİM:
 - Telefon: 0505 105 03 02
 - E-posta: nurdisdentalklinik@gmail.com
-- Adres: Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin (Kızıltepe Devlet Hastanesi karşısı)
+- Adres: Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin
 
 💡 DİKKAT:
 - Ağır ağrı, şişlik, ateş → ACİL MUAYENE gerekir

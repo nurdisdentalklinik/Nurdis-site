@@ -165,7 +165,7 @@ function accUblTR(fatura) {
         <cbc:Name>${escapeHtml((state.firmaBilgi && state.firmaBilgi.unvan) || "NUR DIS & DENTAL KLINIK")}</cbc:Name>
       </cac:PartyName>
       <cac:PostalAddress>
-        <cbc:StreetName>${escapeHtml((state.firmaBilgi && state.firmaBilgi.adres) || _vkEf.adres || "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G")}</cbc:StreetName>
+        <cbc:StreetName>${escapeHtml(typeof KLINIK_SOKAK !== "undefined" ? KLINIK_SOKAK : "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G")}</cbc:StreetName>
         <cbc:CitySubdivisionName>${escapeHtml((state.firmaBilgi && state.firmaBilgi.ilce) || "Kiziltepe")}</cbc:CitySubdivisionName>
         <cbc:CityName>${escapeHtml((state.firmaBilgi && state.firmaBilgi.il) || "Mardin")}</cbc:CityName>
         <cac:Country>
@@ -290,7 +290,7 @@ function renderAccEFatura() {
         <input class="input" id="fb-il" placeholder="İl" value="${escapeAttr(fb.il || "Mardin")}" style="font-size:11px;padding:6px;" />
         <input class="input" id="fb-ilce" placeholder="İlçe" value="${escapeAttr(fb.ilce || "Kızıltepe")}" style="font-size:11px;padding:6px;" />
       </div>
-      <input class="input" id="fb-adres" placeholder="İş yeri adresi (levha)" value="${escapeAttr(fb.adres || __vk.adres || "")}" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:11px;padding:6px;" />
+      <input class="input" id="fb-adres" readonly title="Adres sabittir (Google İşletme Profili)" value="${escapeAttr(typeof KLINIK_ADRES !== "undefined" ? KLINIK_ADRES : (fb.adres || __vk.adres || ""))}" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:11px;padding:6px;background:#EEF2F7;color:#555;" />
       <button class="btn-primary" style="margin-top:8px;background:#283593;font-size:11.5px;padding:10px;" data-action="firma-save">💾 Kaydet</button>
       <p style="font-size:9.5px;color:#5C6BC0;margin:6px 0 0;">Bu bilgiler e-Fatura XML'ine ve yazdırılan belgelere otomatik eklenir.</p>
     </div>

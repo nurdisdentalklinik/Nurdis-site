@@ -20,79 +20,144 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "MedicalProcedure",
-  "name": "Diş Muayenesi & Kontrol",
-  "description": "Genel ağız sağlığı kontrolü ve yönlendirme.",
-  "procedureType": "https://schema.org/TherapeuticProcedure",
-  "howPerformed": "İlk muayenede ağız içi kontrol edilir, gerekiyorsa röntgen çekilir ve size özel tedavi planı çıkarılır.",
-  "provider": {
-    "@type": "Dentist",
-    "@id": "https://nurdisdentalklinik.github.io/Nurdis-site/#klinik",
-    "name": "Nur Diş & Dental Klinik",
-    "alternateName": [
-      "Diş Hekimi Ramazan Dağ",
-      "Dt. Ramazan Dağ"
-    ],
-    "telephone": "+905051050302",
-    "url": "https://nurdisdentalklinik.github.io/Nurdis-site/",
-    "image": "https://nurdisdentalklinik.github.io/Nurdis-site/icon-512.png",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G",
-      "addressLocality": "Kızıltepe",
-      "addressRegion": "Mardin",
-      "postalCode": "47400",
-      "addressCountry": "TR"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 37.2282399,
-      "longitude": 40.6265552
-    },
-    "hasMap": "https://maps.google.com/?cid=6751747992823742797",
-    "sameAs": [
-      "https://maps.google.com/?cid=6751747992823742797"
-    ],
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday"
+  "@graph": [
+    {
+      "@type": "MedicalProcedure",
+      "name": "Diş Muayenesi & Kontrol",
+      "description": "Genel ağız sağlığı kontrolü ve yönlendirme.",
+      "procedureType": "https://schema.org/TherapeuticProcedure",
+      "howPerformed": "İlk muayenede ağız içi kontrol edilir, gerekiyorsa röntgen çekilir ve size özel tedavi planı çıkarılır.",
+      "provider": {
+        "@type": "Dentist",
+        "@id": "https://nurdisdentalklinik.github.io/Nurdis-site/#klinik",
+        "name": "Nur Diş & Dental Klinik",
+        "alternateName": [
+          "Diş Hekimi Ramazan Dağ",
+          "Dt. Ramazan Dağ"
         ],
-        "opens": "09:00",
-        "closes": "18:00"
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": "Saturday",
-        "opens": "10:00",
-        "closes": "14:00"
+        "telephone": "+905051050302",
+        "url": "https://nurdisdentalklinik.github.io/Nurdis-site/",
+        "image": "https://nurdisdentalklinik.github.io/Nurdis-site/icon-512.png",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G",
+          "addressLocality": "Kızıltepe",
+          "addressRegion": "Mardin",
+          "postalCode": "47400",
+          "addressCountry": "TR"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 37.2282399,
+          "longitude": 40.6265552
+        },
+        "hasMap": "https://maps.google.com/?cid=6751747992823742797",
+        "sameAs": [
+          "https://maps.google.com/?cid=6751747992823742797"
+        ],
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday"
+            ],
+            "opens": "09:00",
+            "closes": "18:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Saturday",
+            "opens": "10:00",
+            "closes": "14:00"
+          }
+        ],
+        "medicalSpecialty": "Dentistry",
+        "areaServed": [
+          "Kızıltepe",
+          "Mardin",
+          "Nusaybin",
+          "Midyat",
+          "Derik",
+          "Artuklu"
+        ],
+        "employee": {
+          "@type": "Person",
+          "name": "Dt. Ramazan Dağ",
+          "jobTitle": "Diş Hekimi",
+          "alumniOf": "Çukurova Üniversitesi Diş Hekimliği Fakültesi",
+          "workLocation": {
+            "@type": "Place",
+            "name": "Kızıltepe, Mardin"
+          }
+        }
       }
-    ],
-    "medicalSpecialty": "Dentistry",
-    "areaServed": [
-      "Kızıltepe",
-      "Mardin",
-      "Nusaybin",
-      "Midyat",
-      "Derik",
-      "Artuklu"
-    ],
-    "employee": {
-      "@type": "Person",
-      "name": "Dt. Ramazan Dağ",
-      "jobTitle": "Diş Hekimi",
-      "alumniOf": "Çukurova Üniversitesi Diş Hekimliği Fakültesi",
-      "workLocation": {
-        "@type": "Place",
-        "name": "Kızıltepe, Mardin"
-      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/muayene.html#sss",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Kızıltepe'de Diş Muayenesi & Kontrol ücretli mi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. Nur Diş & Dental Klinik'te Diş Muayenesi & Kontrol ücretsizdir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Diş Muayenesi & Kontrol kaç seans sürer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1 seans · 15-20 dk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Diş Muayenesi & Kontrol ağrılı mı?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır, ağrısızdır."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kızıltepe'de Diş Muayenesi & Kontrol için nereye başvurabilirim?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nur Diş & Dental Klinik, Kızıltepe Devlet Hastanesi karşısı: Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin. Randevu için 0505 105 03 02'yi arayabilir veya online randevu alabilirsiniz."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Ana Sayfa",
+          "item": "https://nurdisdentalklinik.github.io/Nurdis-site/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Kızıltepe Diş Hekimi",
+          "item": "https://nurdisdentalklinik.github.io/Nurdis-site/kiziltepe-dis-hekimi.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Diş Muayenesi & Kontrol",
+          "item": "https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/muayene.html"
+        }
+      ]
     }
-  }
+  ]
 }
 </script>
 
@@ -193,10 +258,10 @@
 <div class="kap">
   <p class="kirinti"><a href="/Nurdis-site/">Ana Sayfa</a> · <a href="/Nurdis-site/blog.html">Bilgi Merkezi</a></p>
 
-  <h1>Diş Muayenesi &amp; Kontrol</h1><div class="fiyat">Ücretsiz</div><p class="ozet">Genel ağız sağlığı kontrolü ve yönlendirme.</p><a class="cta" href="/Nurdis-site/#booking">🦷 Ücretsiz Muayene — Randevu Al</a><div class="cta-alt"><a class="ara" href="tel:+905051050302">📞 Hemen Ara</a><a class="wa" href="https://wa.me/905051050302?text=Merhaba, Diş Muayenesi &amp; Kontrol hakkında bilgi almak istiyorum.">💬 WhatsApp</a></div><div class="kart"><h2>Bu tedavi nedir?</h2><p>İlk muayenede ağız içi kontrol edilir, gerekiyorsa röntgen çekilir ve size özel tedavi planı çıkarılır.</p></div><div class="kart"><h2>Tedavi süreci</h2><p><b>Ne zaman yapılmalı?</b> 6 ayda bir, şikayet olmasa da.</p><p><b>Seans / süre:</b> 1 seans · 15-20 dk</p><p><b>Ağrı durumu:</b> Yok</p><p><b>İşlem sonrası:</b> Gerekirse röntgen alınır, size özel tedavi planı çıkarılır.</p><p><b>Bakım önerisi:</b> Yılda 2 kez tekrarlanması önerilir.</p></div><div class="uyari">⚠️ Bu sayfa genel bilgi verir. Kesin teşhis ve tedavi planı için hekim muayenesi gerekir.</div><div class="ilgili"><h2>Diğer tedaviler</h2><a href="/Nurdis-site/hizmet/temizlik.html">Diş Temizliği (Detertraj) <span>· 900 ₺</span></a><a href="/Nurdis-site/hizmet/dolgu.html">Dolgu <span>· 700–1.500 ₺</span></a><a href="/Nurdis-site/hizmet/kanal.html">Kanal Tedavisi <span>· 2.500–4.000 ₺</span></a><a href="/Nurdis-site/hizmet/cekim.html">Diş Çekimi <span>· 800–2.000 ₺</span></a><a href="/Nurdis-site/hizmet/beyazlatma.html">Diş Beyazlatma <span>· 3.000 ₺</span></a></div>
+  <h1>Kızıltepe'de Diş Muayenesi &amp; Kontrol</h1><div class="fiyat">Ücretsiz</div><p class="ozet">Genel ağız sağlığı kontrolü ve yönlendirme.</p><p>Diş Muayenesi &amp; Kontrol, Kızıltepe Devlet Hastanesi'nin karşısındaki kliniğimizde Dt. Ramazan Dağ tarafından yapılır. İlk muayene ve tedavi planı ücretsizdir.</p><a class="cta" href="/Nurdis-site/#booking">🦷 Ücretsiz Muayene — Randevu Al</a><div class="cta-alt"><a class="ara" href="tel:+905051050302">📞 Hemen Ara</a><a class="wa" href="https://wa.me/905051050302?text=Merhaba, Diş Muayenesi &amp; Kontrol hakkında bilgi almak istiyorum.">💬 WhatsApp</a></div><div class="kart"><h2>Bu tedavi nedir?</h2><p>İlk muayenede ağız içi kontrol edilir, gerekiyorsa röntgen çekilir ve size özel tedavi planı çıkarılır.</p></div><div class="kart"><h2>Tedavi süreci</h2><p><b>Ne zaman yapılmalı?</b> 6 ayda bir, şikayet olmasa da.</p><p><b>Seans / süre:</b> 1 seans · 15-20 dk</p><p><b>Ağrı durumu:</b> Yok</p><p><b>İşlem sonrası:</b> Gerekirse röntgen alınır, size özel tedavi planı çıkarılır.</p><p><b>Bakım önerisi:</b> Yılda 2 kez tekrarlanması önerilir.</p></div><div class="kart"><h2>Sık sorulanlar</h2><p><b>Kızıltepe&#x27;de Diş Muayenesi &amp; Kontrol ücretli mi?</b><br/>Hayır. Nur Diş &amp; Dental Klinik&#x27;te Diş Muayenesi &amp; Kontrol ücretsizdir.</p><p><b>Diş Muayenesi &amp; Kontrol kaç seans sürer?</b><br/>1 seans · 15-20 dk.</p><p><b>Diş Muayenesi &amp; Kontrol ağrılı mı?</b><br/>Hayır, ağrısızdır.</p><p><b>Kızıltepe&#x27;de Diş Muayenesi &amp; Kontrol için nereye başvurabilirim?</b><br/>Nur Diş &amp; Dental Klinik, Kızıltepe Devlet Hastanesi karşısı: Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin. Randevu için 0505 105 03 02&#x27;yi arayabilir veya online randevu alabilirsiniz.</p></div><div class="uyari">⚠️ Bu sayfa genel bilgi verir. Kesin teşhis ve tedavi planı için hekim muayenesi gerekir.</div><div class="ilgili"><h2>Diğer tedaviler</h2><a href="/Nurdis-site/hizmet/temizlik.html">Diş Temizliği (Detertraj) <span>· 900 ₺</span></a><a href="/Nurdis-site/hizmet/dolgu.html">Dolgu <span>· 700–1.500 ₺</span></a><a href="/Nurdis-site/hizmet/kanal.html">Kanal Tedavisi <span>· 2.500–4.000 ₺</span></a><a href="/Nurdis-site/hizmet/cekim.html">Diş Çekimi <span>· 800–2.000 ₺</span></a><a href="/Nurdis-site/hizmet/beyazlatma.html">Diş Beyazlatma <span>· 3.000 ₺</span></a></div>
 
   <footer>
-    <p><b>Nur Diş &amp; Dental Klinik</b><br/>Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin (Kızıltepe Devlet Hastanesi karşısı)<br/>
+    <p><b>Nur Diş &amp; Dental Klinik</b><br/>Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin<br/>
     <a href="tel:+905051050302">0505 105 03 02</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Di%C5%9F%20Hekimi%20RAMAZAN%20DA%C4%9E%2C%20K%C4%B1z%C4%B1ltepe&amp;destination_place_id=ChIJI59H7XyBCkARTUE39QYHs10">Yol tarifi</a> · <a href="https://maps.google.com/?cid=6751747992823742797">Google'da yorumlar</a> · <a href="/Nurdis-site/kiziltepe-dis-hekimi.html">Kızıltepe diş hekimi</a> · <a href="/Nurdis-site/">nurdisdentalklinik.github.io</a></p>
     <p style="margin-top:10px;">Bu sayfadaki bilgiler genel bilgilendirme amaçlıdır, hekim muayenesinin yerine geçmez.</p>
   </footer>

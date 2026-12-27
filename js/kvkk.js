@@ -13,7 +13,7 @@ function kvkkKlinikBilgi() {
   const fb = state.firmaBilgi || {};
   return {
     unvan: fb.unvan || "Nur Diş & Dental Klinik",
-    adres: fb.adres || ((typeof vergiKunyeOku === "function" && vergiKunyeOku().adres) ? vergiKunyeOku().adres : "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)"),
+    adres: (typeof KLINIK_ADRES !== "undefined" ? KLINIK_ADRES : "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin"),
     telefon: fb.telefon || "0505 105 03 02",
     eposta: fb.eposta || "nurdisdentalklinik@gmail.com",
     vergiNo: fb.vergiNo || ((typeof vergiKunyeOku === "function") ? vergiKunyeOku().vkn : "") || ""

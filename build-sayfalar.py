@@ -35,7 +35,8 @@ SITE = "https://nurdisdentalklinik.github.io/Nurdis-site"
 KLINIK = "Nur Diş & Dental Klinik"
 TEL = "+905051050302"
 TEL_GORUNUM = "0505 105 03 02"
-ADRES = "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin (Kızıltepe Devlet Hastanesi karşısı)"
+ADRES = "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin"
+TARIF = "Kızıltepe Devlet Hastanesi karşısı"  # v145: adresin parçası değil; ayrı satırda gösterilir
 # v144 — Doğrulanmış Google İşletme Profili: yol tarifi koordinata değil profile (Place ID) gider.
 YOL_TARIFI = "https://www.google.com/maps/dir/?api=1&destination=Di%C5%9F%20Hekimi%20RAMAZAN%20DA%C4%9E%2C%20K%C4%B1z%C4%B1ltepe&destination_place_id=ChIJI59H7XyBCkARTUE39QYHs10"
 HARITA_EMBED = "https://maps.google.com/maps?cid=6751747992823742797&z=17&output=embed&hl=tr"
@@ -43,7 +44,7 @@ PLUS_KOD = "6JHG+7J Kızıltepe, Mardin"
 # v143 — Yerel SEO: sitedeki her sayfada AYNI ad/adres/telefon (NAP) ve tek konum.
 # Google İşletme Profili ("Diş Hekimi RAMAZAN DAĞ") CID bağlantısı: site ile profil aynı işletme olarak eşleşir.
 HARITA = "https://maps.google.com/?cid=6751747992823742797"
-ADRES_YAPI = {"@type": "PostalAddress", "streetAddress": "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G",
+ADRES_YAPI = {"@type": "PostalAddress", "streetAddress": "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G",
               "addressLocality": "Kızıltepe", "addressRegion": "Mardin", "postalCode": "47400", "addressCountry": "TR"}
 GEO = {"@type": "GeoCoordinates", "latitude": 37.2282399, "longitude": 40.6265552}
 SAATLER = [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:00"},
@@ -406,10 +407,12 @@ def hizmet_sayfasi(s, tedavi, digerleri):
                 % (ad, temiz_desc, temiz_info))[:155]
 
     parcalar = []
-    parcalar.append(f'<h1>{html.escape(ad)}</h1>')
+    parcalar.append("<h1>Kızıltepe'de %s</h1>" % html.escape(ad))
     if fiyat and fiyat.lower() != "muayene sonrası":
         parcalar.append('<div class="fiyat">%s</div>' % html.escape(fiyat))
     parcalar.append('<p class="ozet">%s</p>' % html.escape(desc))
+    parcalar.append("<p>%s, Kızıltepe Devlet Hastanesi'nin karşısındaki kliniğimizde Dt. Ramazan Dağ tarafından yapılır. "
+                    "İlk muayene ve tedavi planı ücretsizdir.</p>" % html.escape(ad))
 
     parcalar.append('<a class="cta" href="/Nurdis-site/#booking">🦷 Ücretsiz Muayene — Randevu Al</a>')
     parcalar.append('<div class="cta-alt"><a class="ara" href="tel:%s">📞 Hemen Ara</a>'
@@ -434,6 +437,29 @@ def hizmet_sayfasi(s, tedavi, digerleri):
         if satirlar:
             parcalar.append('<div class="kart"><h2>Tedavi süreci</h2>%s</div>' % "".join(satirlar))
 
+    # v145 — Gerçek sorulara kısa, doğru cevaplar (Google ve yapay zekâ asistanları için)
+    sss = []
+    if any(c.isdigit() for c in fiyat):
+        sss.append(("Kızıltepe'de %s fiyatı ne kadar?" % ad,
+                    "Nur Diş & Dental Klinik'te %s için fiyat aralığı %s. Kesin tutar, ücretsiz muayenede çıkarılan tedavi planıyla belirlenir." % (ad, fiyat)))
+    elif "cretsiz" in fiyat:
+        sss.append(("Kızıltepe'de %s ücretli mi?" % ad, "Hayır. Nur Diş & Dental Klinik'te %s ücretsizdir." % ad))
+    else:
+        sss.append(("Kızıltepe'de %s fiyatı ne kadar?" % ad,
+                    "%s fiyatı muayene sonrası, size özel tedavi planıyla belirlenir. İlk muayene ücretsizdir." % ad))
+    if tedavi and (tedavi.get("seans") or tedavi.get("sure")):
+        sss.append(("%s kaç seans sürer?" % ad, "%s seans · %s." % (tedavi.get("seans", "-"), str(tedavi.get("sure", "-")).rstrip("."))))
+    if tedavi and tedavi.get("agri"):
+        agri = tedavi["agri"].strip().rstrip(".")
+        if agri.lower().startswith("yok"):
+            ek = agri[3:].strip(" ()")
+            agri = "Hayır, ağrısızdır" + ("; " + ek if ek else "")
+        sss.append(("%s ağrılı mı?" % ad, agri + "."))
+    sss.append(("Kızıltepe'de %s için nereye başvurabilirim?" % ad,
+                "Nur Diş & Dental Klinik, %s: %s. Randevu için 0505 105 03 02'yi arayabilir veya online randevu alabilirsiniz." % (TARIF, ADRES)))
+    parcalar.append('<div class="kart"><h2>Sık sorulanlar</h2>%s</div>'
+                    % "".join("<p><b>%s</b><br/>%s</p>" % (html.escape(q), html.escape(c)) for q, c in sss))
+
     parcalar.append('<div class="uyari">⚠️ Bu sayfa genel bilgi verir. Kesin teşhis ve tedavi planı '
                     'için hekim muayenesi gerekir.</div>')
 
@@ -443,15 +469,17 @@ def hizmet_sayfasi(s, tedavi, digerleri):
                            for d in digerleri[:5])
         parcalar.append('<div class="ilgili"><h2>Diğer tedaviler</h2>%s</div>' % baglanti)
 
-    jsonld = {
-        "@context": "https://schema.org",
-        "@type": "MedicalProcedure",
-        "name": ad,
-        "description": desc,
-        "procedureType": "https://schema.org/TherapeuticProcedure",
-        "howPerformed": info,
-        "provider": klinik_varligi()
-    }
+    sayfa_url = SITE + "/" + yol
+    jsonld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "MedicalProcedure", "name": ad, "description": desc,
+         "procedureType": "https://schema.org/TherapeuticProcedure", "howPerformed": info,
+         "provider": klinik_varligi()},
+        {"@type": "FAQPage", "@id": sayfa_url + "#sss", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": c}} for q, c in sss]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Kızıltepe Diş Hekimi", "item": SITE + "/kiziltepe-dis-hekimi.html"},
+            {"@type": "ListItem", "position": 3, "name": ad, "item": sayfa_url}]}]}
     return yol, baslik, aciklama, sayfa_html(baslik, aciklama, yol, "".join(parcalar), jsonld)
 
 
@@ -532,7 +560,7 @@ def makale_sayfasi(m, sira):
 # Fiyat yazılmaz (değişebilir); tıbbi makaleler çevrilmez.
 # ---------------------------------------------------------------------------
 HIZMET_SIRASI = ["muayene", "temizlik", "dolgu", "kanal", "cekim", "beyazlatma", "implant", "zirkonyum", "ortodonti", "seffafplak", "kopru"]
-ADRES_EN = "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe / Mardin, Turkey"
+ADRES_EN = ADRES
 DIL_SAYFALARI = {
   "en": {
     "baslik": "Dentist in Kızıltepe, Mardin | Nur Diş & Dental Klinik — Dt. Ramazan Dağ",
@@ -571,9 +599,9 @@ DIL_SAYFALARI = {
       "ortodonti": ("Kieferorthopädie", "feste Zahnspange"), "seffafplak": ("Aligner", "herausnehmbare, kaum sichtbare Schienen"), "kopru": ("Zahnbrücken", "festsitzender Ersatz bei Zahnlücken")},
     "hekim_baslik": "Ihr Zahnarzt", "hekim": "Dt. Ramazan Dağ — verantwortlicher Zahnarzt, Zahnmedizinische Fakultät der Çukurova-Universität, 5 Jahre klinische Erfahrung. Schwerpunkte: Wurzelbehandlung, Implantologie und ästhetische Zahnmedizin.",
     "saat_baslik": "Öffnungszeiten", "saatler": ["Montag–Freitag: 09:00–18:00", "Samstag: 10:00–14:00", "Sonntag: geschlossen"],
-    "adres_baslik": "Adresse", "adres": "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe / Mardin, Türkei — gegenüber dem Staatskrankenhaus Kızıltepe", "harita": "In Google Maps öffnen",
+    "adres_baslik": "Adresse", "adres": ADRES + " — gegenüber dem Staatskrankenhaus Kızıltepe", "harita": "In Google Maps öffnen",
     "sss": [("Ist die erste Untersuchung kostenlos?", "Ja. Die erste Untersuchung und der Behandlungsplan sind kostenlos."),
-            ("Wo befindet sich die Praxis?", "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe / Mardin, gegenüber dem Staatskrankenhaus Kızıltepe."),
+            ("Wo befindet sich die Praxis?", ADRES + ", gegenüber dem Staatskrankenhaus Kızıltepe."),
             ("Kann ich ohne Konto einen Termin buchen?", "Ja. Online als Gast nur mit Name und Telefonnummer – oder per Anruf bzw. WhatsApp."),
             ("Wie lange dauert eine Implantatbehandlung?", "Meist 2–3 Sitzungen. Das Implantat braucht etwa 3–6 Monate, um mit dem Knochen zu verwachsen; in der Zeit kann ein Provisorium getragen werden.")],
     "uyari": "Diese Seite dient der allgemeinen Information und ersetzt keine zahnärztliche Untersuchung.",
@@ -593,9 +621,9 @@ DIL_SAYFALARI = {
       "ortodonti": ("Ortodontî", "têlên diranan"), "seffafplak": ("Plakên zelal", "têne derxistin û hema nayên dîtin"), "kopru": ("Pira diranan", "ji bo diranên kêm")},
     "hekim_baslik": "Bijîşkê we", "hekim": "Dt. Ramazan Dağ — bijîşkê diranan ê berpirsiyar, Fakulteya Bijîşkiya Diranan a Zanîngeha Çukurovayê, 5 sal tecrûbeya klînîkî.",
     "saat_baslik": "Demjimêrên kar", "saatler": ["Duşem–În: 09:00–18:00", "Şemî: 10:00–14:00", "Yekşem: girtî"],
-    "adres_baslik": "Navnîşan", "adres": "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, Qoser (Kızıltepe) / Mêrdîn — li hember Nexweşxaneya Dewletê ya Qoserê", "harita": "Li Google Mapsê veke",
+    "adres_baslik": "Navnîşan", "adres": ADRES + " — li hember Nexweşxaneya Dewletê ya Qoserê", "harita": "Li Google Mapsê veke",
     "sss": [("Muayeneya yekem belaş e?", "Erê. Muayeneya yekem û plana dermankirinê belaş in."),
-            ("Klînîk li ku ye?", "Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, Qoser (Kızıltepe) / Mêrdîn, li hember Nexweşxaneya Dewletê ya Qoserê."),
+            ("Klînîk li ku ye?", ADRES + ", li hember Nexweşxaneya Dewletê ya Qoserê."),
             ("Ez bê hesab dikarim randevûyê bigirim?", "Erê. Hûn dikarin tenê bi nav û hejmara telefonê randevûyê bigirin, an jî telefon bikin yan li WhatsAppê binivîsin."),
             ("Dermankirina implantê çiqas dom dike?", "Bi gelemperî 2–3 seans. Implant di nava 3–6 mehan de bi hestî re dibe yek; di vê navberê de diranekî demkî tê bikaranîn.")],
     "uyari": "Ev rûpel agahiyên giştî dide û şûna muayeneya bijîşkê diranan nagire.",
@@ -635,7 +663,7 @@ def llms_metni(hizmetler):
     """Yapay zekâ asistanları için kısa, doğrulanabilir klinik özeti (llms.txt)."""
     s = ["# Nur Diş & Dental Klinik (Diş Hekimi Ramazan Dağ)", "",
          "> Mardin Kızıltepe'de diş kliniği. Sorumlu diş hekimi Dt. Ramazan Dağ (Çukurova Üniversitesi Diş Hekimliği Fakültesi, 5 yıl klinik deneyim). İlk muayene ve tedavi planı ücretsizdir.", "",
-         "- Adres: " + ADRES, "- Telefon / WhatsApp: " + TEL_GORUNUM + " (" + TEL + ")",
+         "- Adres: " + ADRES, "- Tarif: " + TARIF, "- Telefon / WhatsApp: " + TEL_GORUNUM + " (" + TEL + ")",
          "- Çalışma saatleri: Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–14:00, Pazar kapalı",
          "- Google Haritalar (İşletme Profili): " + HARITA, "- Yol tarifi (doğrudan kliniğe): " + YOL_TARIFI, "- Plus code: " + PLUS_KOD, "- Online randevu (hesap gerekmez): " + SITE + "/#booking",
          "- Hizmet verilen bölge: Kızıltepe, Mardin, Nusaybin, Midyat, Derik, Artuklu", "", "## Tedaviler"]
@@ -661,18 +689,18 @@ def kiziltepe_sayfasi(hizmetler):
         ("Çalışma saatleriniz nedir, pazar günü açık mısınız?", "Pazartesi–Cuma 09:00–18:00 ve Cumartesi 10:00–14:00 açığız; pazar günü kapalıyız. Şiddetli ağrı ve şişlikte aynı gün muayene için 0505 105 03 02'yi arayın."),
         ("Randevuyu nasıl alırım?", "Hesap açmadan sitemizden misafir olarak online randevu alabilir, 0505 105 03 02'yi arayabilir veya WhatsApp'tan yazabilirsiniz."),
         ("Hangi tedavileri yapıyorsunuz?", "İmplant, kanal tedavisi, zirkonyum kaplama, diş beyazlatma, ortodonti (tel tedavisi), şeffaf plak, köprü, dolgu, diş çekimi ve diş taşı temizliği."),
-        ("Mardin merkez, Nusaybin veya Derik'ten nasıl gelirim?", "Kızıltepe'ye geldiğinizde Kızıltepe Devlet Hastanesi'ni hedef almanız yeterli; kliniğimiz hastanenin tam karşısındaki Beylerbeyi Plaza'dadır."),
+        ("Mardin merkez, Nusaybin veya Derik'ten nasıl gelirim?", "Kızıltepe'ye geldiğinizde Kızıltepe Devlet Hastanesi'ni hedef almanız yeterli; kliniğimiz hastanenin tam karşısındadır. Sayfadaki yol tarifi bağlantısı sizi doğrudan kliniğe götürür."),
     ]
     liste = "".join('<a href="/Nurdis-site/hizmet/%s.html">%s <span>· %s</span></a>' % (h["id"], html.escape(h["name"]), html.escape(h["price"])) for h in hizmetler)
     icerik = (
         "<h1>Kızıltepe Diş Hekimi — Nur Diş &amp; Dental Klinik</h1>"
         '<p class="ozet">Kızıltepe\'de güvenilir bir diş hekimi, halk arasındaki adıyla dişçi arıyorsanız kliniğimiz Kızıltepe Devlet Hastanesi\'nin '
-        "tam karşısında, Yenikent Mahallesi'ndeki Beylerbeyi Plaza'dadır. Diş hekimimiz Dt. Ramazan Dağ, Çukurova Üniversitesi Diş Hekimliği "
+        "tam karşısındadır. Adresimiz: " + html.escape(ADRES) + ". Diş hekimimiz Dt. Ramazan Dağ, Çukurova Üniversitesi Diş Hekimliği "
         "Fakültesi mezunudur. İlk muayene ve tedavi planı ücretsizdir.</p>"
         '<a class="cta" href="/Nurdis-site/#booking">Ücretsiz muayene için randevu al</a>'
         '<div class="cta-alt"><a class="ara" href="tel:%s">Hemen ara</a><a class="wa" href="https://wa.me/905051050302">WhatsApp</a>'
         '<a style="background:#1565C0;" href="%s">Yol tarifi</a></div>' % (TEL, html.escape(YOL_TARIFI))
-        + '<div class="kart"><h2>Adres ve yol tarifi</h2><p>%s<br/>Plus code: %s</p>' % (html.escape(ADRES), PLUS_KOD)
+        + '<div class="kart"><h2>Adres ve yol tarifi</h2><p>%s<br/>%s<br/>Plus code: %s</p>' % (html.escape(ADRES), html.escape(TARIF), PLUS_KOD)
         + '<iframe src="%s" title="Nur Diş &amp; Dental Klinik haritada" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen '
           'style="width:100%%;height:300px;border:0;border-radius:12px;margin-top:10px;"></iframe>' % html.escape(HARITA_EMBED)
         + '<p style="margin-top:10px;"><a href="%s">Yol tarifi al</a> · <a href="%s">Google\'da yorumlarımız</a></p></div>' % (html.escape(YOL_TARIFI), HARITA)

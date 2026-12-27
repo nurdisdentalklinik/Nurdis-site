@@ -35,7 +35,13 @@
    ══════════════════════════════════════════════════════════════════════ */
 
 /* Levhadaki resmi adres — tek noktadan yönetilir */
-var LEVHA_ADRES = "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
+/* v145 — TEK ADRES: Google İşletme Profili'nde "Yol tarifi"nin gösterdiği adres.
+   Site, uygulama, mesajlar, belgeler ve faturalar yalnızca bu metni kullanır;
+   ayarlara kaydedilmiş eski adresler gösterilmez. Değiştirmek için yalnızca burası. */
+var KLINIK_ADRES = "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin";
+var KLINIK_SOKAK = "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G";
+var KLINIK_TARIF = "Kızıltepe Devlet Hastanesi karşısı";
+var LEVHA_ADRES = KLINIK_ADRES;
 
 /* ══════════ KLİNİĞİN TAM KOORDİNATI (v100) ══════════
    Kullanıcıdan alındı: 24 Temmuz 2026 · Kızıltepe/Mardin
@@ -110,6 +116,7 @@ function vergiKunyeOku() {
   var sonuc = {};
   for (var a in VARSAYILAN_KUNYE) sonuc[a] = VARSAYILAN_KUNYE[a];
   for (var b in k) if (k[b] !== undefined && k[b] !== null && k[b] !== "") sonuc[b] = k[b];
+  sonuc.adres = KLINIK_ADRES; /* v145: kayıtlı eski adres hiçbir yerde gösterilmez */
   return sonuc;
 }
 
@@ -252,7 +259,8 @@ function vergiKunyeDuzenleHTML() {
       alan('vk-tckn', 'TC KİMLİK NO', k.tckn, '14081742018') +
       alan('vk-vergiDairesi', 'VERGİ DAİRESİ', k.vergiDairesi, 'KIZILTEPE') +
       alan('vk-iseBaslama', 'İŞE BAŞLAMA', k.iseBaslama, '2026-11-30') +
-      alan('vk-adres', 'İŞ YERİ ADRESİ', k.adres, 'Mahalle, sokak, no, ilçe/il', true) +
+      '<div style="grid-column:1/-1;"><p style="font-size:9.5px;font-weight:800;color:#3949AB;margin:0 0 3px;">İŞ YERİ ADRESİ (sabit · Google İşletme Profili ile aynı)</p>' +
+      '<input class="input" id="vk-adres" readonly value="' + escapeAttr(KLINIK_ADRES) + '" style="width:100%;box-sizing:border-box;font-size:11px;padding:8px;background:#EEF2F7;color:#555;" /></div>' +
       alan('vk-faaliyetKodu', 'FAALİYET KODU', k.faaliyetKodu, '862303') +
       alan('vk-muhtasarDonemi', 'MUHTASAR DÖNEMİ', k.muhtasarDonemi, '3 AYLIK') +
       alan('vk-faaliyetAdi', 'FAALİYET ADI', k.faaliyetAdi, '', true) +
@@ -307,7 +315,7 @@ document.addEventListener("click", function (ev) {
       tckn: deger("vk-tckn"),
       vergiDairesi: deger("vk-vergiDairesi"),
       iseBaslama: deger("vk-iseBaslama"),
-      adres: deger("vk-adres"),
+      adres: KLINIK_ADRES,
       faaliyetKodu: deger("vk-faaliyetKodu"),
       faaliyetAdi: deger("vk-faaliyetAdi"),
       kdvMuaf: !!(document.getElementById("vk-kdvMuaf") || {}).checked,
@@ -328,7 +336,7 @@ document.addEventListener("click", function (ev) {
       fb.unvan = fb.unvan || "NUR DİŞ & DENTAL KLİNİK";
       fb.vergiNo = yeni.vkn || vergiKunyeOku().vkn;
       fb.vergiDaire = yeni.vergiDairesi || vergiKunyeOku().vergiDairesi;
-      fb.adres = yeni.adres || vergiKunyeOku().adres;
+      fb.adres = KLINIK_ADRES;
       fb.il = "Mardin";
       fb.ilce = "Kızıltepe";
       localStorage.setItem("nurdis_firma_bilgi", JSON.stringify(fb));

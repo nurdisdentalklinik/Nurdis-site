@@ -392,7 +392,7 @@ function ofYazdirHTML(gelirler, giderler) {
   '.alt{font-size:11px;color:#78909C;margin:3px 0 0;}</style></head><body>' +
   '<div style="border-bottom:3px solid #0E7C5B;padding-bottom:12px;margin-bottom:16px;">' +
     '<p class="baslik">NUR DİŞ &amp; DENTAL KLİNİK</p>' +
-    '<p class="alt">' + (kunye.adres || "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)") + '</p>' +
+    '<p class="alt">' + (kunye.adres || "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin") + '</p>' +
     (kunye.vkn ? '<p class="alt">VKN: ' + kunye.vkn + ' · ' + (kunye.vergiDairesi || "") + '</p>' : '') +
   '</div>' +
   '<h2 style="font-size:15px;margin:0 0 4px;">Gelir-Gider Özeti</h2>' +

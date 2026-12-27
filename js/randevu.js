@@ -19,7 +19,7 @@ const KLINIK_KONUM = {
     try {
       if (typeof vergiKunyeOku === "function") return vergiKunyeOku().adres;
     } catch (e) {}
-    return "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
+    return "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin";
   },
   /* v100: kliniğin TAM koordinatı — tek kaynak js/vergi-kunye.js */
   get lat() {
@@ -34,7 +34,10 @@ const KLINIK_KONUM = {
 };
 
 function klinikKonumAyar() {
-  return Object.assign({}, KLINIK_KONUM, state.konumAyar || {});
+  const k = Object.assign({}, KLINIK_KONUM, state.konumAyar || {});
+  /* v145: Adres ve konum sabit (Google İşletme Profili); kayıtlı eski konum ayarı bunları değiştiremez. */
+  k.adres = KLINIK_KONUM.adres; k.lat = KLINIK_KONUM.lat; k.lon = KLINIK_KONUM.lon;
+  return k;
 }
 
 /* Google Maps konum linki */
@@ -47,7 +50,7 @@ function konumLinki() {
 /* Konumun kısa önizlemesi */
 function konumKisa() {
   const k = klinikKonumAyar();
-  return k.adres || "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
+  return k.adres || "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin";
 }
 
 /* ---------------- RANDEVU DURUMLARI ---------------- */

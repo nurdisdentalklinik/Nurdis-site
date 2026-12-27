@@ -439,7 +439,7 @@
       }).join("\n") + "\n";
     }
     m += "\nBu özet kliniğimizdeki kayıtlı güncel bilgilere göre hazırlanmıştır. Bilgilendirme amaçlıdır, resmî fatura değildir.\n" +
-      "📍 Yenikent Mah. 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin\n📞 0505 105 03 02";
+      "📍 Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin\n📞 0505 105 03 02";
     return { konu: "Ödeme Bilgisi — " + adSoyad, metin: m, tel: p.telefon || "" };
   }
   function oSaat(iso) {

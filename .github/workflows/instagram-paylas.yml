@@ -1,0 +1,42 @@
+name: Instagram paylaşımı
+
+on:
+  schedule:
+    - cron: "0 7 * * 2" # Her salı 10:00 (Türkiye saati)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  paylas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Sıradaki gönderiyi paylaş
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_API_HOST: ${{ vars.IG_API_HOST }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
+        run: node sosyal/instagram-paylas.mjs
+
+      - name: Yayın kaydını sakla
+        run: |
+          if ! git diff --quiet -- sosyal/instagram/durum.json; then
+            git config user.name "Nur Diş Otomasyon"
+            git config user.email "nurdisdentalklinik@users.noreply.github.com"
+            git add sosyal/instagram/durum.json
+            git commit -m "Instagram: gönderi yayınlandı"
+            git push
+          fi

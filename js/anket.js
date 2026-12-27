@@ -521,23 +521,10 @@ function renderAppointmentsAdmin() {
     </div>
 
     <div class="card p4 mb3">
-      <p style="font-size:11.5px;font-weight:700;color:#004D40;margin:0 0 8px;">⚙️ Klinik Konumu</p>
-      <div class="field" style="margin-bottom:8px;"><label style="font-size:10px;">Adres</label>
-        <input class="input" id="kon-adres" value="${escapeAttr(klinikKonumAyar().adres || "")}" style="font-size:11px;padding:8px;" />
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div class="field" style="margin-bottom:8px;"><label style="font-size:10px;">Enlem (lat)</label>
-          <input class="input" id="kon-lat" value="${escapeAttr(String(klinikKonumAyar().lat || ""))}" placeholder="37.1900" style="font-size:11px;padding:8px;" />
-        </div>
-        <div class="field" style="margin-bottom:8px;"><label style="font-size:10px;">Boylam (lon)</label>
-          <input class="input" id="kon-lon" value="${escapeAttr(String(klinikKonumAyar().lon || ""))}" placeholder="40.5800" style="font-size:11px;padding:8px;" />
-        </div>
-      </div>
-      <button class="btn-primary" style="background:#004D40;font-size:11.5px;padding:10px;" data-action="konum-kaydet">💾 Konumu Kaydet</button>
-      <p style="font-size:9px;color:#888;margin:6px 0 0;line-height:1.5;">
-        Koordinat girmezsen adresle arama yapılır. Google Maps'te kliniği bulup bağlantıdaki
-        <b>@37.19,40.58</b> kısmından koordinatı alabilirsin.
-      </p>
+      <p style="font-size:11.5px;font-weight:700;color:#004D40;margin:0 0 6px;">Klinik konumu (sabit)</p>
+      <p style="font-size:12px;font-weight:700;margin:0 0 3px;">${escapeHtml(klinikKonumAyar().adres)}</p>
+      <p style="font-size:10.5px;color:#455A64;margin:0 0 8px;line-height:1.5;">${escapeHtml(typeof KLINIK_TARIF !== "undefined" ? KLINIK_TARIF : "")} · Google İşletme Profili ile aynı adres. Mesajlardaki konum ve yol tarifi bağlantıları doğrudan profili açar.</p>
+      <a class="btn-primary" href="${typeof klinikYolTarifiLinki === "function" ? klinikYolTarifiLinki() : konumLinki()}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#004D40;font-size:11.5px;padding:10px;">Yol tarifini dene</a>
     </div>
   `;
 }
