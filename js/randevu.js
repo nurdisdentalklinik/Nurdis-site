@@ -312,7 +312,7 @@ function renderBookingV2() {
         <span class="rvx-hero-gorsel" aria-hidden="true"><img src="assets/randevu/takvim-3d.webp" alt="" width="76" height="76" /></span>
       </div>
       <div class="rvx-rozetler">
-        <span class="rvx-rozet"><i aria-hidden="true"></i><span>İlk muayene ücretsiz</span></span>
+        <span class="rvx-rozet"><i aria-hidden="true"></i><span>Muayene ücretsiz</span></span>
         <span class="rvx-rozet"><i aria-hidden="true"></i><span>Aynı gün acil muayene</span></span>
         ${misafir ? '<span class="rvx-rozet"><i aria-hidden="true"></i><span>Hesap gerekmez</span></span>' : ""}
       </div>
