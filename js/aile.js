@@ -497,39 +497,40 @@
     var secili = _state().bookingHastaId;
 
     var kendimSec = !secili || secili === "kendim";
+    /* v148: emoji yerine gerçekçi simge / renkli baş harf; stil js/randevu.js (rvx-) */
+    var RENKLER = ["#8B5CF6,#EC4899", "#F59E0B,#EF4444", "#14B8A6,#0B6E86", "#3B82F6,#6366F1"];
     var satirlar = [
-      '<label style="display:flex;align-items:center;gap:9px;padding:9px;border:1.5px solid ' + (kendimSec ? "var(--teal)" : "var(--line)") +
-      ';border-radius:10px;background:' + (kendimSec ? "#E0F2F1" : "#fff") + ';cursor:pointer;margin-bottom:6px;">' +
-        '<input type="radio" name="booking-hasta" value="kendim" ' + (kendimSec ? "checked" : "") +
-          ' data-change="aile-booking-sec" style="flex-shrink:0;" />' +
-        '<span style="font-size:12px;font-weight:700;">🙋 Kendim</span>' +
+      '<label class="rvx-kim-sec' + (kendimSec ? " rvx-secili" : "") + '">' +
+        '<input type="radio" name="booking-hasta" value="kendim" ' + (kendimSec ? "checked" : "") + ' data-change="aile-booking-sec" />' +
+        '<img class="rvx-kim-avatar" src="assets/hasta-simge/kisi.webp" alt="" />' +
+        '<span class="rvx-kim-ad">Kendim</span>' +
       "</label>"
     ];
 
-    liste.forEach(function (m) {
+    liste.forEach(function (m, sira) {
       var yas = m.age != null ? m.age : yasHesapla(m.dogumTarihi);
       var sec = secili === m.id;
-      var kt = katmanEtiket(m);
-      var yk = YAKINLIKLAR.filter(function (y) { return y.id === m.yakinlik; })[0] || { ikon: "👤" };
       var engel = katmanEtiket(m).ad === "Erişim yok";
+      var ad = String(m.ad || m.name || "");
+      var harf = (ad.trim().charAt(0) || "?").toLocaleUpperCase("tr-TR");
       satirlar.push(
-        '<label style="display:flex;align-items:center;gap:9px;padding:9px;border:1.5px solid ' + (sec ? "var(--teal)" : "var(--line)") +
-        ';border-radius:10px;background:' + (sec ? "#E0F2F1" : "#fff") + ';cursor:pointer;margin-bottom:6px;' + (engel ? "opacity:.55;" : "") + '">' +
+        '<label class="rvx-kim-sec' + (sec ? " rvx-secili" : "") + (engel ? " rvx-engel" : "") + '">' +
           '<input type="radio" name="booking-hasta" value="' + _esc(m.id) + '" ' + (sec ? "checked" : "") + (engel ? " disabled" : "") +
-            ' data-change="aile-booking-sec" style="flex-shrink:0;" />' +
-          '<span style="font-size:12px;font-weight:700;flex:1;">' + yk.ikon + " " + _esc(m.ad || m.name) +
-            (yas != null ? ' <span style="font-weight:400;color:var(--muted);">(' + yas + " yaş)</span>" : "") +
-            (engel ? ' <span style="font-size:9px;color:#C62828;">— kendi hesabı gerekli</span>' : "") +
+            ' data-change="aile-booking-sec" />' +
+          '<span class="rvx-kim-avatar" style="background:linear-gradient(135deg,' + RENKLER[sira % RENKLER.length] + ');" aria-hidden="true">' + _esc(harf) + '</span>' +
+          '<span class="rvx-kim-ad">' + _esc(ad) +
+            (yas != null ? ' <small>(' + yas + " yaş)</small>" : "") +
+            (engel ? ' <small style="color:#C62828;">— kendi hesabı gerekli</small>' : "") +
           "</span>" +
         "</label>"
       );
     });
 
-    return '<div class="card p4 mb3" style="background:#E0F2F1;border:1px solid #80CBC4;">' +
-      '<p style="font-size:11.5px;font-weight:800;color:#00695C;margin:0 0 9px;">👤 Randevu kimin için?</p>' +
-      satirlar.join("") +
-      '<button data-action="family-ekle" style="width:100%;background:transparent;border:1px dashed #00897B;border-radius:9px;padding:8px;font-size:11px;font-weight:700;color:#00695C;cursor:pointer;margin-top:2px;">+ Yeni aile üyesi ekle</button>' +
-      "</div>";
+    return '<section class="rvx-kart rvx-kim" aria-labelledby="rvx-b-kim">' +
+      '<div class="rvx-kart-bas"><h2 id="rvx-b-kim">Randevu kimin için?</h2></div>' +
+      '<div class="rvx-kim-liste" role="radiogroup" aria-labelledby="rvx-b-kim">' + satirlar.join("") + "</div>" +
+      '<button type="button" data-action="family-ekle" class="rvx-kim-ekle">+ Yeni aile üyesi ekle</button>' +
+      "</section>";
   }
 
   /* Seçilen üyenin bilgilerini forma doldur */
