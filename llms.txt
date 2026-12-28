@@ -12,6 +12,9 @@
 - Online randevu (hesap gerekmez): https://nurdisdentalklinik.github.io/Nurdis-site/#booking
 - Hizmet verilen bölge: Kızıltepe, Mardin, Nusaybin, Midyat, Derik, Artuklu
 
+## Diş ağrısı ve diş iltihabı (yoğun arama konusu)
+- [Diş ağrısı ve diş iltihabı — bilgi ve muayene](https://nurdisdentalklinik.github.io/Nurdis-site/dis-agrisi-iltihabi.html): Kızıltepe'de diş ağrısı (zonklayıcı ağrı, gece ağrısı), diş iltihabı (diş apsesi), diş eti iltihabı ve şişlik durumlarında muayene. Şiddetli ağrı ve şişlikte aynı gün muayene (hafta içi 09:00–18:00, Cumartesi 10:00–14:00; Pazar kapalı). Yüz/boyun şişmesi, nefes veya yutma güçlüğü varsa acil servis (112).
+
 ## Tedaviler
 - [Diş Muayenesi & Kontrol](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/muayene.html): Genel ağız sağlığı kontrolü ve yönlendirme. Fiyat bilgisi: Ücretsiz.
 - [Diş Temizliği (Detertraj)](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/temizlik.html): Diş taşı ve leke temizliği, parlatma. Fiyat bilgisi: 900 ₺.
@@ -26,6 +29,7 @@
 - [Köprü](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/kopru.html): Eksik dişler için sabit köprü protezi. Fiyat bilgisi: 4.000–9.000 ₺ / diş.
 
 ## Diğer diller
+- Arapça: https://nurdisdentalklinik.github.io/Nurdis-site/ar/index.html
 - English: https://nurdisdentalklinik.github.io/Nurdis-site/en/
 - Deutsch: https://nurdisdentalklinik.github.io/Nurdis-site/de/
 - Kurmancî: https://nurdisdentalklinik.github.io/Nurdis-site/ku/
