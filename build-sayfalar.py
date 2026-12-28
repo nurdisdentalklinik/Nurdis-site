@@ -303,7 +303,7 @@ def sayfa_html(baslik, aciklama, yol, icerik, jsonld, tur="hizmet", dil="tr", hr
 ARAPCA_URET = False
 
 AR_HIZMET = {
-    "muayene":     ("فحص الأسنان", "فحص شامل لصحة الفم وتخطيط العلاج. الفحص الأول مجاني."),
+    "muayene":     ("فحص الأسنان", "فحص شامل لصحة الفم وتخطيط العلاج. الفحص مجاني."),
     "temizlik":    ("تنظيف الأسنان (إزالة الجير)", "إزالة الجير والتصبغات وتلميع الأسنان. غير مؤلم ويستغرق 20-30 دقيقة."),
     "dolgu":       ("حشو الأسنان", "حشوات تجميلية بلون الأسنان. تُنجز في جلسة واحدة."),
     "kanal":       ("علاج قناة الجذر", "علاج عصب الأسنان بدون ألم، في جلسة أو جلستين."),
@@ -412,7 +412,7 @@ def hizmet_sayfasi(s, tedavi, digerleri):
         parcalar.append('<div class="fiyat">%s</div>' % html.escape(fiyat))
     parcalar.append('<p class="ozet">%s</p>' % html.escape(desc))
     parcalar.append("<p>%s, Kızıltepe Devlet Hastanesi'nin karşısındaki kliniğimizde Dt. Ramazan Dağ tarafından yapılır. "
-                    "İlk muayene ve tedavi planı ücretsizdir.</p>" % html.escape(ad))
+                    "Muayene ve tedavi planı ücretsizdir.</p>" % html.escape(ad))
     if sid in ("kanal", "cekim", "dolgu", "temizlik", "muayene"):  # v146
         parcalar.append('<p><a href="/Nurdis-site/dis-agrisi-iltihabi.html"><b>Diş ağrısı veya diş iltihabı mı var?</b> İlk yapmanız gerekenler ve aynı gün muayene →</a></p>')
 
@@ -448,7 +448,7 @@ def hizmet_sayfasi(s, tedavi, digerleri):
         sss.append(("Kızıltepe'de %s ücretli mi?" % ad, "Hayır. Nur Diş & Dental Klinik'te %s ücretsizdir." % ad))
     else:
         sss.append(("Kızıltepe'de %s fiyatı ne kadar?" % ad,
-                    "%s fiyatı muayene sonrası, size özel tedavi planıyla belirlenir. İlk muayene ücretsizdir." % ad))
+                    "%s fiyatı muayene sonrası, size özel tedavi planıyla belirlenir. Muayene ücretsizdir." % ad))
     if tedavi and (tedavi.get("seans") or tedavi.get("sure")):
         sss.append(("%s kaç seans sürer?" % ad, "%s seans · %s." % (tedavi.get("seans", "-"), str(tedavi.get("sure", "-")).rstrip("."))))
     if tedavi and tedavi.get("agri"):
@@ -566,13 +566,13 @@ ADRES_EN = ADRES
 DIL_SAYFALARI = {
   "en": {
     "baslik": "Dentist in Kızıltepe, Mardin | Nur Diş & Dental Klinik — Dt. Ramazan Dağ",
-    "aciklama": "Nur Diş & Dental Klinik in Kızıltepe, Mardin (Turkey): dental implants, root canal treatment, zirconia crowns, teeth whitening and orthodontics with Dt. Ramazan Dağ. First examination free. Call or WhatsApp +90 505 105 03 02.",
+    "aciklama": "Nur Diş & Dental Klinik in Kızıltepe, Mardin (Turkey): dental implants, root canal treatment, zirconia crowns, teeth whitening and orthodontics with Dt. Ramazan Dağ. Examinations are free. Call or WhatsApp +90 505 105 03 02.",
     "yerel_ad": "Nur Dental Clinic Kızıltepe",
     "h1": "Nur Diş & Dental Klinik — dentist in Kızıltepe, Mardin",
-    "giris": "Our clinic is opposite Kızıltepe State Hospital. Dt. Ramazan Dağ, a graduate of the Çukurova University Faculty of Dentistry, plans every treatment personally. The first examination and your treatment plan are free.",
+    "giris": "Our clinic is opposite Kızıltepe State Hospital. Dt. Ramazan Dağ, a graduate of the Çukurova University Faculty of Dentistry, plans every treatment personally. Examinations and your treatment plan are free.",
     "randevu": "Book an appointment online", "ara": "Call +90 505 105 03 02", "wa": "Message on WhatsApp",
     "hizmetler_baslik": "Treatments",
-    "hizmetler": {"muayene": ("Dental check-up", "free first examination and treatment plan"), "temizlik": ("Scaling and cleaning", "tartar removal and polishing"),
+    "hizmetler": {"muayene": ("Dental check-up", "free examination and treatment plan"), "temizlik": ("Scaling and cleaning", "tartar removal and polishing"),
       "dolgu": ("Fillings", "tooth-coloured composite fillings"), "kanal": ("Root canal treatment", "under local anaesthesia"),
       "cekim": ("Tooth extraction", "simple and surgical, including wisdom teeth"), "beyazlatma": ("Teeth whitening", "in-office whitening in one visit"),
       "implant": ("Dental implants", "from a single tooth to a full arch"), "zirkonyum": ("Zirconia crowns", "natural-looking and durable"),
@@ -580,7 +580,7 @@ DIL_SAYFALARI = {
     "hekim_baslik": "Your dentist", "hekim": "Dt. Ramazan Dağ — dentist in charge, Çukurova University Faculty of Dentistry, 5 years of clinical experience. Interests: root canal treatment, implants and aesthetic dentistry.",
     "saat_baslik": "Opening hours", "saatler": ["Monday–Friday: 09:00–18:00", "Saturday: 10:00–14:00", "Sunday: closed"],
     "adres_baslik": "Address", "adres": ADRES_EN + " — opposite Kızıltepe State Hospital", "harita": "Open in Google Maps",
-    "sss": [("Is the first examination free?", "Yes. The first examination and your treatment plan are free of charge."),
+    "sss": [("Is the examination free?", "Yes. Examinations and your treatment plan are always free of charge."),
             ("Where is the clinic?", ADRES_EN + ", opposite Kızıltepe State Hospital."),
             ("Can I book without an account?", "Yes. You can book online as a guest with your name and phone number, or call or message us on WhatsApp."),
             ("I have a toothache or a swollen face — can I be seen today?", "For severe toothache, a dental infection or swelling, call +90 505 105 03 02 for a same-day examination. If the swelling spreads quickly, or you have a fever or difficulty swallowing or breathing, call 112 or go to the nearest emergency department."),
@@ -589,13 +589,13 @@ DIL_SAYFALARI = {
     "tr_not": "Our main website and online booking are in Turkish:"},
   "de": {
     "baslik": "Zahnarzt in Kızıltepe, Mardin | Nur Diş & Dental Klinik — Dt. Ramazan Dağ",
-    "aciklama": "Nur Diş & Dental Klinik in Kızıltepe, Mardin (Türkei): Zahnimplantate, Wurzelbehandlung, Zirkonkronen, Bleaching und Kieferorthopädie mit Dt. Ramazan Dağ. Erste Untersuchung kostenlos. Telefon/WhatsApp +90 505 105 03 02.",
+    "aciklama": "Nur Diş & Dental Klinik in Kızıltepe, Mardin (Türkei): Zahnimplantate, Wurzelbehandlung, Zirkonkronen, Bleaching und Kieferorthopädie mit Dt. Ramazan Dağ. Untersuchung kostenlos. Telefon/WhatsApp +90 505 105 03 02.",
     "yerel_ad": "Zahnarztpraxis Nur Diş Kızıltepe",
     "h1": "Nur Diş & Dental Klinik — Zahnarzt in Kızıltepe, Mardin",
-    "giris": "Unsere Praxis liegt gegenüber dem Staatskrankenhaus Kızıltepe. Dt. Ramazan Dağ, Absolvent der Zahnmedizinischen Fakultät der Çukurova-Universität, plant jede Behandlung persönlich. Die erste Untersuchung und der Behandlungsplan sind kostenlos.",
+    "giris": "Unsere Praxis liegt gegenüber dem Staatskrankenhaus Kızıltepe. Dt. Ramazan Dağ, Absolvent der Zahnmedizinischen Fakultät der Çukurova-Universität, plant jede Behandlung persönlich. Die Untersuchung und der Behandlungsplan sind kostenlos.",
     "randevu": "Online-Termin vereinbaren", "ara": "Anrufen: +90 505 105 03 02", "wa": "Per WhatsApp schreiben",
     "hizmetler_baslik": "Behandlungen",
-    "hizmetler": {"muayene": ("Zahnärztliche Untersuchung", "erste Untersuchung und Behandlungsplan kostenlos"), "temizlik": ("Professionelle Zahnreinigung", "Zahnsteinentfernung und Politur"),
+    "hizmetler": {"muayene": ("Zahnärztliche Untersuchung", "Untersuchung und Behandlungsplan kostenlos"), "temizlik": ("Professionelle Zahnreinigung", "Zahnsteinentfernung und Politur"),
       "dolgu": ("Füllungen", "zahnfarbene Kompositfüllungen"), "kanal": ("Wurzelbehandlung", "unter örtlicher Betäubung"),
       "cekim": ("Zahnentfernung", "einfach und chirurgisch, auch Weisheitszähne"), "beyazlatma": ("Bleaching", "professionelle Zahnaufhellung in einer Sitzung"),
       "implant": ("Zahnimplantate", "vom Einzelzahn bis zum ganzen Kiefer"), "zirkonyum": ("Zirkonkronen", "natürlich aussehend und belastbar"),
@@ -603,7 +603,7 @@ DIL_SAYFALARI = {
     "hekim_baslik": "Ihr Zahnarzt", "hekim": "Dt. Ramazan Dağ — verantwortlicher Zahnarzt, Zahnmedizinische Fakultät der Çukurova-Universität, 5 Jahre klinische Erfahrung. Schwerpunkte: Wurzelbehandlung, Implantologie und ästhetische Zahnmedizin.",
     "saat_baslik": "Öffnungszeiten", "saatler": ["Montag–Freitag: 09:00–18:00", "Samstag: 10:00–14:00", "Sonntag: geschlossen"],
     "adres_baslik": "Adresse", "adres": ADRES + " — gegenüber dem Staatskrankenhaus Kızıltepe", "harita": "In Google Maps öffnen",
-    "sss": [("Ist die erste Untersuchung kostenlos?", "Ja. Die erste Untersuchung und der Behandlungsplan sind kostenlos."),
+    "sss": [("Ist die Untersuchung kostenlos?", "Ja. Die Untersuchung und der Behandlungsplan sind immer kostenlos."),
             ("Wo befindet sich die Praxis?", ADRES + ", gegenüber dem Staatskrankenhaus Kızıltepe."),
             ("Kann ich ohne Konto einen Termin buchen?", "Ja. Online als Gast nur mit Name und Telefonnummer – oder per Anruf bzw. WhatsApp."),
             ("Ich habe Zahnschmerzen oder eine geschwollene Wange – kann ich heute kommen?", "Bei starken Zahnschmerzen, einer Zahnentzündung oder Schwellung rufen Sie uns für eine Untersuchung am selben Tag an: +90 505 105 03 02. Bei rasch zunehmender Schwellung, Fieber oder Schluck- bzw. Atembeschwerden wählen Sie 112 oder gehen Sie in die nächste Notaufnahme."),
@@ -612,13 +612,13 @@ DIL_SAYFALARI = {
     "tr_not": "Unsere Hauptseite und die Online-Terminbuchung sind auf Türkisch:"},
   "ku": {
     "baslik": "Bijîşkê diranan li Qoserê (Kızıltepe), Mêrdîn | Nur Diş & Dental Klinik",
-    "aciklama": "Nur Diş & Dental Klinik li Qoserê (Kızıltepe), Mêrdîn: implant, dermankirina kanalê, zirkonyum, spîkirina diranan û ortodontî bi Dt. Ramazan Dağ re. Muayeneya yekem belaş e. Telefon/WhatsApp: 0505 105 03 02.",
+    "aciklama": "Nur Diş & Dental Klinik li Qoserê (Kızıltepe), Mêrdîn: implant, dermankirina kanalê, zirkonyum, spîkirina diranan û ortodontî bi Dt. Ramazan Dağ re. Muayene belaş e. Telefon/WhatsApp: 0505 105 03 02.",
     "yerel_ad": "Klînîka Diranan a Nur Diş Qoser",
     "h1": "Nur Diş & Dental Klinik — bijîşkê diranan li Qoserê (Kızıltepe)",
-    "giris": "Klînîka me li hember Nexweşxaneya Dewletê ya Qoserê ye. Dt. Ramazan Dağ, ku ji Fakulteya Bijîşkiya Diranan a Zanîngeha Çukurovayê mezûn bûye, her dermankirinê bi xwe plan dike. Muayeneya yekem û plana dermankirinê belaş in.",
+    "giris": "Klînîka me li hember Nexweşxaneya Dewletê ya Qoserê ye. Dt. Ramazan Dağ, ku ji Fakulteya Bijîşkiya Diranan a Zanîngeha Çukurovayê mezûn bûye, her dermankirinê bi xwe plan dike. Muayene û plana dermankirinê belaş in.",
     "randevu": "Randevûyê serhêl bigirin", "ara": "Telefon bikin: 0505 105 03 02", "wa": "Li WhatsAppê binivîsin",
     "hizmetler_baslik": "Dermankirin",
-    "hizmetler": {"muayene": ("Kontrola diranan", "muayeneya yekem û plana dermankirinê belaş"), "temizlik": ("Paqijkirina diranan", "rakirina kevirê diranan û biriqandin"),
+    "hizmetler": {"muayene": ("Kontrola diranan", "muayene û plana dermankirinê belaş"), "temizlik": ("Paqijkirina diranan", "rakirina kevirê diranan û biriqandin"),
       "dolgu": ("Dagirtina diranan", "dagirtina bi rengê diranan"), "kanal": ("Dermankirina kanalê", "bi bêhişkirina herêmî"),
       "cekim": ("Kişandina diranan", "hêsan û emeliyatî, diranên aqil jî"), "beyazlatma": ("Spîkirina diranan", "di yek seansê de"),
       "implant": ("Implant", "ji yek diranî heta hemû çenê"), "zirkonyum": ("Kaplamaya zirkonyumê", "xwezayî û xurt"),
@@ -626,7 +626,7 @@ DIL_SAYFALARI = {
     "hekim_baslik": "Bijîşkê we", "hekim": "Dt. Ramazan Dağ — bijîşkê diranan ê berpirsiyar, Fakulteya Bijîşkiya Diranan a Zanîngeha Çukurovayê, 5 sal tecrûbeya klînîkî.",
     "saat_baslik": "Demjimêrên kar", "saatler": ["Duşem–În: 09:00–18:00", "Şemî: 10:00–14:00", "Yekşem: girtî"],
     "adres_baslik": "Navnîşan", "adres": ADRES + " — li hember Nexweşxaneya Dewletê ya Qoserê", "harita": "Li Google Mapsê veke",
-    "sss": [("Muayeneya yekem belaş e?", "Erê. Muayeneya yekem û plana dermankirinê belaş in."),
+    "sss": [("Muayene belaş e?", "Erê. Muayene û plana dermankirinê her tim belaş in."),
             ("Klînîk li ku ye?", ADRES + ", li hember Nexweşxaneya Dewletê ya Qoserê."),
             ("Ez bê hesab dikarim randevûyê bigirim?", "Erê. Hûn dikarin tenê bi nav û hejmara telefonê randevûyê bigirin, an jî telefon bikin yan li WhatsAppê binivîsin."),
             ("Diranê min diêşe an rûyê min werimiye — ez dikarim îro werim?", "Ji bo êşa diranan a giran, iltîhaba diranan an werimînê ji bo muayeneya heman rojê telefon bikin: 0505 105 03 02. Ger werimîn zû mezin dibe, an we ta, zehmetiya daqurtandinê an bêhnkişandinê heye, telefonî 112 bikin an biçin beşa acîl a herî nêzîk."),
@@ -667,7 +667,7 @@ def dil_sayfasi(kod):
 def llms_metni(hizmetler):
     """Yapay zekâ asistanları için kısa, doğrulanabilir klinik özeti (llms.txt)."""
     s = ["# Nur Diş & Dental Klinik (Diş Hekimi Ramazan Dağ)", "",
-         "> Mardin Kızıltepe'de diş kliniği. Sorumlu diş hekimi Dt. Ramazan Dağ (Çukurova Üniversitesi Diş Hekimliği Fakültesi, 5 yıl klinik deneyim). İlk muayene ve tedavi planı ücretsizdir.", "",
+         "> Mardin Kızıltepe'de diş kliniği. Sorumlu diş hekimi Dt. Ramazan Dağ (Çukurova Üniversitesi Diş Hekimliği Fakültesi, 5 yıl klinik deneyim). Muayene ve tedavi planı ücretsizdir.", "",
          "- Adres: " + ADRES, "- Tarif: " + TARIF, "- Telefon / WhatsApp: " + TEL_GORUNUM + " (" + TEL + ")",
          "- Çalışma saatleri: Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–14:00, Pazar kapalı",
          "- Google Haritalar (İşletme Profili): " + HARITA, "- Yol tarifi (doğrudan kliniğe): " + YOL_TARIFI, "- Plus code: " + PLUS_KOD, "- Online randevu (hesap gerekmez): " + SITE + "/#booking",
@@ -677,7 +677,7 @@ def llms_metni(hizmetler):
     s += ["", "## Diğer diller", "- English: %s/en/" % SITE, "- Deutsch: %s/de/" % SITE, "- Kurmancî: %s/ku/" % SITE, "- العربية: %s/ar/index.html" % SITE,
           "", "## Bilgi kaynakları", "- Diş sağlığı rehberi ve makaleler: %s/blog.html" % SITE, "- Kızıltepe diş hekimi (adres, yol tarifi, fiyatlar): %s/kiziltepe-dis-hekimi.html" % SITE,
           "", "## Karıştırılmaması için", "Bu klinik Mardin Kızıltepe'dedir. Ankara Çankaya'da aynı adı taşıyan farklı bir diş hekimi muayenehanesi vardır; Nur Diş & Dental Klinik ile bağlantısı yoktur. Kızıltepe'deki Dt. Ramazan Dağ, Çukurova Üniversitesi Diş Hekimliği Fakültesi mezunudur.", "", "## English summary",
-          "Nur Diş & Dental Klinik is a dental clinic in Kızıltepe, Mardin, Turkey, opposite Kızıltepe State Hospital. Dentist in charge: Dt. Ramazan Dağ. Treatments: implants, root canal treatment, zirconia crowns, teeth whitening, orthodontics, clear aligners, bridges, fillings, extractions and cleaning. Same-day examination for severe toothache, dental infection or facial swelling. First examination free. Phone/WhatsApp: +90 505 105 03 02. Hours: Mon–Fri 09:00–18:00, Sat 10:00–14:00."]
+          "Nur Diş & Dental Klinik is a dental clinic in Kızıltepe, Mardin, Turkey, opposite Kızıltepe State Hospital. Dentist in charge: Dt. Ramazan Dağ. Treatments: implants, root canal treatment, zirconia crowns, teeth whitening, orthodontics, clear aligners, bridges, fillings, extractions and cleaning. Same-day examination for severe toothache, dental infection or facial swelling. Examinations are free. Phone/WhatsApp: +90 505 105 03 02. Hours: Mon–Fri 09:00–18:00, Sat 10:00–14:00."]
     return "\n".join(s) + "\n"
 
 
@@ -687,9 +687,9 @@ def kiziltepe_sayfasi(hizmetler):
     yol = "kiziltepe-dis-hekimi.html"
     baslik = "Kızıltepe Diş Hekimi — Adres, Yol Tarifi ve Fiyatlar | Nur Diş & Dental Klinik"
     aciklama = ("Kızıltepe'de diş hekimi: Nur Diş & Dental Klinik, Kızıltepe Devlet Hastanesi karşısında. "
-                "Dt. Ramazan Dağ ile implant, kanal tedavisi, zirkonyum, beyazlatma. İlk muayene ücretsiz. 0505 105 03 02.")
+                "Dt. Ramazan Dağ ile implant, kanal tedavisi, zirkonyum, beyazlatma. Muayene ücretsiz. 0505 105 03 02.")
     sss = [
-        ("Kızıltepe'de diş muayenesi ücretli mi?", "Kliniğimizde ilk muayene ve tedavi planı ücretsizdir. Gerekirse röntgen çekilir ve size özel tedavi planı çıkarılır."),
+        ("Kızıltepe'de diş muayenesi ücretli mi?", "Hayır. Kliniğimizde muayene ve tedavi planı her zaman ücretsizdir. Gerekirse röntgen çekilir ve size özel tedavi planı çıkarılır."),
         ("Kliniğiniz Kızıltepe'nin neresinde?", "Kızıltepe Devlet Hastanesi'nin karşısındayız: " + ADRES + ". Yol tarifi bağlantısı Google Haritalar'da sizi doğrudan kliniğimize götürür."),
         ("Çalışma saatleriniz nedir, pazar günü açık mısınız?", "Pazartesi–Cuma 09:00–18:00 ve Cumartesi 10:00–14:00 açığız; pazar günü kapalıyız. Şiddetli ağrı ve şişlikte aynı gün muayene için 0505 105 03 02'yi arayın."),
         ("Diş ağrısı veya diş iltihabı için aynı gün muayene var mı?", "Evet. Şiddetli diş ağrısı, diş iltihabı ve yüzde şişlikte aynı gün muayene için 0505 105 03 02'yi arayın."),
@@ -702,7 +702,7 @@ def kiziltepe_sayfasi(hizmetler):
         "<h1>Kızıltepe Diş Hekimi — Nur Diş &amp; Dental Klinik</h1>"
         '<p class="ozet">Kızıltepe\'de güvenilir bir diş hekimi, halk arasındaki adıyla dişçi arıyorsanız kliniğimiz Kızıltepe Devlet Hastanesi\'nin '
         "tam karşısındadır. Adresimiz: " + html.escape(ADRES) + ". Diş hekimimiz Dt. Ramazan Dağ, Çukurova Üniversitesi Diş Hekimliği "
-        "Fakültesi mezunudur. İlk muayene ve tedavi planı ücretsizdir.</p>"
+        "Fakültesi mezunudur. Muayene ve tedavi planı ücretsizdir.</p>"
         '<a class="cta" href="/Nurdis-site/#booking">Ücretsiz muayene için randevu al</a>'
         '<div class="cta-alt"><a class="ara" href="tel:%s">Hemen ara</a><a class="wa" href="https://wa.me/905051050302">WhatsApp</a>'
         '<a style="background:#1565C0;" href="%s">Yol tarifi</a></div>' % (TEL, html.escape(YOL_TARIFI))
@@ -773,7 +773,7 @@ def agri_sayfasi():
         ("Antibiyotik diş iltihabını tedavi eder mi?",
          "Antibiyotik bazı durumlarda iltihabın yayılmasını sınırlamak için diş hekimi tarafından verilebilir, ancak kaynağı ortadan kaldırmaz. Kalıcı tedavi kanal tedavisi, apse drenajı veya çekimdir. Antibiyotiğe kendi başınıza başlamayın."),
         ("Diş ağrısı için muayene ücretli mi?",
-         "Hayır. Kliniğimizde ilk muayene ve tedavi planı ücretsizdir."),
+         "Hayır. Kliniğimizde muayene ve tedavi planı her zaman ücretsizdir."),
     ]
     okuma = [("bilgi/cocukta-dis-agrisi-gece-artiyorsa.html", "Çocukta diş ağrısı gece artıyorsa"),
              ("bilgi/dis-eti-iltihabi-gingivitis.html", "Diş eti iltihabı (gingivitis)"),
@@ -782,7 +782,7 @@ def agri_sayfasi():
     li = lambda xs: "".join("<li>%s</li>" % html.escape(x) for x in xs)
     p = ["<h1>Diş ağrısı veya diş iltihabı mı var?</h1>",
          '<p class="ozet">' + html.escape("Kızıltepe'de diş ağrısı, diş iltihabı veya yüzde şişlik için bizi arayın: şiddetli ağrı ve şişlikte "
-                                         "aynı gün muayene ediyoruz. Kliniğimiz Kızıltepe Devlet Hastanesi'nin karşısındadır. İlk muayene ücretsizdir.") + "</p>",
+                                         "aynı gün muayene ediyoruz. Kliniğimiz Kızıltepe Devlet Hastanesi'nin karşısındadır. Muayene ücretsizdir.") + "</p>",
          '<a class="cta" href="tel:%s">Hemen ara: %s</a>' % (TEL, TEL_GORUNUM),
          '<div class="cta-alt"><a class="wa" href="%s">WhatsApp</a><a style="background:#1565C0;" href="%s">Yol tarifi</a></div>'
          % (html.escape(wa), html.escape(YOL_TARIFI)),
@@ -935,7 +935,7 @@ def main():
         )
         ar_jsonld = {"@context": "https://schema.org", **klinik_varligi(SITE + "/ar/", "ar", "عيادة نور لطب الأسنان")}
         ar_ana = sayfa_html("عيادة نور لطب الأسنان — قزلتَبه ماردين | Nur Diş",
-                            "عيادة أسنان في قزلتَبه ماردين. زراعة، تقويم، تبييض، علاج عصب. الفحص الأول مجاني.",
+                            "عيادة أسنان في قزلتَبه ماردين. زراعة، تقويم، تبييض، علاج عصب. الفحص مجاني.",
                             "ar/", ar_icerik, ar_jsonld, dil="ar",
                             hreflang=ana_hreflang())
         with open(os.path.join(KOK, "ar", "index.html"), "w", encoding="utf-8") as f:

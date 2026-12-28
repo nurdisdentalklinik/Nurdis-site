@@ -155,7 +155,6 @@ const NURDIS_SOZLUK = {
   "Şiddetli ağrı ve şişlikte aynı gün muayene için arayın.": { en: "For severe pain or swelling, call us for a same-day exam.", ar: "في حالة الألم الشديد أو التورم، اتصل بنا لفحص في اليوم نفسه.", de: "Bei starken Schmerzen oder Schwellungen rufen Sie uns für eine Untersuchung am selben Tag an.", es: "Si tiene dolor intenso o hinchazón, llámenos para una revisión el mismo día." },
   /* v148 — randevu ekranı */
   "Giriş yapmadan, 1 dakikada.": { en: "No account needed, done in a minute.", ar: "بدون تسجيل دخول، في دقيقة واحدة.", de: "Ohne Anmeldung, in einer Minute.", es: "Sin registrarse, en un minuto." },
-  "İlk muayene ücretsiz": { en: "First exam is free", ar: "الفحص الأول مجاني", de: "Erstuntersuchung kostenlos", es: "Primera revisión gratis" },
   "Muayene ücretsiz": { en: "Exam is free", ar: "الفحص مجاني", de: "Untersuchung kostenlos", es: "Revisión gratis" },
   "Aynı gün acil muayene": { en: "Same-day urgent exam", ar: "فحص عاجل في اليوم نفسه", de: "Akuttermin am selben Tag", es: "Urgencias el mismo día" },
   "Hesap gerekmez": { en: "No account needed", ar: "لا حاجة إلى حساب", de: "Kein Konto nötig", es: "Sin cuenta" },
