@@ -49,8 +49,8 @@ ADRES_YAPI = {"@type": "PostalAddress", "streetAddress": "Yenikent, 9124 Sk. Bey
 GEO = {"@type": "GeoCoordinates", "latitude": 37.2282399, "longitude": 40.6265552}
 SAATLER = [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:00"},
            {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}]
-DILLER = [("tr", "Türkçe", ""), ("en", "English", "en/"), ("de", "Deutsch", "de/"), ("ku", "Kurmancî", "ku/")]
-# Not: Arapça (ar/) kullanıcı kararıyla (18 Kasım 2026) kümeye alınmadı; ARAPCA_URET açılırsa buraya eklenmeli.
+DILLER = [("tr", "Türkçe", ""), ("en", "English", "en/"), ("de", "Deutsch", "de/"), ("ku", "Kurmancî", "ku/"), ("ar", "العربية", "ar/index.html")]
+# v147: Arapça (ar/) 28.12.2026 itibarıyla dil kümesinde ve site haritasında (dosyalar elle korunur; ARAPCA_URET kapalı).
 
 
 def klinik_varligi(url=None, dil=None, ek_ad=None):
@@ -276,7 +276,7 @@ def sayfa_html(baslik, aciklama, yol, icerik, jsonld, tur="hizmet", dil="tr", hr
 
   <footer>
     <p><b>{html.escape(KLINIK)}</b><br/>{html.escape(ADRES)}<br/>
-    <a href="tel:{TEL}">{TEL_GORUNUM}</a> · <a href="{html.escape(YOL_TARIFI)}">{ {"en": "Directions", "de": "Route", "ku": "Rêya klînîkê"}.get(dil, "Yol tarifi") }</a> · <a href="{HARITA}">{ {"en": "Google reviews", "de": "Google-Bewertungen", "ku": "Nirxandinên Googleê"}.get(dil, "Google'da yorumlar") }</a> · <a href="/Nurdis-site/kiziltepe-dis-hekimi.html">Kızıltepe diş hekimi</a> · <a href="/Nurdis-site/">nurdisdentalklinik.github.io</a></p>
+    <a href="tel:{TEL}">{TEL_GORUNUM}</a> · <a href="{html.escape(YOL_TARIFI)}">{ {"en": "Directions", "de": "Route", "ku": "Rêya klînîkê"}.get(dil, "Yol tarifi") }</a> · <a href="{HARITA}">{ {"en": "Google reviews", "de": "Google-Bewertungen", "ku": "Nirxandinên Googleê"}.get(dil, "Google'da yorumlar") }</a> · <a href="/Nurdis-site/kiziltepe-dis-hekimi.html">Kızıltepe diş hekimi</a>{ ' · <a href="/Nurdis-site/dis-agrisi-iltihabi.html">Diş ağrısı ve diş iltihabı</a>' if dil == "tr" else "" } · <a href="/Nurdis-site/">nurdisdentalklinik.github.io</a></p>
     <p style="margin-top:10px;">{ {"en": "This page provides general information and does not replace a dental examination.", "de": "Diese Seite dient der allgemeinen Information und ersetzt keine zahnärztliche Untersuchung.", "ku": "Ev rûpel agahiyên giştî dide û şûna muayeneya bijîşkê diranan nagire."}.get(dil, "Bu sayfadaki bilgiler genel bilgilendirme amaçlıdır, hekim muayenesinin yerine geçmez.") }</p>
   </footer>
 </div>
@@ -413,6 +413,8 @@ def hizmet_sayfasi(s, tedavi, digerleri):
     parcalar.append('<p class="ozet">%s</p>' % html.escape(desc))
     parcalar.append("<p>%s, Kızıltepe Devlet Hastanesi'nin karşısındaki kliniğimizde Dt. Ramazan Dağ tarafından yapılır. "
                     "İlk muayene ve tedavi planı ücretsizdir.</p>" % html.escape(ad))
+    if sid in ("kanal", "cekim", "dolgu", "temizlik", "muayene"):  # v146
+        parcalar.append('<p><a href="/Nurdis-site/dis-agrisi-iltihabi.html"><b>Diş ağrısı veya diş iltihabı mı var?</b> İlk yapmanız gerekenler ve aynı gün muayene →</a></p>')
 
     parcalar.append('<a class="cta" href="/Nurdis-site/#booking">🦷 Ücretsiz Muayene — Randevu Al</a>')
     parcalar.append('<div class="cta-alt"><a class="ara" href="tel:%s">📞 Hemen Ara</a>'
@@ -581,6 +583,7 @@ DIL_SAYFALARI = {
     "sss": [("Is the first examination free?", "Yes. The first examination and your treatment plan are free of charge."),
             ("Where is the clinic?", ADRES_EN + ", opposite Kızıltepe State Hospital."),
             ("Can I book without an account?", "Yes. You can book online as a guest with your name and phone number, or call or message us on WhatsApp."),
+            ("I have a toothache or a swollen face — can I be seen today?", "For severe toothache, a dental infection or swelling, call +90 505 105 03 02 for a same-day examination. If the swelling spreads quickly, or you have a fever or difficulty swallowing or breathing, call 112 or go to the nearest emergency department."),
             ("How long does an implant treatment take?", "Usually 2–3 visits. The implant needs about 3–6 months to fuse with the bone; a temporary tooth can be used meanwhile.")],
     "uyari": "This page gives general information and does not replace a dental examination.",
     "tr_not": "Our main website and online booking are in Turkish:"},
@@ -603,6 +606,7 @@ DIL_SAYFALARI = {
     "sss": [("Ist die erste Untersuchung kostenlos?", "Ja. Die erste Untersuchung und der Behandlungsplan sind kostenlos."),
             ("Wo befindet sich die Praxis?", ADRES + ", gegenüber dem Staatskrankenhaus Kızıltepe."),
             ("Kann ich ohne Konto einen Termin buchen?", "Ja. Online als Gast nur mit Name und Telefonnummer – oder per Anruf bzw. WhatsApp."),
+            ("Ich habe Zahnschmerzen oder eine geschwollene Wange – kann ich heute kommen?", "Bei starken Zahnschmerzen, einer Zahnentzündung oder Schwellung rufen Sie uns für eine Untersuchung am selben Tag an: +90 505 105 03 02. Bei rasch zunehmender Schwellung, Fieber oder Schluck- bzw. Atembeschwerden wählen Sie 112 oder gehen Sie in die nächste Notaufnahme."),
             ("Wie lange dauert eine Implantatbehandlung?", "Meist 2–3 Sitzungen. Das Implantat braucht etwa 3–6 Monate, um mit dem Knochen zu verwachsen; in der Zeit kann ein Provisorium getragen werden.")],
     "uyari": "Diese Seite dient der allgemeinen Information und ersetzt keine zahnärztliche Untersuchung.",
     "tr_not": "Unsere Hauptseite und die Online-Terminbuchung sind auf Türkisch:"},
@@ -625,6 +629,7 @@ DIL_SAYFALARI = {
     "sss": [("Muayeneya yekem belaş e?", "Erê. Muayeneya yekem û plana dermankirinê belaş in."),
             ("Klînîk li ku ye?", ADRES + ", li hember Nexweşxaneya Dewletê ya Qoserê."),
             ("Ez bê hesab dikarim randevûyê bigirim?", "Erê. Hûn dikarin tenê bi nav û hejmara telefonê randevûyê bigirin, an jî telefon bikin yan li WhatsAppê binivîsin."),
+            ("Diranê min diêşe an rûyê min werimiye — ez dikarim îro werim?", "Ji bo êşa diranan a giran, iltîhaba diranan an werimînê ji bo muayeneya heman rojê telefon bikin: 0505 105 03 02. Ger werimîn zû mezin dibe, an we ta, zehmetiya daqurtandinê an bêhnkişandinê heye, telefonî 112 bikin an biçin beşa acîl a herî nêzîk."),
             ("Dermankirina implantê çiqas dom dike?", "Bi gelemperî 2–3 seans. Implant di nava 3–6 mehan de bi hestî re dibe yek; di vê navberê de diranekî demkî tê bikaranîn.")],
     "uyari": "Ev rûpel agahiyên giştî dide û şûna muayeneya bijîşkê diranan nagire.",
     "tr_not": "Malpera me ya sereke û randevûya serhêl bi tirkî ne:"},
@@ -666,13 +671,13 @@ def llms_metni(hizmetler):
          "- Adres: " + ADRES, "- Tarif: " + TARIF, "- Telefon / WhatsApp: " + TEL_GORUNUM + " (" + TEL + ")",
          "- Çalışma saatleri: Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–14:00, Pazar kapalı",
          "- Google Haritalar (İşletme Profili): " + HARITA, "- Yol tarifi (doğrudan kliniğe): " + YOL_TARIFI, "- Plus code: " + PLUS_KOD, "- Online randevu (hesap gerekmez): " + SITE + "/#booking",
-         "- Hizmet verilen bölge: Kızıltepe, Mardin, Nusaybin, Midyat, Derik, Artuklu", "", "## Tedaviler"]
+         "- Hizmet verilen bölge: Kızıltepe, Mardin, Nusaybin, Midyat, Derik, Artuklu", "", "## Acil: diş ağrısı ve diş iltihabı", "- Şiddetli diş ağrısı, diş iltihabı veya yüzde şişlikte aynı gün muayene: " + TEL_GORUNUM + " (telefon veya WhatsApp).", "- Ne zaman acil, randevuya kadar ne yapmalı: %s/dis-agrisi-iltihabi.html" % SITE, "- Yüzde hızla büyüyen şişlik, ateş, yutkunma veya nefes almada güçlük varsa 112 veya en yakın acil servis.", "", "## Tedaviler"]
     for h in hizmetler:
         s.append("- [%s](%s/hizmet/%s.html): %s Fiyat bilgisi: %s." % (h["name"], SITE, h["id"], h["desc"], h["price"]))
-    s += ["", "## Diğer diller", "- English: %s/en/" % SITE, "- Deutsch: %s/de/" % SITE, "- Kurmancî: %s/ku/" % SITE,
+    s += ["", "## Diğer diller", "- English: %s/en/" % SITE, "- Deutsch: %s/de/" % SITE, "- Kurmancî: %s/ku/" % SITE, "- العربية: %s/ar/index.html" % SITE,
           "", "## Bilgi kaynakları", "- Diş sağlığı rehberi ve makaleler: %s/blog.html" % SITE, "- Kızıltepe diş hekimi (adres, yol tarifi, fiyatlar): %s/kiziltepe-dis-hekimi.html" % SITE,
           "", "## Karıştırılmaması için", "Bu klinik Mardin Kızıltepe'dedir. Ankara Çankaya'da aynı adı taşıyan farklı bir diş hekimi muayenehanesi vardır; Nur Diş & Dental Klinik ile bağlantısı yoktur. Kızıltepe'deki Dt. Ramazan Dağ, Çukurova Üniversitesi Diş Hekimliği Fakültesi mezunudur.", "", "## English summary",
-          "Nur Diş & Dental Klinik is a dental clinic in Kızıltepe, Mardin, Turkey, opposite Kızıltepe State Hospital. Dentist in charge: Dt. Ramazan Dağ. Treatments: implants, root canal treatment, zirconia crowns, teeth whitening, orthodontics, clear aligners, bridges, fillings, extractions and cleaning. First examination free. Phone/WhatsApp: +90 505 105 03 02. Hours: Mon–Fri 09:00–18:00, Sat 10:00–14:00."]
+          "Nur Diş & Dental Klinik is a dental clinic in Kızıltepe, Mardin, Turkey, opposite Kızıltepe State Hospital. Dentist in charge: Dt. Ramazan Dağ. Treatments: implants, root canal treatment, zirconia crowns, teeth whitening, orthodontics, clear aligners, bridges, fillings, extractions and cleaning. Same-day examination for severe toothache, dental infection or facial swelling. First examination free. Phone/WhatsApp: +90 505 105 03 02. Hours: Mon–Fri 09:00–18:00, Sat 10:00–14:00."]
     return "\n".join(s) + "\n"
 
 
@@ -687,6 +692,7 @@ def kiziltepe_sayfasi(hizmetler):
         ("Kızıltepe'de diş muayenesi ücretli mi?", "Kliniğimizde ilk muayene ve tedavi planı ücretsizdir. Gerekirse röntgen çekilir ve size özel tedavi planı çıkarılır."),
         ("Kliniğiniz Kızıltepe'nin neresinde?", "Kızıltepe Devlet Hastanesi'nin karşısındayız: " + ADRES + ". Yol tarifi bağlantısı Google Haritalar'da sizi doğrudan kliniğimize götürür."),
         ("Çalışma saatleriniz nedir, pazar günü açık mısınız?", "Pazartesi–Cuma 09:00–18:00 ve Cumartesi 10:00–14:00 açığız; pazar günü kapalıyız. Şiddetli ağrı ve şişlikte aynı gün muayene için 0505 105 03 02'yi arayın."),
+        ("Diş ağrısı veya diş iltihabı için aynı gün muayene var mı?", "Evet. Şiddetli diş ağrısı, diş iltihabı ve yüzde şişlikte aynı gün muayene için 0505 105 03 02'yi arayın."),
         ("Randevuyu nasıl alırım?", "Hesap açmadan sitemizden misafir olarak online randevu alabilir, 0505 105 03 02'yi arayabilir veya WhatsApp'tan yazabilirsiniz."),
         ("Hangi tedavileri yapıyorsunuz?", "İmplant, kanal tedavisi, zirkonyum kaplama, diş beyazlatma, ortodonti (tel tedavisi), şeffaf plak, köprü, dolgu, diş çekimi ve diş taşı temizliği."),
         ("Mardin merkez, Nusaybin veya Derik'ten nasıl gelirim?", "Kızıltepe'ye geldiğinizde Kızıltepe Devlet Hastanesi'ni hedef almanız yeterli; kliniğimiz hastanenin tam karşısındadır. Sayfadaki yol tarifi bağlantısı sizi doğrudan kliniğe götürür."),
@@ -700,7 +706,7 @@ def kiziltepe_sayfasi(hizmetler):
         '<a class="cta" href="/Nurdis-site/#booking">Ücretsiz muayene için randevu al</a>'
         '<div class="cta-alt"><a class="ara" href="tel:%s">Hemen ara</a><a class="wa" href="https://wa.me/905051050302">WhatsApp</a>'
         '<a style="background:#1565C0;" href="%s">Yol tarifi</a></div>' % (TEL, html.escape(YOL_TARIFI))
-        + '<div class="kart"><h2>Adres ve yol tarifi</h2><p>%s<br/>%s<br/>Plus code: %s</p>' % (html.escape(ADRES), html.escape(TARIF), PLUS_KOD)
+        + '<p><a href="/Nurdis-site/dis-agrisi-iltihabi.html"><b>Diş ağrısı veya diş iltihabı mı var?</b> İlk yapmanız gerekenler ve aynı gün muayene →</a></p>' + '<div class="kart"><h2>Adres ve yol tarifi</h2><p>%s<br/>%s<br/>Plus code: %s</p>' % (html.escape(ADRES), html.escape(TARIF), PLUS_KOD)
         + '<iframe src="%s" title="Nur Diş &amp; Dental Klinik haritada" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen '
           'style="width:100%%;height:300px;border:0;border-radius:12px;margin-top:10px;"></iframe>' % html.escape(HARITA_EMBED)
         + '<p style="margin-top:10px;"><a href="%s">Yol tarifi al</a> · <a href="%s">Google\'da yorumlarımız</a></p></div>' % (html.escape(YOL_TARIFI), HARITA)
@@ -721,6 +727,100 @@ def kiziltepe_sayfasi(hizmetler):
             {"@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "Kızıltepe Diş Hekimi", "item": url}]}]}
     return yol, sayfa_html(baslik, aciklama, yol, icerik, jsonld)
+
+
+def agri_sayfasi():
+    """v146 — Acil niyetli aramalar ("diş ağrısı", "diş iltihabı", "dişim ağrıyor"):
+    ne zaman acil, randevuya kadar ne yapmalı, olası nedenler ve aynı gün muayene."""
+    yol = "dis-agrisi-iltihabi.html"
+    url = SITE + "/" + yol
+    baslik = "Diş Ağrısı ve Diş İltihabı — Kızıltepe'de Aynı Gün Muayene | Nur Diş & Dental Klinik"
+    aciklama = ("Diş ağrısı, diş iltihabı veya yüzde şişlik mi var? Kızıltepe'de Dt. Ramazan Dağ ile aynı gün muayene. "
+                "Ne zaman acil, randevuya kadar ne yapmalı? 0505 105 03 02")
+    wa = "https://wa.me/905051050302?text=Merhaba%2C%20di%C5%9Fim%20a%C4%9Fr%C4%B1yor.%20Bug%C3%BCn%20muayene%20olabilir%20miyim%3F"
+    acil = ["Yüzde, gözün altında veya boyunda hızla büyüyen şişlik",
+            "Yutkunmada veya nefes almada güçlük",
+            "Yüksek ateş ve belirgin halsizlik",
+            "Ağzınızı açamama"]
+    evde = ["Ilık tuzlu suyla ağzınızı nazikçe çalkalayın.",
+            "Şişlik varsa yanağın dışından 15–20 dakika soğuk kompres uygulayın; sıcak uygulamayın.",
+            "Gece başınızı yüksekte tutarak uzanın.",
+            "Ağrı kesiciyi prospektüsteki doza uyarak veya eczacınıza danışarak kullanın.",
+            "Aspirini dişin ya da diş etinin üzerine koymayın; dokuyu yakar.",
+            "Antibiyotiğe kendi başınıza başlamayın; gerekip gerekmediğine diş hekimi karar verir.",
+            "İltihabı iğneyle veya sıkarak patlatmaya çalışmayın.",
+            "Ağrı geçse bile muayene olun; iltihap sessizce ilerleyebilir."]
+    apse = ["Çiğnerken veya dokununca şiddetli hassasiyet",
+            "Yanakta veya çenede şişlik, dokununca ağrı",
+            "Ağızda ani tuzlu veya kötü tat (iltihap boşalınca ağrı azalabilir, ancak sorun sürer)",
+            "Halsizlik, ateş veya boyunda hassas lenf bezleri"]
+    nedenler = [
+        ("Derin çürük ve sinir iltihabı", "Sıcak-soğuğa uzun süren, gece artan, zonklayan ağrı.", "kanal", "Kanal tedavisi"),
+        ("Diş apsesi (kökte iltihap)", "Isırınca artan ağrı, diş etinde veya yüzde şişlik, ağızda kötü tat.", "kanal", "Kanal tedavisi"),
+        ("Diş eti iltihabı", "Fırçalarken kanama, kızarık ve şiş diş eti.", "temizlik", "Diş taşı temizliği"),
+        ("20 yaş dişi çevresinde iltihap", "Arka bölgede ağrı ve şişlik, ağız açmada güçlük.", "cekim", "Diş çekimi"),
+        ("Çatlak veya kırık diş", "Isırınca ya da soğukla gelen ani, keskin ağrı.", "dolgu", "Dolgu"),
+    ]
+    sss = [
+        ("Kızıltepe'de diş ağrısı için nereye gidebilirim?",
+         "Nur Diş & Dental Klinik, Kızıltepe Devlet Hastanesi'nin karşısında: " + ADRES + ". Şiddetli ağrı ve şişlikte aynı gün muayene için 0505 105 03 02'yi arayın."),
+        ("Diş iltihabı kendiliğinden geçer mi?",
+         "Hayır. Ağrı bir süre azalabilir, ancak iltihabın kaynağı tedavi edilmedikçe iltihap dişin kökünde ilerleyip şişliğe yol açabilir. Tedavi için muayene gerekir."),
+        ("Diş ağrısı gece neden artar?",
+         "Uzanınca baş bölgesine giden kan akışı artar ve iltihaplı dişteki basınç yükselir; bu yüzden sinir iltihabında ağrı gece artabilir. Başınızı yüksekte tutmak rahatlatabilir; kalıcı çözüm için muayene gerekir."),
+        ("Diş iltihabında yüzüm şişerse ne yapmalıyım?",
+         "Aynı gün muayene için bizi arayın. Şişlik hızla büyüyorsa, gözün altına veya boyna yayılıyorsa ya da ateş, yutkunma veya nefes almada güçlük varsa 112'yi arayın veya en yakın acil servise gidin."),
+        ("Antibiyotik diş iltihabını tedavi eder mi?",
+         "Antibiyotik bazı durumlarda iltihabın yayılmasını sınırlamak için diş hekimi tarafından verilebilir, ancak kaynağı ortadan kaldırmaz. Kalıcı tedavi kanal tedavisi, apse drenajı veya çekimdir. Antibiyotiğe kendi başınıza başlamayın."),
+        ("Diş ağrısı için muayene ücretli mi?",
+         "Hayır. Kliniğimizde ilk muayene ve tedavi planı ücretsizdir."),
+    ]
+    okuma = [("bilgi/cocukta-dis-agrisi-gece-artiyorsa.html", "Çocukta diş ağrısı gece artıyorsa"),
+             ("bilgi/dis-eti-iltihabi-gingivitis.html", "Diş eti iltihabı (gingivitis)"),
+             ("rehber/kanal.html", "Kanal tedavisi aşama aşama"),
+             ("rehber/gomulu.html", "Gömülü 20 yaş dişi")]
+    li = lambda xs: "".join("<li>%s</li>" % html.escape(x) for x in xs)
+    p = ["<h1>Diş ağrısı veya diş iltihabı mı var?</h1>",
+         '<p class="ozet">' + html.escape("Kızıltepe'de diş ağrısı, diş iltihabı veya yüzde şişlik için bizi arayın: şiddetli ağrı ve şişlikte "
+                                         "aynı gün muayene ediyoruz. Kliniğimiz Kızıltepe Devlet Hastanesi'nin karşısındadır. İlk muayene ücretsizdir.") + "</p>",
+         '<a class="cta" href="tel:%s">Hemen ara: %s</a>' % (TEL, TEL_GORUNUM),
+         '<div class="cta-alt"><a class="wa" href="%s">WhatsApp</a><a style="background:#1565C0;" href="%s">Yol tarifi</a></div>'
+         % (html.escape(wa), html.escape(YOL_TARIFI)),
+         '<div class="kart" style="border-color:#E57373;background:#FFF5F5;"><h2 style="color:#B71C1C;">Bu belirtiler varsa beklemeyin</h2>'
+         "<ul>%s</ul><p><b>112'yi arayın veya en yakın acil servise gidin.</b></p></div>" % li(acil),
+         '<div class="kart"><h2>Diş iltihabının (apse) belirtileri</h2><ul>%s</ul></div>' % li(apse),
+         '<div class="kart"><h2>Dişiniz ağrıyorsa ne yapmalısınız?</h2><p>Muayeneye kadar şunlar rahatlatabilir:</p><ul>%s</ul></div>' % li(evde),
+         '<div class="kart"><h2>Diş ağrısının sık nedenleri</h2>%s</div>' % "".join(
+             '<p><b>%s</b><br/>%s <a href="/Nurdis-site/hizmet/%s.html">%s →</a></p>' % (html.escape(a), html.escape(b), h, html.escape(t))
+             for a, b, h, t in nedenler),
+         '<div class="kart"><h2>Muayenede ne yapıyoruz?</h2><p>Ağrının kaynağını muayene ve gerekirse röntgenle buluyoruz. Tedavi; kanal tedavisi, '
+         "apse drenajı, dolgu, diş eti tedavisi veya kurtarılamayan dişte çekim olabilir. Ağrıyı geçici olarak bastırmak yerine kaynağını tedavi ediyoruz.</p></div>",
+         '<div class="kart"><h2>Çalışma saatleri</h2><p>Pazartesi–Cuma: 09:00–18:00<br/>Cumartesi: 10:00–14:00<br/>Pazar: kapalı</p>'
+         "<p>Çalışma saatleri dışında acil durumlar için 0505 105 03 02'yi arayabilirsiniz.</p></div>",
+         '<div class="kart"><h2>Adres ve yol tarifi</h2><p>%s<br/>%s</p>' % (html.escape(ADRES), html.escape(TARIF))
+         + '<iframe src="%s" title="Nur Diş &amp; Dental Klinik haritada" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen '
+           'style="width:100%%;height:280px;border:0;border-radius:12px;margin-top:10px;"></iframe>' % html.escape(HARITA_EMBED)
+         + '<p style="margin-top:10px;"><a href="%s">Yol tarifi al</a></p></div>' % html.escape(YOL_TARIFI)]
+    p += ['<div class="kart"><h2>%s</h2><p>%s</p></div>' % (html.escape(q), html.escape(c)) for q, c in sss]
+    p.append('<div class="ilgili"><h2>İlgili yazılar</h2>%s</div>' % "".join(
+        '<a href="/Nurdis-site/%s">%s</a>' % (y, html.escape(t)) for y, t in okuma))
+    p.append('<div class="uyari">Bu sayfa genel bilgi verir; teşhis ve tedavi için muayene gerekir. İlaç kullanımı için diş hekiminize veya eczacınıza danışın.</div>')
+    jsonld = {"@context": "https://schema.org", "@graph": [
+        klinik_varligi(),
+        {"@type": "MedicalWebPage", "@id": url, "url": url, "name": baslik, "description": aciklama, "inLanguage": "tr",
+         "audience": {"@type": "Patient"}, "publisher": {"@id": SITE + "/#klinik"},
+         "about": [
+             {"@type": "MedicalCondition", "name": "Diş ağrısı", "alternateName": "Toothache",
+              "possibleTreatment": [{"@type": "MedicalTherapy", "name": "Kanal tedavisi"}, {"@type": "MedicalTherapy", "name": "Dolgu"}]},
+             {"@type": "MedicalCondition", "name": "Diş iltihabı", "alternateName": ["Diş apsesi", "Dental abscess"],
+              "possibleTreatment": [{"@type": "MedicalTherapy", "name": "Kanal tedavisi"}, {"@type": "MedicalTherapy", "name": "Apse drenajı"},
+                                    {"@type": "MedicalTherapy", "name": "Diş çekimi"}]}]},
+        {"@type": "FAQPage", "@id": url + "#sss", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": c}} for q, c in sss]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Diş ağrısı ve diş iltihabı", "item": url}]}]}
+    return yol, sayfa_html(baslik, aciklama, yol, "".join(p), jsonld)
 
 
 def main():
@@ -850,6 +950,11 @@ def main():
         f.write(metin_k)
     urller.append(("/" + yol_k, 0.9, "monthly"))
     print("  " + yol_k)
+    yol_a, metin_a = agri_sayfasi()  # v146
+    with open(os.path.join(KOK, yol_a), "w", encoding="utf-8") as f:
+        f.write(metin_a)
+    urller.append(("/" + yol_a, 0.9, "monthly"))
+    print("  " + yol_a)
 
     # --- v143: diğer dillerdeki ana sayfalar ---
     for kod in DIL_SAYFALARI:
@@ -862,6 +967,14 @@ def main():
     with open(os.path.join(KOK, "llms.txt"), "w", encoding="utf-8") as f:
         f.write(llms_metni(hizmetler))
     print("  llms.txt")
+
+    # --- v147: mevcut Arapça sayfalar site haritasına (üretim kapalıyken dosyalar korunur) ---
+    if not ARAPCA_URET and os.path.isfile(os.path.join(KOK, "ar", "index.html")):
+        urller.append(("/ar/index.html", 0.8, "monthly"))
+        ar_hizmet = os.path.join(KOK, "ar", "hizmet")
+        for f in sorted(os.listdir(ar_hizmet)) if os.path.isdir(ar_hizmet) else []:
+            if f.endswith(".html"):
+                urller.append(("/ar/hizmet/" + f, 0.7, "monthly"))
 
     # --- sitemap.xml ---
     bugun = datetime.date.today().isoformat()

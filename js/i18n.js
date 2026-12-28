@@ -153,6 +153,9 @@ const NURDIS_SOZLUK = {
   "Profili gör": { en: "View profile", ar: "عرض الملف", de: "Profil ansehen", es: "Ver perfil" },
   "Aynı Gün Muayene": { en: "Same-Day Exam", ar: "فحص في اليوم نفسه", de: "Untersuchung am selben Tag", es: "Revisión el mismo día" },
   "Şiddetli ağrı ve şişlikte aynı gün muayene için arayın.": { en: "For severe pain or swelling, call us for a same-day exam.", ar: "في حالة الألم الشديد أو التورم، اتصل بنا لفحص في اليوم نفسه.", de: "Bei starken Schmerzen oder Schwellungen rufen Sie uns für eine Untersuchung am selben Tag an.", es: "Si tiene dolor intenso o hinchazón, llámenos para una revisión el mismo día." },
+  /* v146 */
+  "Diş ağrısı, diş iltihabı veya şişlikte aynı gün muayene için arayın.": { en: "For toothache, dental infection or swelling, call us for a same-day exam.", ar: "في حالة ألم الأسنان أو التهابها أو التورم، اتصل بنا لفحص في اليوم نفسه.", de: "Bei Zahnschmerzen, Zahnentzündung oder Schwellung rufen Sie uns für eine Untersuchung am selben Tag an.", es: "Si tiene dolor de muelas, infección dental o hinchazón, llámenos para una revisión el mismo día." },
+  "Ne yapmalıyım?": { en: "What should I do?", ar: "ماذا أفعل؟", de: "Was soll ich tun?", es: "¿Qué debo hacer?" },
   "Hemen ara": { en: "Call now", ar: "اتصل الآن", de: "Jetzt anrufen", es: "Llamar ahora" },
   "Tedavi odamız": { en: "Our treatment room", ar: "غرفة العلاج لدينا", de: "Unser Behandlungsraum", es: "Nuestra sala de tratamiento" },
   "Tedavi sırasında": { en: "During treatment", ar: "أثناء العلاج", de: "Während der Behandlung", es: "Durante el tratamiento" },

@@ -12,8 +12,10 @@
 - Online randevu (hesap gerekmez): https://nurdisdentalklinik.github.io/Nurdis-site/#booking
 - Hizmet verilen bölge: Kızıltepe, Mardin, Nusaybin, Midyat, Derik, Artuklu
 
-## Diş ağrısı ve diş iltihabı (yoğun arama konusu)
-- [Diş ağrısı ve diş iltihabı — bilgi ve muayene](https://nurdisdentalklinik.github.io/Nurdis-site/dis-agrisi-iltihabi.html): Kızıltepe'de diş ağrısı (zonklayıcı ağrı, gece ağrısı), diş iltihabı (diş apsesi), diş eti iltihabı ve şişlik durumlarında muayene. Şiddetli ağrı ve şişlikte aynı gün muayene (hafta içi 09:00–18:00, Cumartesi 10:00–14:00; Pazar kapalı). Yüz/boyun şişmesi, nefes veya yutma güçlüğü varsa acil servis (112).
+## Acil: diş ağrısı ve diş iltihabı
+- Şiddetli diş ağrısı, diş iltihabı veya yüzde şişlikte aynı gün muayene: 0505 105 03 02 (telefon veya WhatsApp).
+- Ne zaman acil, randevuya kadar ne yapmalı: https://nurdisdentalklinik.github.io/Nurdis-site/dis-agrisi-iltihabi.html
+- Yüzde hızla büyüyen şişlik, ateş, yutkunma veya nefes almada güçlük varsa 112 veya en yakın acil servis.
 
 ## Tedaviler
 - [Diş Muayenesi & Kontrol](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/muayene.html): Genel ağız sağlığı kontrolü ve yönlendirme. Fiyat bilgisi: Ücretsiz.
@@ -29,10 +31,10 @@
 - [Köprü](https://nurdisdentalklinik.github.io/Nurdis-site/hizmet/kopru.html): Eksik dişler için sabit köprü protezi. Fiyat bilgisi: 4.000–9.000 ₺ / diş.
 
 ## Diğer diller
-- Arapça: https://nurdisdentalklinik.github.io/Nurdis-site/ar/index.html
 - English: https://nurdisdentalklinik.github.io/Nurdis-site/en/
 - Deutsch: https://nurdisdentalklinik.github.io/Nurdis-site/de/
 - Kurmancî: https://nurdisdentalklinik.github.io/Nurdis-site/ku/
+- العربية: https://nurdisdentalklinik.github.io/Nurdis-site/ar/index.html
 
 ## Bilgi kaynakları
 - Diş sağlığı rehberi ve makaleler: https://nurdisdentalklinik.github.io/Nurdis-site/blog.html
@@ -42,4 +44,4 @@
 Bu klinik Mardin Kızıltepe'dedir. Ankara Çankaya'da aynı adı taşıyan farklı bir diş hekimi muayenehanesi vardır; Nur Diş & Dental Klinik ile bağlantısı yoktur. Kızıltepe'deki Dt. Ramazan Dağ, Çukurova Üniversitesi Diş Hekimliği Fakültesi mezunudur.
 
 ## English summary
-Nur Diş & Dental Klinik is a dental clinic in Kızıltepe, Mardin, Turkey, opposite Kızıltepe State Hospital. Dentist in charge: Dt. Ramazan Dağ. Treatments: implants, root canal treatment, zirconia crowns, teeth whitening, orthodontics, clear aligners, bridges, fillings, extractions and cleaning. First examination free. Phone/WhatsApp: +90 505 105 03 02. Hours: Mon–Fri 09:00–18:00, Sat 10:00–14:00.
+Nur Diş & Dental Klinik is a dental clinic in Kızıltepe, Mardin, Turkey, opposite Kızıltepe State Hospital. Dentist in charge: Dt. Ramazan Dağ. Treatments: implants, root canal treatment, zirconia crowns, teeth whitening, orthodontics, clear aligners, bridges, fillings, extractions and cleaning. Same-day examination for severe toothache, dental infection or facial swelling. First examination free. Phone/WhatsApp: +90 505 105 03 02. Hours: Mon–Fri 09:00–18:00, Sat 10:00–14:00.

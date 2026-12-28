@@ -1,0 +1,32 @@
+name: Arama motorlarına bildirim
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.html"
+      - "sitemap.xml"
+      - "llms.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bildir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Sitenin yayına çıkmasını bekle
+        run: sleep 90
+
+      - name: Değişen sayfaları Bing ve Yandex'e bildir
+        run: node .github/indexnow.mjs

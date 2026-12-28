@@ -73,7 +73,7 @@
     "js/erken-cizim.js"
   ];
 
-  var V = "145";          /* cache-bust sürümü */
+  var V = "147";          /* cache-bust sürümü */
   var i = 0, basladi = false, biten = 0, hata = 0, tamamlandi = false;
 
   function sonraki() {

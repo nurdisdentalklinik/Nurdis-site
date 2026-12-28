@@ -204,7 +204,8 @@
         <article class="vt-kart" style="--s:3">
           <span class="vt-simge-kap"><img class="vt-simge" src="${gorsel("acil")}" alt="" width="60" height="60" loading="lazy" decoding="async" /></span>
           <h3>Aynı Gün Muayene</h3>
-          <p>Şiddetli ağrı ve şişlikte aynı gün muayene için arayın.</p>
+          <p>Diş ağrısı, diş iltihabı veya şişlikte aynı gün muayene için arayın.</p>
+          <a class="vt-bag" href="dis-agrisi-iltihabi.html"><span>Ne yapmalıyım?</span><span aria-hidden="true">→</span></a>
           <span class="vt-bosluk"></span>
           <a class="vt-ara" href="${TEL}">${TELEFON_SVG}<span>Hemen ara</span></a>
         </article>
@@ -308,6 +309,7 @@
 .vt-saatler li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;padding:4px 0;border-top:1px dashed #D6E8DE;}
 .vt-saatler li:first-child{border-top:0;}
 .vt-saatler li.vt-bugun{font-weight:800;color:#173c30;}
+a.vt-bag{text-decoration:none;}
 .vt-bag{display:inline-flex;align-items:center;gap:5px;min-height:36px;margin:0;padding:0;border:0;background:none;
   font:inherit;font-size:12.5px;font-weight:800;color:#0B6E86;cursor:pointer;}
 .vt-ara{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;padding:0 10px;border-radius:11px;box-sizing:border-box;

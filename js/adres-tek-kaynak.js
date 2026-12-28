@@ -8,7 +8,7 @@
    ===================================================================== */
 (function () {
   "use strict";
-  var YEDEK_ADRES = "YENİKENT MAH. 9124 SK. BEYLERBEYİ PLAZA NO: 2 G, KIZILTEPE/MARDİN (KIZILTEPE DEVLET HASTANESİ KARŞISI)";
+  var YEDEK_ADRES = "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin"; /* v147: tek adres (js/vergi-kunye.js KLINIK_ADRES ile aynı) */
   var YEDEK_DIR = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent("Diş Hekimi RAMAZAN DAĞ, Kızıltepe") + "&destination_place_id=ChIJI59H7XyBCkARTUE39QYHs10";
 
   function levha() {
