@@ -34,7 +34,8 @@
 
   var W = window;
   var TEL = "tel:+905051050302";
-  var HARITA = "https://maps.google.com/?cid=6751747992823742797";
+  // Google yorumları bağlantısı; yol tarifi/harita bağlantıları ayrı kalır.
+  var GOOGLE_YORUMLAR = 'https://www.google.com/search?sca_esv=02e1602d6eaec3b4&authuser=0&biw=392&bih=714&sxsrf=AKL5yDgAdaoYyAvJyj--VMtrp6S4-RDa6g:1798570508533&q=di%C5%9F+hekimi+ramazan+da%C4%9F+k%C4%B1z%C4%B1ltepe+yorumlar%C4%B1&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXwwYnBKarETEvAi5A8HYsH1LmV0fOc9VXz3Av3KhqrLT8hjO0t1jFzYNooUx6nJBp3vlAfgcWo3Z6mM683Kbuk0uTU-K0QA7sUPv8v7hlh0U2-aZPMUYRAt4eGvD-cMy7K45emTJx7iXy6SzGRPcYCsLZhnSR3Z_8DbgjnTfGVuaU9OKVouVAZ5vvWTPEZsfFC3HN8g76rSGT79FuM7bHSrHJLuXEpAQhsjIv4zF6KmiZdnhuRRAJmxErFM120R2mbSV3Z-VJGagmAvmpKDfRosNBeZ4Ci_aZQzdN_jrD8LwPwoIM-FXiaog2lo-UDjvHzTSCCijrcJv3vOHIIzMQ6vaVmvLdSJciKxXtA4rTWHgNZxDI&si=AE1YtOqiKPb2pdLXAi8quZ9vbH4aVq_aX8-3H9iFBLpRNK95c_nRGlQQ82oqjXRbX3uIMhOLRDFmY6Kuz5GwdjQhjP70YMlcxVRtdsraBK8b010HvTmILYDdAdgUNNgib1UWufw0gT-6zXEaoCoAOpNLoj6YYjT3RoMBQkz-CCAPZ0jvGPRkNNw%3D&sa=X&ved=2ahUKEwiCno6ipfmYAxX-UMMIHfVDPNYQxKsJKAN6BAgSEAE&ictx=1&stq=1&cs=1&lei=DAI0a4LoH_6hjfYP9YfxsQ0';
 
   /* Çalışma saatleri — Türkiye saati, gece yarısından itibaren DAKİKA.
      0 = Pazar … 6 = Cumartesi. Saatler değişirse YALNIZCA burası
@@ -169,7 +170,7 @@
     var gun = trSaat().gun;
     var satir = gun === 0 ? 2 : gun === 6 ? 1 : 0;
     var bugun = function (i) { return satir === i ? ' class="vt-bugun"' : ""; };
-    var harita = (typeof W.klinikHaritaLinki === "function") ? W.klinikHaritaLinki() : HARITA;
+    var yorum = GOOGLE_YORUMLAR;
 
     return `
     <section class="card vt-neden mb5${hazirMi("neden") ? " vt-hazir" : ""}" data-vt-izle="neden" aria-labelledby="vt-neden-baslik">
@@ -224,7 +225,7 @@
       </div>
       <p class="vt-not">Kliniğimizden gerçek kareler</p>
 
-      <a class="vt-google" href="${esc(harita)}" target="_blank" rel="noopener">
+      <a class="vt-google" href="${esc(yorum)}" target="_blank" rel="noopener">
         <img src="${gorsel("yildiz")}" alt="" width="30" height="30" loading="lazy" decoding="async" />
         <span>Google'da değerlendir / yorumları gör</span>
       </a>
