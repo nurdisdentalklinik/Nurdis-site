@@ -439,16 +439,13 @@ function renderAppointmentsAdmin() {
           <p style="font-size:10px;color:#888;margin:2px 0 0;">${escapeHtml(r.phone || "telefon yok")}</p>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;">
         ${telOk
           ? `<a href="tel:+9${tel.startsWith("0") ? tel : "0" + tel}" style="background:#E8F5E9;border:none;border-radius:7px;padding:8px 2px;text-align:center;text-decoration:none;font-size:13px;">📞</a>`
           : `<span style="background:#F5F5F5;border-radius:7px;padding:8px 2px;text-align:center;opacity:.3;font-size:13px;">📞</span>`}
         ${telOk
           ? `<button data-action="rv-mesaj" data-id="${r.id}" style="background:#E8F5E9;border:none;border-radius:7px;padding:8px 2px;cursor:pointer;text-align:center;font-size:13px;">💬</button>`
           : `<span style="background:#F5F5F5;border-radius:7px;padding:8px 2px;text-align:center;opacity:.3;font-size:13px;">💬</span>`}
-        ${telOk
-          ? `<button data-action="rv-konum" data-id="${r.id}" style="background:#E3F2FD;border:none;border-radius:7px;padding:8px 2px;cursor:pointer;text-align:center;font-size:13px;">📍</button>`
-          : `<span style="background:#F5F5F5;border-radius:7px;padding:8px 2px;text-align:center;opacity:.3;font-size:13px;">📍</span>`}
         <button data-action="rv-edit" data-id="${r.id}" style="background:#FFF3E0;border:none;border-radius:7px;padding:8px 2px;cursor:pointer;font-size:13px;">✏️</button>
         <button data-action="rv-delete" data-id="${r.id}" style="background:#FFEBEE;border:none;border-radius:7px;padding:8px 2px;cursor:pointer;font-size:13px;color:#C62828;">🗑️</button>
       </div>
@@ -514,7 +511,6 @@ function renderAppointmentsAdmin() {
       <p style="font-size:10.5px;color:#00897B;margin:0;line-height:1.7;">
         <b>📞</b> Hastayı doğrudan ara<br/>
         <b>💬</b> WhatsApp'tan randevu onay mesajı gönder<br/>
-        <b>📍</b> WhatsApp'tan konum linki gönder<br/>
         <b>✏️</b> Randevuyu düzenle · <b>🗑️</b> Sil<br/>
         Alttaki durum butonlarıyla tek dokunuşta <b>Geldi / Gelmedi / Onaylandı</b> işaretle.
       </p>
