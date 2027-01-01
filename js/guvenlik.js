@@ -4,7 +4,8 @@
    Sektör standardı (OWASP ASVS v3/v7, HIPAA/KVKK teknik tedbirleri)
    temel alınarak hazırlandı. Statik bir PWA'da uygulanabilen kontroller:
 
-    1. Yönetici oturum süresi (girişten itibaren 3 gün)
+    1. Yönetici oturum süresi (girişten itibaren 3 gün; "Bu bilgisayarı hatırla" seçiliyse
+       her kullanımda yenilenir, 180 gün hiç açılmazsa yeniden giriş)
     2. Oturum parmak izi (başka cihazdan devralma tespiti)
     3. Giriş denemesi sınırı (5 hatalı deneme → kademeli kilit)
     4. Denetim kaydı (kim, ne zaman, ne yaptı) — yerel + bulut
@@ -15,6 +16,7 @@
 
 const GV = {
   OTURUM_DK: 3 * 24 * 60, // girişten itibaren sabit 3 gün
+  GUVENILIR_DK: 180 * 24 * 60, // v157: güvenilir bilgisayar — son kullanımdan itibaren (kayan)
   DENEME_LIMIT: 5,       // kaç hatalı denemeden sonra kilit
   KILIT_DK: 15,          // kilit süresi (dakika)
   UYARI_SN: 60,          // kapanmadan kaç saniye önce uyarı
@@ -34,6 +36,22 @@ let _gvUyariGosterildi = false;
 // Token veya parola bu işaretçiye yazılmaz. Tarayıcı verileri silinirse giriş gerekir.
 const GV_SEKME = "nurdis_admin_sekme_v116"; // önceki sürümden geçiş
 const GV_KALICI = "nurdis_admin_oturum_v134";
+/* v157 — GÜVENİLİR BİLGİSAYAR: yönetici "Bu bilgisayarı hatırla" ile girdiyse bu cihazda
+   bilgisayar kapanıp açılsa da yeniden giriş/kod istenmez. "Çıkış yap" güveni kaldırır.
+   Şifre veya token saklanmaz; Firebase oturumu tarayıcının kendi kalıcı deposundadır. */
+const GV_GUVENILIR = "nurdis_admin_guvenilir_v1";
+const GV_HATIRLA = "nurdis_admin_hatirla";
+function gvHatirlaTercihi() { try { return localStorage.getItem(GV_HATIRLA) !== "0"; } catch (e) { return true; } }
+function gvGuvenilirMi(uid) {
+  try { const g = JSON.parse(localStorage.getItem(GV_GUVENILIR) || "null"); return !!(g && uid && g.uid === uid); }
+  catch (e) { return false; }
+}
+function gvSureDk() { return gvGuvenilirMi(_gvUid) ? GV.GUVENILIR_DK : GV.OTURUM_DK; }
+document.addEventListener("change", function (e) {
+  if (e.target && e.target.id === "ad-hatirla") {
+    try { localStorage.setItem(GV_HATIRLA, e.target.checked ? "1" : "0"); } catch (err) {}
+  }
+});
 let _gvUid = "";
 function gvSekmeOku() {
   try { return JSON.parse(localStorage.getItem(GV_KALICI) || sessionStorage.getItem(GV_SEKME) || "null"); }
@@ -48,6 +66,10 @@ function gvOturumBaslat() {
   _gvSonAktivite = Date.now(); _gvGirisZamani = _gvSonAktivite;
   _gvUyariGosterildi = false; _gvUid = user && user.isAdmin && user.uid ? user.uid : "";
   if (_gvUid) gvSekmeYaz(_gvUid, _gvGirisZamani, _gvSonAktivite);
+  try {
+    if (_gvUid && gvHatirlaTercihi()) localStorage.setItem(GV_GUVENILIR, JSON.stringify({ uid: _gvUid, tarih: Date.now() }));
+    else localStorage.removeItem(GV_GUVENILIR);
+  } catch (e) {}
   try { sessionStorage.removeItem(GV_SEKME); localStorage.setItem("nurdis_gv_oturum", JSON.stringify({ baslangic: _gvGirisZamani })); } catch (e) {}
   gvDenetim("oturum-basladi", "Yönetici oturumu açıldı"); gvSayaciBaslat();
 }
@@ -55,13 +77,14 @@ function gvOturumuGeriYukle(user) {
   if (state.adminLoggedIn || !user || !user.isAdmin || !user.uid) return false;
   const k=gvSekmeOku(), simdi=Date.now();
   if(!k || k.uid!==user.uid || !Number.isFinite(k.baslangic)) return false;
-  if(k.baslangic>simdi+60000 || simdi-k.baslangic>=GV.OTURUM_DK*60000) {
+  const guvenilir=gvGuvenilirMi(user.uid), son=Number.isFinite(k.sonAktivite)?k.sonAktivite:k.baslangic;
+  if(k.baslangic>simdi+60000 || (guvenilir ? simdi-son>=GV.GUVENILIR_DK*60000 : simdi-k.baslangic>=GV.OTURUM_DK*60000)) {
     try { localStorage.removeItem(GV_KALICI); sessionStorage.removeItem(GV_SEKME); localStorage.removeItem("nurdis_admin_logged_in"); } catch(e) {}
     try { if(window.fb?.signOutNow) Promise.resolve(window.fb.signOutNow()).catch(()=>{}); } catch(e) {}
     return false;
   }
-  _gvUid=user.uid; _gvGirisZamani=k.baslangic;
-  _gvSonAktivite=Number.isFinite(k.sonAktivite)?k.sonAktivite:k.baslangic; _gvUyariGosterildi=false;
+  _gvUid=user.uid; _gvGirisZamani=guvenilir?simdi:k.baslangic;
+  _gvSonAktivite=guvenilir?simdi:son; _gvUyariGosterildi=false;
   gvSekmeYaz(user.uid,_gvGirisZamani,_gvSonAktivite);
   state.adminLoggedIn=true; state.adminError=""; gvSayaciBaslat(); return true;
 }
@@ -70,13 +93,15 @@ function gvOturumGecerliMi() {
   const user=window.fb && window.fb.getCurrentUser && window.fb.getCurrentUser();
   if(!user || !user.isAdmin || !user.uid || user.uid!==_gvUid)return false;
   const simdi=Date.now();
-  if(!Number.isFinite(_gvGirisZamani) || _gvGirisZamani<=0 || simdi<_gvGirisZamani-60000 || simdi-_gvGirisZamani>=GV.OTURUM_DK*60000) {
+  if(!Number.isFinite(_gvGirisZamani) || _gvGirisZamani<=0 || simdi<_gvGirisZamani-60000 || simdi-_gvGirisZamani>=gvSureDk()*60000) {
     gvOturumBitir("sure");return false;
   }
   return true;
 }
 function gvOturumBitir(sebep) {
-  const vardi=!!state.adminLoggedIn;state.adminLoggedIn=false;_gvUid="";
+  const vardi=!!state.adminLoggedIn;state.adminLoggedIn=false;
+  if(sebep==="cikis"||sebep==="sure"){try{localStorage.removeItem(GV_GUVENILIR);}catch(e){}}
+  _gvUid="";
   try { sessionStorage.removeItem(GV_SEKME); localStorage.removeItem(GV_KALICI); localStorage.removeItem("nurdis_admin_logged_in"); localStorage.removeItem("nurdis_gv_oturum"); localStorage.removeItem("nurdis_admin_aktivite_v116"); } catch(e) {}
   if(_gvSayacZaman){clearInterval(_gvSayacZaman);_gvSayacZaman=null;}
   try { if(typeof stopAdminSubscriptions==='function')stopAdminSubscriptions(); } catch(e) {}
@@ -88,6 +113,7 @@ function gvOturumBitir(sebep) {
 function gvAktiviteYenile() {
   if(!gvOturumGecerliMi())return false;
   _gvSonAktivite=Date.now();_gvUyariGosterildi=false;
+  if(gvGuvenilirMi(_gvUid)){_gvGirisZamani=_gvSonAktivite;gvSekmeYaz(_gvUid,_gvGirisZamani,_gvSonAktivite);} // v157: güvenilir cihazda kayan süre
   // Giriş zamanı kesinlikle uzatılmaz: üç gün giriş anından hesaplanır.
   return true;
 }
@@ -96,6 +122,7 @@ function gvSayaciBaslat() {
   _gvSayacZaman=setInterval(()=>{
     if(!state.adminLoggedIn){clearInterval(_gvSayacZaman);_gvSayacZaman=null;return;}
     if(!gvOturumGecerliMi())return;
+    if(gvGuvenilirMi(_gvUid)){_gvGirisZamani=Date.now();gvSekmeYaz(_gvUid,_gvGirisZamani,Date.now());return;}
     const kalanSn=(GV.OTURUM_DK-((Date.now()-_gvGirisZamani)/60000))*60;
     if(kalanSn<=GV.UYARI_SN && kalanSn>0 && !_gvUyariGosterildi){_gvUyariGosterildi=true;try{showNotif("⏰ Oturum süresi doluyor","Bir dakika içinde yeniden giriş yapmanız gerekecek.");}catch(e){}}
   },30000);

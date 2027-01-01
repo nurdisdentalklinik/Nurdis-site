@@ -128,7 +128,8 @@
       window.tpDisGorselDurumu = sarmal;
     }
 
-    if (typeof window.tpDisResmi === "function" && !window.tpDisResmi.__ndhWrap) {
+    /* v157: implant görseli (gerçekçi vida / dayanak + kuron) tedavi-plani.js'te; bu sarmallar kapalı */
+    if (false && typeof window.tpDisResmi === "function" && !window.tpDisResmi.__ndhWrap) {
       var origResim = window.tpDisResmi;
       var resimSarmal = function (n, durum) {
         if (durum && durum.ana === "implant" && !durum.ustYapi) {
@@ -142,7 +143,7 @@
       window.tpDisResmi = resimSarmal;
     }
 
-    if (typeof window.tpYariKaplama === "function" && !window.tpYariKaplama.__ndhWrap) {
+    if (false && typeof window.tpYariKaplama === "function" && !window.tpYariKaplama.__ndhWrap) {
       var origYari = window.tpYariKaplama;
       var yariSarmal = function (n, durum) {
         // İmplant dişinde üst yapı yönetimini bizim ÜST_ADI satırımız yapsın; yarım kaplama binmesin.
@@ -165,12 +166,13 @@
     return hdHastaOku() || String(yeniPlanHastaMi("")) || "genel";
   }
   function eksikListesi(hid) {
-    var m = eksikHaritasi();
-    var arr = m[hid || aktifHastaAnahtari()] || [];
-    return arr.map(Number).filter(function (n) { return TP_DISLER_LISTE.indexOf(n) !== -1; });
+    /* v157: tek kaynak tedavi-plani.js (planla birlikte sunucuda saklanır) */
+    try { if (typeof tpEksikListe === "function" && typeof _tpHasta !== "undefined" && _tpHasta) return tpEksikListe(); } catch (e) {}
+    try { if (typeof tpSonEksikDisler === "function") return tpSonEksikDisler(); } catch (e) {}
+    return [];
   }
   function isEksik(n, hid) {
-    return eksikListesi(hid).indexOf(Number(n)) !== -1;
+    return false; /* v157: eksik diş tek sistem (tedavi-plani.js); eksik dişe implant/üst yapı eklenebilir */
   }
   var TP_DISLER_LISTE = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28,48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
   function eksikToggle(n) {
@@ -206,6 +208,7 @@
   }
 
   function disButonSarmal() {
+    return; /* v157: eksik diş tek sistem — tedavi-plani.js (boşluğa dokun: işlem; köşedeki ×: geri ekle) */
     if (typeof window.tpDisButon !== "function" || window.tpDisButon.__ndhWrap) return;
     var origBtn = window.tpDisButon;
     var fn = function (n, i) {
@@ -234,6 +237,7 @@
   }
 
   function eksikToolbarHTML() {
+    return ""; /* v157: tek araç çubuğu tedavi-plani.js'te */
     var hid = yeniPlanHastaMi(hdHastaOku());
     var eksik = eksikListesi(hid);
     return (
@@ -447,12 +451,14 @@
   }
 
   function waNumara(tel) {
+    /* v157: 0532… → 90532… (eski sürüm "9532…" üretiyordu, WhatsApp numarayı bulamıyordu) */
     var d = String(tel || "").replace(/\D/g, "");
-    if (!d) return "";
-    if (d.indexOf("90") === 0 && d.length === 12) return d;
-    if (d.length === 11 && d.charAt(0) === "0") return "9" + d.slice(1);
-    if (d.length === 10 && d.charAt(0) === "5") return "90" + d;
-    if (d.length >= 10 && d.length <= 15) return d;
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    if (d.length === 13 && d.indexOf("900") === 0) d = "90" + d.slice(3);
+    if (d.length === 11 && d.charAt(0) === "0") d = "90" + d.slice(1);
+    else if (d.length === 10 && d.charAt(0) === "5") d = "90" + d;
+    if (d.length === 12 && d.indexOf("90") === 0) return d;
+    if (d.length >= 11 && d.length <= 15 && d.charAt(0) !== "0") return d;
     return "";
   }
 
@@ -807,7 +813,6 @@
       try {
         var dis = Number(t.getAttribute("data-dis"));
         if (!dis || TP_DISLER_LISTE.indexOf(dis) === -1) throw Error("Geçerli diş seçilmedi.");
-        if (isEksik(dis)) throw Error(dis + " dişi ağızda eksik işaretli. İmplant bu dişe zaten planlanıyorsa önce eksik listesinden çıkarın ya da eksik yuvaya dokunun.");
         var inp = document.getElementById("ndh-ust-fiyat");
         var kurus = typeof hdKurus === "function" ? hdKurus(String(inp ? inp.value : "0")) : Math.round(Number(inp?.value || 0) * 100);
         var onceki = kalemlerOku();

@@ -30,12 +30,19 @@ function hastaTelefon(ad) {
 }
 
 /* WhatsApp bağlantısı */
+/* v157: Türkiye numaraları her biçimde wa.me'ye uygun hale gelir (0532…, 532…, +90 532…, 0090 532…). */
+function waTelNormal(tel) {
+  let d = String(tel || "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.length === 13 && d.startsWith("900")) d = "90" + d.slice(3);
+  if (d.length === 11 && d.startsWith("0")) d = "90" + d.slice(1);
+  else if (d.length === 10 && d.startsWith("5")) d = "90" + d;
+  if (d.length === 12 && d.startsWith("90")) return d;
+  if (d.length >= 11 && d.length <= 15 && !d.startsWith("0")) return d;
+  return "";
+}
 function waLink(tel, mesaj) {
-  const d = String(tel || "").replace(/\D/g, "");
-  let num = d;
-  if (d.length === 11 && d.startsWith("0")) num = "9" + d;
-  else if (d.length === 10) num = "90" + d;
-  return "https://wa.me/" + num + "?text=" + encodeURIComponent(mesaj);
+  return "https://wa.me/" + waTelNormal(tel) + "?text=" + encodeURIComponent(mesaj);
 }
 
 /* Kontrol zamanı gelenler: son işlemden bu yana > 180 gün */

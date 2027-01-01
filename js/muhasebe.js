@@ -219,8 +219,19 @@ function accSgkOzetMetni() {
   return m;
 }
 
+/* v157 — RESMÎ BEYANLAR: Gelir vergisi, KDV ve stopajdan muaf gelirler (tedavi dışı
+   gelir kategorileri veya muaf işaretli kayıtlar) KDV, muhtasar/stopaj, damga, geçici
+   ve yıllık gelir vergisi hesaplarına girmez. Filtre çalışma anında uygulanır; geçmiş
+   kayıtlar da (eski sürümde KDV/stopaj yazılmış olsa bile) dahil edilmez. */
+function accGelirMuafKaydi(x) {
+  return !!x && (x.muaf === true || (typeof gelirMuafMi === "function" && gelirMuafMi(x.category)));
+}
+function accBeyanGelirleri(liste) {
+  return (liste || []).filter(x => !accGelirMuafKaydi(x));
+}
+
 function accVergiOzetMetni() {
-  const inc = accInRange(state.accounting.incomes);
+  const inc = accBeyanGelirleri(accInRange(state.accounting.incomes));
   const exp = accInRange(state.accounting.expenses);
   const brut = inc.reduce((s, i) => s + accNum(i.grossAmount || i.amount), 0);
   const kdv = accSum(inc, "kdv");
@@ -246,6 +257,7 @@ function accVergiOzetMetni() {
   m += "Damga vergisi: " + accTL(damga) + "\n";
   m += "Toplam gider: " + accTL(gider) + "\n";
   m += "Net kâr: " + accTL(brut - gider) + "\n";
+  m += "Not: Vergi, KDV ve stopajdan muaf gelirler bu özete dahil değildir.\n";
   m += "\nBu özet ön hazırlıktır; beyanname GİB e-Beyanname üzerinden verilir.\n";
   return m;
 }
@@ -416,7 +428,7 @@ function accKdvSeri(yil) {
   const aylar = [];
   let devreden = 0;
   for (let m = 0; m < 12; m++) {
-    const inc = (state.accounting.incomes || []).filter(x => {
+    const inc = accBeyanGelirleri(state.accounting.incomes).filter(x => {
       const d = new Date(x.date); return d.getFullYear() === yil && d.getMonth() === m;
     });
     const exp = (state.accounting.expenses || []).filter(x => {
@@ -460,7 +472,7 @@ function accGeciciVergi(yil, donem) {
   if (!g) return null;
   const sonAy = g.kapsam[1]; // 1-12
 
-  const inc = (state.accounting.incomes || []).filter(x => {
+  const inc = accBeyanGelirleri(state.accounting.incomes).filter(x => {
     const d = new Date(x.date); return d.getFullYear() === yil && (d.getMonth() + 1) <= sonAy;
   });
   const exp = (state.accounting.expenses || []).filter(x => {
@@ -492,7 +504,7 @@ function accGeciciVergi(yil, donem) {
 
 /* ---------------- YILLIK GELİR VERGİSİ ---------------- */
 function accYillikGelirVergisi(yil) {
-  const inc = (state.accounting.incomes || []).filter(x => new Date(x.date).getFullYear() === yil);
+  const inc = accBeyanGelirleri(state.accounting.incomes).filter(x => new Date(x.date).getFullYear() === yil);
   const exp = (state.accounting.expenses || []).filter(x => new Date(x.date).getFullYear() === yil);
 
   const gelir = inc.reduce((s, x) => s + accNum(x.grossAmount || x.amount), 0);
@@ -729,7 +741,7 @@ function accUyarilar() {
   }
 
   /* 10) KDV'siz gelir kaydı */
-  const kdvsiz = (state.accounting.incomes || []).filter(x => {
+  const kdvsiz = accBeyanGelirleri(state.accounting.incomes).filter(x => {
     const d = new Date(x.date);
     return d.getFullYear() === yil && d.getMonth() + 1 === ay && !accNum(x.kdv) && accNum(x.grossAmount || x.amount) > 0;
   });

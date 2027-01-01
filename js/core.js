@@ -1786,6 +1786,11 @@ function renderAdminLogin() {
           Google ile Giriş Yap
         </button>
 
+        <label for="ad-hatirla" style="display:flex;align-items:flex-start;gap:10px;margin-top:14px;text-align:left;cursor:pointer;">
+          <input type="checkbox" id="ad-hatirla" ${typeof gvHatirlaTercihi !== "function" || gvHatirlaTercihi() ? "checked" : ""} style="width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#0B6E86;" />
+          <span style="font-size:12.5px;line-height:1.5;color:var(--ink);"><b>Bu bilgisayarı hatırla</b><br/><span style="color:var(--muted);">Bilgisayar kapanıp açılsa da yeniden giriş ve kod istenmez. Ortak kullanılan bilgisayarda işaretlemeyin.</span></span>
+        </label>
+
         ${state.adminError ? `<p class="status-err" style="margin-top:14px;text-align:left;">${escapeHtml(state.adminError)}</p>` : ""}
       </div>
 

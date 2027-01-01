@@ -733,7 +733,10 @@ function accGelirTablosu(yil) {
   const exp = (state.accounting.expenses || []).filter(x => new Date(x.date).getFullYear() === yil);
 
   const brutSatis = inc.reduce((s, x) => s + accNum(x.grossAmount || x.amount), 0);
-  const kdvToplam = inc.reduce((s, x) => s + accNum(x.kdv), 0);
+  const beyanInc = accBeyanGelirleri(inc);   // v157: vergi yalnız vergiye tabi gelirden
+  const vergiyeTabiSatis = beyanInc.reduce((s, x) => s + accNum(x.grossAmount || x.amount), 0);
+  const muafGelir = brutSatis - vergiyeTabiSatis;
+  const kdvToplam = beyanInc.reduce((s, x) => s + accNum(x.kdv), 0);
   const netSatis = brutSatis;
 
   // Giderleri kategoriye göre grupla
@@ -745,10 +748,10 @@ function accGelirTablosu(yil) {
   const toplamGider = exp.reduce((s, x) => s + accNum(x.amount), 0);
   const amort = accAmortismanYillik(yil);
   const faaliyetKari = netSatis - toplamGider - amort;
-  const vergi = gvHesapla(Math.max(0, faaliyetKari));
+  const vergi = gvHesapla(Math.max(0, faaliyetKari - muafGelir));
   const netKar = faaliyetKari - vergi;
 
-  return { yil, brutSatis, netSatis, kdvToplam, giderGruplari, toplamGider, amort, faaliyetKari, vergi, netKar };
+  return { yil, brutSatis, netSatis, kdvToplam, giderGruplari, toplamGider, amort, faaliyetKari, vergi, netKar, muafGelir };
 }
 
 function accBilanco(yil) {
@@ -913,11 +916,11 @@ function accYillikRaporHTML(yil) {
     <h3 style="font-size:14px;color:#0B6E86;border-bottom:2px solid #0B6E86;padding-bottom:3px;margin:18px 0 10px;">6. BİLANÇO</h3>
     <table style="width:100%;font-size:10.5px;border-collapse:collapse;">
       <tr style="background:#E3F2FD;"><th style="text-align:left;padding:5px;">AKTİF</th><th style="text-align:right;padding:5px;">TUTAR</th></tr>
-      <tr><td style="padding:4px;">Kasa + Banka</td><td style="text-align:right;padding:4px;">${accTL(Math.max(0, bl.donenVarliklar.kasa) + Math.max(0, bl.donenVarliklar.banka))}</td></tr>
-      <tr><td style="padding:4px;">Alıcılar</td><td style="text-align:right;padding:4px;">${accTL(Math.max(0, bl.donenVarliklar.alicilar))}</td></tr>
+      <tr><td style="padding:4px;">Kasa + Banka</td><td style="text-align:right;padding:4px;">${accTL(Math.max(0, bl.nakit))}</td></tr>
+      <tr><td style="padding:4px;">Alıcılar</td><td style="text-align:right;padding:4px;">${accTL(Math.max(0, bl.alacaklar))}</td></tr>
       <tr style="font-weight:800;"><td style="padding:5px;">AKTİF TOPLAM</td><td style="text-align:right;padding:5px;">${accTL(bl.aktifToplam)}</td></tr>
       <tr style="background:#FFEBEE;"><th style="text-align:left;padding:5px;">PASİF</th><th style="text-align:right;padding:5px;">TUTAR</th></tr>
-      <tr><td style="padding:4px;">Borçlar</td><td style="text-align:right;padding:4px;">${accTL(bl.borclar.toplam)}</td></tr>
+      <tr><td style="padding:4px;">Borçlar</td><td style="text-align:right;padding:4px;">${accTL(bl.borcToplam)}</td></tr>
       <tr><td style="padding:4px;">Öz Kaynak</td><td style="text-align:right;padding:4px;">${accTL(bl.ozkaynak)}</td></tr>
       <tr style="font-weight:800;"><td style="padding:5px;">PASİF TOPLAM</td><td style="text-align:right;padding:5px;">${accTL(bl.pasifToplam)}</td></tr>
     </table>
@@ -1028,8 +1031,8 @@ function renderAccOzet() {
   const gelir = accSum(inc, "amount");
   const gider = accSum(exp, "amount");
   const net = gelir - gider;
-  const kdv = accSum(inc, "kdv");
-  const stopaj = accSum(inc, "stopaj");
+  const kdv = accSum(accBeyanGelirleri(inc), "kdv");        // v157: muaf gelir hariç
+  const stopaj = accSum(accBeyanGelirleri(inc), "stopaj");
   const personel = accPayrollTotal();
   const bekleyenSGK = personel.toplamSgk;
 
@@ -1394,7 +1397,9 @@ function renderAccPersonel() {
 /* ---------------- VERGİ & BEYANNAME ---------------- */
 
 function renderAccVergi() {
-  const inc = accInRange(state.accounting.incomes);
+  const tumGelir = accInRange(state.accounting.incomes);
+  const inc = accBeyanGelirleri(tumGelir);        // v157: muaf gelirler beyana girmez
+  const muafGelir = tumGelir.filter(x => accGelirMuafKaydi(x));
   const exp = accInRange(state.accounting.expenses);
   const brut = inc.reduce((s, i) => s + accNum(i.grossAmount || i.amount), 0);
   const kdv = accSum(inc, "kdv");
@@ -1434,19 +1439,10 @@ function renderAccVergi() {
         <tr style="border-bottom:1px solid var(--line);background:#FFF3E0;"><td style="padding:5px 0;font-weight:700;">Ödenecek KDV</td><td style="text-align:right;font-weight:800;color:#E65100;">${accTL(odenecekKdv)}</td></tr>
         <tr style="border-bottom:1px solid var(--line);"><td style="padding:5px 0;">Stopaj (%20)</td><td style="text-align:right;color:#1565C0;font-weight:600;">${accTL(stopaj)}</td></tr>
         <tr style="border-bottom:1px solid var(--line);"><td style="padding:5px 0;">Damga Vergisi (‰9,48)</td><td style="text-align:right;color:#7B1FA2;font-weight:600;">${accTL(damga)}</td></tr>
-        ${(() => {
-          const muafToplam = (inc || []).filter(x => x.muaf === true || (typeof gelirMuafMi === "function" && gelirMuafMi(x.category)))
-                                          .reduce((s, x) => s + accNum(x.amount), 0);
-          const muafAdet = (inc || []).filter(x => x.muaf === true || (typeof gelirMuafMi === "function" && gelirMuafMi(x.category))).length;
-          if (!muafAdet) return "";
-          return `<tr style="border-bottom:1px solid var(--line);">
-            <td style="padding:5px 0;">💵 Tedavi Dışı Gelir <span style="font-size:9px;color:#2E7D32;font-weight:800;">(KESİNTİSİZ · ${muafAdet} kayıt)</span></td>
-            <td style="text-align:right;color:#2E7D32;font-weight:700;">${accTL(muafToplam)}</td>
-          </tr>`;
-        })()}
         <tr style="border-bottom:1px solid var(--line);"><td style="padding:5px 0;">Toplam Gider</td><td style="text-align:right;color:#C62828;font-weight:600;">-${accTL(gider)}</td></tr>
         <tr><td style="padding:6px 0;font-weight:700;">Net Kâr</td><td style="text-align:right;font-weight:800;color:${netKar >= 0 ? "#2E7D32" : "#C62828"};">${accTL(netKar)}</td></tr>
       </table>
+      ${muafGelir.length ? `<p style="font-size:10px;color:var(--muted);margin:8px 0 0;line-height:1.5;">Vergi, KDV ve stopajdan muaf gelirler (${accTL(muafGelir.reduce((t, x) => t + accNum(x.grossAmount || x.amount), 0))} · ${muafGelir.length} kayıt) beyan hesaplarına dahil edilmez.</p>` : ""}
     </div>
 
     <div class="card p4 mb3">
