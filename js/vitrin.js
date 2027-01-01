@@ -212,24 +212,24 @@
         </article>
       </div>
 
-      <!-- GERÇEK KLİNİK FOTOĞRAFLARI (kullanıcının kendi çekimleri) -->
-      <div class="vt-fotolar">
-        <figure style="--s:4">
-          <img src="${gorsel("ekip")}" alt="Diş Hekimi Ramazan Dağ klinik ekibi tedavi sırasında" loading="lazy" decoding="async" />
-          <figcaption>Tedavi odamız</figcaption>
-        </figure>
-        <figure style="--s:5">
-          <img src="${gorsel("tedavi")}" alt="Dt. Ramazan DAĞ tedavi uygularken" loading="lazy" decoding="async" />
-          <figcaption>Tedavi sırasında</figcaption>
-        </figure>
-      </div>
-      <p class="vt-not">Kliniğimizden gerçek kareler</p>
+      ${klinikFotolarHTML()}
 
       <a class="vt-google" href="${esc(yorum)}" target="_blank" rel="noopener">
         <img src="${gorsel("yildiz")}" alt="" width="30" height="30" loading="lazy" decoding="async" />
         <span>Google'da değerlendir / yorumları gör</span>
       </a>
     </section>`;
+  }
+
+  // Görseller yalnızca yönetici tarafından yayınlanan genel içerikten gelir.
+  function klinikFotolarHTML() {
+    var photos = (W.__klinikFotolar || []).filter(function (src) {
+      return typeof src === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src) && src.length <= 300000;
+    }).slice(0, 4);
+    if (!photos.length) return "";
+    return '<div class="vt-fotolar" aria-label="Klinikten fotoğraflar">' + photos.map(function(src, i) {
+      return '<figure style="--s:' + (i + 4) + '"><img src="' + esc(src) + '" alt="Klinikten fotoğraf ' + (i + 1) + '" loading="lazy" decoding="async" /></figure>';
+    }).join('') + '</div><p class="vt-not">Kliniğimizden kareler</p>';
   }
 
   /* ---------------- 3) STİL ---------------- */

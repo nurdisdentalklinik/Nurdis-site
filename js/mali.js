@@ -3274,7 +3274,22 @@ function renderAdminPanel() {
         </div>
       </div>`;
 
+    const fotolar = window.__klinikFotolar || [];
+    const fotografKartlari = Array.from({length:4}, (_, i) => {
+      const src = fotolar[i];
+      const gecerli = typeof src === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src) && src.length <= 300000;
+      return `<div class="card p3 mb2" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        ${gecerli ? `<img src="${escapeAttr(src)}" alt="Fotoğraf ${i+1}" style="width:88px;height:88px;object-fit:cover;border-radius:10px;" />` : `<div style="width:88px;height:88px;display:grid;place-items:center;background:#e9f1ee;border-radius:10px;">Boş</div>`}
+        <div style="flex:1;min-width:190px;"><b>Fotoğraf ${i+1}</b>
+          <input id="klinik-foto-${i+1}" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Fotoğraf ${i+1} seç" style="display:block;max-width:100%;margin:8px 0;" />
+          <button type="button" class="qty-btn" style="width:auto;padding:7px 12px;" data-action="klinik-foto-yukle" data-slot="${i+1}">Seçilen fotoğrafı yayınla</button>
+          ${gecerli ? `<button type="button" class="qty-btn" style="width:auto;padding:7px 12px;" data-action="klinik-foto-sil" data-slot="${i+1}">Kaldır</button>` : ''}
+        </div></div>`;
+    }).join("");
     tabContent = `
+      <p class="section-label">Ana sayfa fotoğrafları</p>
+      <p class="footnote">En fazla 4 fotoğraf ekleyebilirsiniz. Yayınlanan görselleri herkes görür. Hasta görüntülerini yalnızca gerekli izinler mevcutsa paylaşın.</p>
+      <div class="mb4">${fotografKartlari}</div>
       <p class="section-label">Sosyal Medya Linkleri</p>
       <p class="footnote" style="margin-top:-4px;">İletişim sayfasında görünecek sosyal medya hesaplarınızın linklerini girin.</p>
       <div class="mb4">${socialMediaRows}</div>

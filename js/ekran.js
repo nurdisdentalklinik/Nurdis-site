@@ -451,6 +451,29 @@ document.addEventListener("change", (e) => {
   }
 });
 
+// Görseli paylaşılabilir boyuta indirir; orijinal dosya değiştirilmez.
+async function klinikFotografHazirla(file) {
+  if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024) throw new Error("Geçersiz dosya");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image(); im.onload = () => resolve(im); im.onerror = reject; im.src = url;
+    });
+    if (!img.naturalWidth || !img.naturalHeight) throw new Error("Geçersiz görüntü");
+    const ratio = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+    const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("Resim işlenemedi");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.82, 0.7, 0.58, 0.46, 0.34]) {
+      const data = canvas.toDataURL("image/jpeg", quality);
+      if (/^data:image\/jpeg;base64,/.test(data) && data.length <= 280000) return data;
+    }
+    throw new Error("Fotoğraf küçültülemedi");
+  } finally { URL.revokeObjectURL(url); }
+}
+
 /* ---------------- TIKLAMA OLAYLARI ---------------- */
 
 let _entrySoundPlayed = false;
@@ -2211,6 +2234,37 @@ document.addEventListener("click", async (e) => {
     window.fb.setDeviceVideo(id, val).then(() => alert("Cihaz videosu kaydedildi.")).catch(() => alert("Kaydedilemedi."));
   }
   
+  if (action === "klinik-foto-yukle" || action === "klinik-foto-sil") {
+    const slot = Number(el.dataset.slot);
+    if (!Number.isInteger(slot) || slot < 1 || slot > 4) return;
+    const user = window.fb?.getCurrentUser?.();
+    if (!state.adminLoggedIn || !user?.isAdmin || !state.fbReady || !window.fb?.setSocialMedia || !navigator.onLine) {
+      alert("Fotoğrafları yayınlamak için internet bağlantısı ve yönetici oturumu gerekir."); return;
+    }
+    if (action === "klinik-foto-sil" && !confirm("Bu fotoğraf ana sayfadan kaldırılsın mı?")) return;
+    const input = document.getElementById(`klinik-foto-${slot}`);
+    const dosya = input?.files?.[0];
+    if (action === "klinik-foto-yukle" && !dosya) { alert("Önce bir fotoğraf seçin."); return; }
+    el.disabled = true;
+    try {
+      const src = action === "klinik-foto-sil" ? "" : await klinikFotografHazirla(dosya);
+      let timer;
+      try {
+        await Promise.race([
+          window.fb.setSocialMedia(`klinik_foto_${slot}`, src),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("İşlem sonucu henüz doğrulanamadı")), 15000); })
+        ]);
+      } finally { clearTimeout(timer); }
+      window.__klinikFotolar = window.__klinikFotolar || [];
+      window.__klinikFotolar[slot - 1] = src;
+      alert(src ? "Fotoğraf yayınlandı." : "Fotoğraf ana sayfadan kaldırıldı.");
+      render();
+    } catch (err) {
+      console.error("Fotoğraf işlemi başarısız:", err);
+      alert("İşlemin sonucu doğrulanamadı. Bağlantınızı kontrol edin ve tekrar denemeden önce fotoğrafın durumunu yenileyin.");
+    } finally { el.disabled = false; }
+    return;
+  }
   if (action === "save-social") {
     const id = el.dataset.id;
     const val = document.getElementById(`sm-${id}`)?.value || "";

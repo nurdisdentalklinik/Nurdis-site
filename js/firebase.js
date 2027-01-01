@@ -547,8 +547,15 @@ function wireFirebase() {
   // Sosyal medya linklerini Firebase'den yükle
   if (window.fb.subscribeSocialMedia) {
     window.fb.subscribeSocialMedia((social) => {
-      state.socialMedia = social;
-      localStorage.setItem("nurdis_social_media", JSON.stringify(social));
+      const links = {};
+      const photos = [];
+      for (const [key, value] of Object.entries(social)) {
+        if (/^klinik_foto_[1-4]$/.test(key)) photos[Number(key.slice(-1)) - 1] = value;
+        else links[key] = value;
+      }
+      state.socialMedia = links;
+      window.__klinikFotolar = photos;
+      try { localStorage.setItem("nurdis_social_media", JSON.stringify(links)); } catch (_) {}
       render();
     });
   }
