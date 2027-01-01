@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — FIREBASE — bağlantı, bildirim, senkron, yedekleme
+   DİŞ HEKİMİ RAMAZAN DAĞ — FIREBASE — bağlantı, bildirim, senkron, yedekleme
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 

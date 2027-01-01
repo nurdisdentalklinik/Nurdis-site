@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   VERGİ KÜNYESİ — NUR DİŞ & DENTAL KLİNİK
+   VERGİ KÜNYESİ — DİŞ HEKİMİ RAMAZAN DAĞ
    ──────────────────────────────────────────────────────────────────────
    KAYNAK: GİB VERGİ LEVHASI (intvd.gib.gov.tr)
            Belge: IVD-VRG_LVH_2CIYECMF4AI_14081742018_2651539204.pdf
@@ -333,7 +333,7 @@ document.addEventListener("click", function (ev) {
     /* Firma bilgilerini de senkronla (e-Fatura + belgeler için) */
     try {
       var fb = JSON.parse(localStorage.getItem("nurdis_firma_bilgi") || "{}") || {};
-      fb.unvan = fb.unvan || "NUR DİŞ & DENTAL KLİNİK";
+      fb.unvan = fb.unvan || "DİŞ HEKİMİ RAMAZAN DAĞ";
       fb.vergiNo = yeni.vkn || vergiKunyeOku().vkn;
       fb.vergiDaire = yeni.vergiDairesi || vergiKunyeOku().vergiDairesi;
       fb.adres = KLINIK_ADRES;
@@ -353,7 +353,7 @@ document.addEventListener("click", function (ev) {
   /* Kopyala */
   if (action === "vergi-kunye-kopyala") {
     var k = vergiKunyeOku();
-    var metin = "VERGİ KÜNYESİ — NUR DİŞ & DENTAL KLİNİK\n" +
+    var metin = "VERGİ KÜNYESİ — DİŞ HEKİMİ RAMAZAN DAĞ\n" +
       "(Kaynak: GİB Vergi Levhası · Onay: " + (k.levhaOnayKodu || "-") + ")\n\n" +
       "Adı Soyadı: " + (k.adSoyad || "-") + "\n" +
       "Vergi Türü: " + k.vergiTuru + "\n" +

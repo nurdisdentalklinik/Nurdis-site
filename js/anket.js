@@ -1,10 +1,10 @@
 /* =========================================================
-   NUR DİŞ — ANKET & HATIRLATMA — memnuniyet anketi, randevu hatırlatma
+   DİŞ HEKİMİ RAMAZAN DAĞ — ANKET & HATIRLATMA — memnuniyet anketi, randevu hatırlatma
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 
 /* =========================================================
-   NUR DİŞ — ANKET ve HATIRLATMA v10
+   DİŞ HEKİMİ RAMAZAN DAĞ — ANKET ve HATIRLATMA v10
    • Tedavi sonrası memnuniyet anketi (WhatsApp 1-5 yıldız)
    • Randevu hatırlatma (bugün / yarın / 1 saat kala)
 ========================================================= */
@@ -21,7 +21,7 @@ Deneyiminizi 1-5 yıldız ile puanlar mısınız?
 
 Görüşünüz bizim için çok değerli.
 
-Nur Diş & Dental Klinik`;
+Diş Hekimi Ramazan Dağ`;
 
 const ANKET_MSG_KOTU =
 `Sayın {ad}
@@ -30,7 +30,7 @@ Görüşünüz için teşekkür ederiz. Yaşadığınız memnuniyetsizliği düz
 
 Sizi tekrar kliniğimize bekliyoruz, dilerseniz bize yazabilirsiniz.
 
-Nur Diş & Dental Klinik`;
+Diş Hekimi Ramazan Dağ`;
 
 function anketMesaj(ad, kotu) {
   const ozel = (state.anketSablon || {})[kotu ? "kotu" : "normal"];

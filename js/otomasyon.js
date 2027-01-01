@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — OTOMASYON v15
+   DİŞ HEKİMİ RAMAZAN DAĞ — OTOMASYON v15
    1) Gece hatırlatma kuralı (22:00-09:00 arası mesaj gönderilmez)
    2) Stok otomatik düşüm (tedavi → malzeme çıkışı)
    3) Google yorum yönlendirme (5⭐ → Google'a davet)
@@ -149,7 +149,7 @@ Kliniğimizi başkalarına da önerebilmeniz için Google'da kısa bir değerlen
 
 {link}
 
-Nur Diş & Dental Klinik`;
+Diş Hekimi Ramazan Dağ`;
 
 function googleYorumLinki() {
   const k = klinikKonumAyar();

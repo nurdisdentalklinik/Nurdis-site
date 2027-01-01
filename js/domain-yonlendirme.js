@@ -39,7 +39,7 @@
     "gap:14px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;text-align:center;padding:24px;");
   d.innerHTML =
     '<div style="font-size:34px;">\uD83E\uDDB7</div>' +
-    '<div style="font-size:16px;font-weight:800;letter-spacing:.3px;">Nur Diş &amp; Dental Klinik</div>' +
+    '<div style="font-size:16px;font-weight:800;letter-spacing:.3px;">Diş Hekimi Ramazan Dağ</div>' +
     '<div style="font-size:12.5px;opacity:.8;max-width:280px;line-height:1.6;">' +
     'Yeni adresimize yönlendiriliyorsunuz…</div>' +
     '<a href="' + hedef + '" style="margin-top:6px;background:#0E8FA8;color:#fff;' +

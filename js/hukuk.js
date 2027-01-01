@@ -1,5 +1,5 @@
 /* =====================================================================
-   NUR DİŞ — HUKUK MOTORU (v110)
+   DİŞ HEKİMİ RAMAZAN DAĞ — HUKUK MOTORU (v110)
    ---------------------------------------------------------------------
    AMAÇ
    Bu dosya "hukukçu" rolünün kod hâlidir. Tüm hukuki eşikler, yasaklar

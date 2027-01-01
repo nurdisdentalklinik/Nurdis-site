@@ -243,7 +243,7 @@ function receteYazdirilabilir(recete, hastaAdi, tedaviAdi, tarih) {
 <body>
   <div class="baslik">
     <div>
-      <p class="klinik">Nur Diş &amp; Dental Klinik</p>
+      <p class="klinik">Diş Hekimi Ramazan Dağ</p>
       <p class="alt">${(typeof belgeAltBilgi === "function" ? belgeAltBilgi() : "Mardin, Kızıltepe")} · Tel: 0505 105 03 02<br/>nurdisdentalklinik@gmail.com</p>
     </div>
     <div class="rx">℞</div>
@@ -450,7 +450,7 @@ function portalReceteHTML() {
 
       <div style="display:flex;gap:7px;margin-bottom:9px;">
         <button class="btn-primary" style="flex:1;background:#4A148C;font-size:12px;padding:11px;" data-action="portal-recete-yazdir" data-id="${escapeAttr(t.id)}">🖨️ Yazdır / PDF</button>
-        <a href="https://wa.me/?text=${encodeURIComponent("Nur Diş & Dental Klinik reçetem:\n\n" + (r.ilaclar || []).map((x, i) => (i + 1) + ". " + x.ad + " " + (x.doz || "") + " — " + (x.kullanim || "") + (x.sure ? " (" + x.sure + ")" : "")).join("\n") + (r.not ? "\n\nNot: " + r.not : ""))}"
+        <a href="https://wa.me/?text=${encodeURIComponent("Diş Hekimi Ramazan Dağ reçetem:\n\n" + (r.ilaclar || []).map((x, i) => (i + 1) + ". " + x.ad + " " + (x.doz || "") + " — " + (x.kullanim || "") + (x.sure ? " (" + x.sure + ")" : "")).join("\n") + (r.not ? "\n\nNot: " + r.not : ""))}"
           target="_blank" rel="noopener"
           style="flex:1;text-align:center;padding:11px;border-radius:10px;background:#25D366;color:#fff;font-size:12px;font-weight:700;text-decoration:none;">💬 Eczaneye Gönder</a>
       </div>

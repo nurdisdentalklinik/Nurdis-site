@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — YEDEKLEME SİSTEMİ v13
+   DİŞ HEKİMİ RAMAZAN DAĞ — YEDEKLEME SİSTEMİ v13
    • Tam yedek (JSON dışa aktarım / içe aktarım)
    • Otomatik günlük yedek hatırlatması
    • Yedek geçmişi takibi
@@ -19,7 +19,7 @@ const YEDEK_ANAHTARLARI = [
 function yedekVerisiOlustur() {
   const veri = {
     _meta: {
-      uygulama: "Nur Diş & Dental Klinik",
+      uygulama: "Diş Hekimi Ramazan Dağ",
       surum: "13",
       tarih: new Date().toISOString(),
       tarihTR: new Date().toLocaleString("tr-TR"),
@@ -149,8 +149,8 @@ function yedekYukle(dosya) {
 
         // Doğrulama
         if (!veri || typeof veri !== "object") throw new Error("Geçersiz dosya");
-        if (!veri._meta && !veri.accounting) throw new Error("Bu bir Nur Diş yedek dosyası değil");
-        if (veri._meta && veri._meta.uygulama && !veri._meta.uygulama.includes("Nur Diş")) {
+        if (!veri._meta && !veri.accounting) throw new Error("Bu bir Diş Hekimi Ramazan Dağ yedek dosyası değil");
+        if (veri._meta && veri._meta.uygulama && !(veri._meta.uygulama.includes("Nur Diş") || veri._meta.uygulama.includes("Diş Hekimi Ramazan Dağ"))) {
           throw new Error("Bu yedek başka bir kliniğe ait");
         }
 

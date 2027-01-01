@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — SENKRON KUYRUĞU v17
+   DİŞ HEKİMİ RAMAZAN DAĞ — SENKRON KUYRUĞU v17
    Buluta yazılamayan kayıtları yerelde tutar,
    bağlantı/yetki gelince otomatik gönderir.
 ========================================================= */

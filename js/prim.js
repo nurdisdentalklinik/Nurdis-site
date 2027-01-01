@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — PRİM & ANALİZ — prim, verimlilik, kampanya, bayat stok
+   DİŞ HEKİMİ RAMAZAN DAĞ — PRİM & ANALİZ — prim, verimlilik, kampanya, bayat stok
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 

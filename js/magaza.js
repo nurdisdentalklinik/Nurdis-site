@@ -79,7 +79,7 @@ function urunGaleriHTML(p) {
 }
 
 /* =========================================================
-   NUR DİŞ — MAĞAZA v18 (Trendyol tarzı)
+   DİŞ HEKİMİ RAMAZAN DAĞ — MAĞAZA v18 (Trendyol tarzı)
    • Ürün kartları, kategori filtresi, arama
    • Ürün detay sayfası, favoriler, stok/discount
    • Yönetici: tam ürün yönetimi (görsel yükleme, stok, indirim)
@@ -122,7 +122,7 @@ function magazaSeed() {
         indirimFiyat: null,
         stok: 15,
         aciklama: p.aciklama || "",
-        marka: p.marka || "Nur Diş",
+        marka: p.marka || "Diş Hekimi Ramazan Dağ",
         gorsel: p.gorsel || "",
         aktif: true,
         favori: false,
@@ -271,7 +271,7 @@ function renderStoreV2() {
         <button class="backbtn" data-action="goto" data-screen="home" style="position:relative;">←</button>
         <img src="icon-192.png" class="logo-badge-img" alt="" />
         <div style="flex:1;min-width:0;">
-          <p class="eyebrow" style="color:rgba(255,255,255,.85);">Nur Diş Mağaza</p>
+          <p class="eyebrow" style="color:rgba(255,255,255,.85);">Diş Hekimi Ramazan Dağ Mağaza</p>
           <h1 class="title">Ağız Bakım Ürünleri</h1>
         </div>
         ${state.user && state.user.uid ? `

@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — HASTA PORTALI v16
+   DİŞ HEKİMİ RAMAZAN DAĞ — HASTA PORTALI v16
    • Tedavi geçmişi, hekim notu, maliyet/fatura görüntüleme
    • e-Nabız belgesi / röntgen yükleme
    • Doktora not iletme (iki yönlü)
@@ -753,7 +753,7 @@ function portalAction(action, el) {
   if (action === "portal-doktora-gonder") {
     const t = hastaTedavileri();
     if (!t.length) { alert("Gönderilecek tedavi kaydı yok."); return true; }
-    const ozet = "NUR DİŞ — HASTA TEDAVİ ÖZETİ\n" +
+    const ozet = "DİŞ HEKİMİ RAMAZAN DAĞ — HASTA TEDAVİ ÖZETİ\n" +
       "Hasta: " + hastaKimlik().ad + "\n" +
       "Tarih: " + accTarihTR() + "\n" + "-".repeat(34) + "\n" +
       t.slice(0, 15).map((x, i) => (i + 1) + ". " + (x.date || "") + " · " + (x.treatmentName || "") +
@@ -781,7 +781,7 @@ function portalAction(action, el) {
     if (n.telefon) {
       if (confirm("Yanıt kaydedildi.\n\nHastaya WhatsApp'tan da bildirmek ister misiniz?")) {
         guvenliWhatsApp(n.telefon,
-          "Sayın " + (n.hastaAd || "hastamız") + "\n\n" + yanit + "\n\nNur Diş & Dental Klinik",
+          "Sayın " + (n.hastaAd || "hastamız") + "\n\n" + yanit + "\n\nDiş Hekimi Ramazan Dağ",
           "Hekim yanıtı");
       }
     } else {

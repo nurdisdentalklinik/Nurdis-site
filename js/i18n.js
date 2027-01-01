@@ -1,5 +1,5 @@
 /* =====================================================================
-   🌍 NUR DİŞ — ÇOK DİLLİ ARAYÜZ (i18n) · v1
+   🌍 DİŞ HEKİMİ RAMAZAN DAĞ — ÇOK DİLLİ ARAYÜZ (i18n) · v1
    =====================================================================
    NE YAPAR
    --------
@@ -97,7 +97,7 @@ const NURDIS_SOZLUK = {
   "Diş sağlığı hakkında soru sormak ve fotoğraf göndermek için giriş yapın.": { en: "Sign in to ask about dental health and send a photo.", ar: "سجّل الدخول للسؤال عن صحة الأسنان وإرسال صورة.", de: "Melde dich an, um zur Zahngesundheit zu fragen und ein Foto zu senden.", es: "Inicia sesión para preguntar sobre salud dental y enviar una foto." },
   "Diş sağlığı hakkında soru sormak ve fotoğraf göndermek için": { en: "To ask about dental health and send a photo,", ar: "للسؤال عن صحة الأسنان وإرسال صورة،", de: "Um zur Zahngesundheit zu fragen und ein Foto zu senden,", es: "Para preguntar sobre salud dental y enviar una foto," },
   "giriş yapın.": { en: "sign in.", ar: "سجّل الدخول.", de: "melde dich an.", es: "inicia sesión." },
-  "Nur Diş & Dental Klinik": { en: "Nur Diş & Dental Clinic", ar: "نور دیش وعيادة الأسنان", de: "Nur Diş & Zahnklinik", es: "Nur Diş & Clínica Dental" },
+  "Diş Hekimi Ramazan Dağ": { en: "Diş Hekimi Ramazan Dağ", ar: "طبيب الأسنان رمضان داغ", de: "Diş Hekimi Ramazan Dağ", es: "Diş Hekimi Ramazan Dağ" },
   "Hizmetler": { en: "Services", ar: "الخدمات", de: "Leistungen", es: "Servicios" },
   "Yeni sürüm hazır — yenilemek için dokun": { en: "New version ready — tap to refresh", ar: "إصدار جديد جاهز — اضغط للتحديث", de: "Neue Version bereit — zum Aktualisieren tippen", es: "Nueva versión lista — toca para actualizar" },
   "Ana Sayfa": { en: "Home", ar: "الرئيسية", de: "Startseite", es: "Inicio" },
@@ -133,9 +133,9 @@ const NURDIS_SOZLUK = {
   /* v145 — adres çevrilmez (tek adres); yalnızca tarif satırı çevrilir */
   "Kızıltepe Devlet Hastanesi karşısı": { en: "Opposite Kızıltepe State Hospital", ar: "مقابل مستشفى قزلتبه الحكومي", de: "Gegenüber dem Staatskrankenhaus Kızıltepe", es: "Frente al Hospital Estatal de Kızıltepe" },
   /* v141 — ana sayfa vitrini (js/vitrin.js) */
-  "Rakamlarla Nur Diş": { en: "Nur Diş in numbers", ar: "نور ديش بالأرقام", de: "Nur Diş in Zahlen", es: "Nur Diş en cifras" },
+  "Rakamlarla Diş Hekimi Ramazan Dağ": { en: "Diş Hekimi Ramazan Dağ in numbers", ar: "طبيب الأسنان رمضان داغ بالأرقام", de: "Diş Hekimi Ramazan Dağ in Zahlen", es: "Diş Hekimi Ramazan Dağ en cifras" },
   "Kliniğimizi birkaç rakamla tanıyın.": { en: "Get to know our clinic in a few numbers.", ar: "تعرّف على عيادتنا من خلال بعض الأرقام.", de: "Lernen Sie unsere Praxis in Zahlen kennen.", es: "Conozca nuestra clínica en cifras." },
-  "Neden Nur Diş?": { en: "Why Nur Diş?", ar: "لماذا نور ديش؟", de: "Warum Nur Diş?", es: "¿Por qué Nur Diş?" },
+  "Neden Diş Hekimi Ramazan Dağ?": { en: "Why Diş Hekimi Ramazan Dağ?", ar: "لماذا طبيب الأسنان رمضان داغ؟", de: "Warum Diş Hekimi Ramazan Dağ?", es: "¿Por qué Diş Hekimi Ramazan Dağ?" },
   "Hijyen & Sterilizasyon": { en: "Hygiene & Sterilization", ar: "النظافة والتعقيم", de: "Hygiene & Sterilisation", es: "Higiene y esterilización" },
   "Her hasta için tek kullanımlık malzeme; aletler otoklavda steril edilir.": { en: "Single-use materials for every patient; instruments are sterilized in an autoclave.", ar: "مواد تُستخدم مرة واحدة لكل مريض، وتُعقَّم الأدوات في جهاز الأوتوكلاف.", de: "Einwegmaterial für jeden Patienten; Instrumente werden im Autoklav sterilisiert.", es: "Material de un solo uso para cada paciente; el instrumental se esteriliza en autoclave." },
   "Çalışma Saatleri": { en: "Opening Hours", ar: "ساعات العمل", de: "Öffnungszeiten", es: "Horario" },
@@ -218,7 +218,7 @@ const NURDIS_SOZLUK = {
   "Öne çıkan hizmetler": { en: "Featured services", ar: "خدمات مميزة", de: "Empfohlene Leistungen", es: "Servicios destacados" },
   "Modern teknoloji ve uzman kadromuzla sağlıklı gülüşler tasarlıyoruz.": { en: "We design healthy smiles with modern technology and our expert team.", ar: "نصمم ابتسامات صحية بأحدث التقنيات وفريقنا المتخصص.", de: "Mit moderner Technologie und unserem Expertenteam gestalten wir gesunde Lächeln.", es: "Diseñamos sonrisas saludables con tecnología moderna y nuestro equipo experto." },
   "TÜM MENÜ →": { en: "ALL MENU →", ar: "كل القائمة →", de: "GESAMTES MENÜ →", es: "MENÚ COMPLETO →" },
-  "Nur Diş Mağaza": { en: "Nur Diş Store", ar: "متجر نور دیش", de: "Nur Diş Shop", es: "Tienda Nur Diş" },
+  "Diş Hekimi Ramazan Dağ Mağaza": { en: "Diş Hekimi Ramazan Dağ Store", ar: "متجر طبيب الأسنان رمضان داغ", de: "Diş Hekimi Ramazan Dağ Shop", es: "Tienda Diş Hekimi Ramazan Dağ" },
   "Kayıt Ol": { en: "Sign Up", ar: "إنشاء حساب", de: "Registrieren", es: "Registrarse" },
   "Hasta Portalı": { en: "Patient Portal", ar: "بوابة المريض", de: "Patientenportal", es: "Portal del paciente" },
   "Kartlara dokunarak detay, görsel ve tanıtım videosunu görebilirsin.": { en: "Tap the cards to see details, images and the promotional video.", ar: "اضغط على البطاقات لعرض التفاصيل والصور والفيديو التعريفي.", de: "Tippe auf die Karten, um Details, Bilder und das Werbevideo zu sehen.", es: "Toca las tarjetas para ver detalles, imágenes y el vídeo promocional." },

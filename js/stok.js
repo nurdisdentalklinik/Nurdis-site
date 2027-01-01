@@ -1,10 +1,10 @@
 /* =========================================================
-   NUR DİŞ — STOK — malzeme takibi, amortisman, cari hesap
+   DİŞ HEKİMİ RAMAZAN DAĞ — STOK — malzeme takibi, amortisman, cari hesap
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 
 /* =========================================================
-   NUR DİŞ — STOK VE MALZEME TAKİBİ v5
+   DİŞ HEKİMİ RAMAZAN DAĞ — STOK VE MALZEME TAKİBİ v5
    • Gider kaydından otomatik stoğa aktarma
    • Giriş / çıkış / sayım hareketleri
    • Kritik seviye uyarısı, stok değeri, tedarikçi takibi
@@ -115,7 +115,7 @@ function stokKaydet() {
 ========================================================= */
 
 /* =========================================================
-   NUR DİŞ — ANALİZ PAKETİ v6
+   DİŞ HEKİMİ RAMAZAN DAĞ — ANALİZ PAKETİ v6
    1) Hasta Bazlı Kârlılık
    2) Nakit Akış Projeksiyonu
    3) Malzeme Maliyeti (tedavi başına)
@@ -169,7 +169,7 @@ function tedaviKar(tedavi) {
 }
 
 /* =========================================================
-   NUR DİŞ — İŞLETME ANALİZİ v7
+   DİŞ HEKİMİ RAMAZAN DAĞ — İŞLETME ANALİZİ v7
    1) Randevu & Ciro Tahmini (doluluk, no-show, beklenen ciro)
    2) Personel Verimliliği (hekim başına ciro ve kârlılık)
    3) Kampanya Yönetimi (indirim etki analizi)

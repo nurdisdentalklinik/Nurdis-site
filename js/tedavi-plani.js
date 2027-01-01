@@ -86,9 +86,9 @@ function tpWaAc(tel,metin){
 function tpTarihYaz(t){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t||''));return m?m[3]+'.'+m[2]+'.'+m[1]:new Date().toLocaleDateString('tr-TR');}
 function tpWhatsappMetni(p,o){
   const satirlar=o.kalemler.map((k,i)=>(i+1)+'. '+k.islem+' — '+tpKapsamAd(k)+' — '+hdPara(k.birimKurus)+(k.tamamlandi===true?' (tamamlandı)':''));
-  return ['*Nur Diş & Dental Klinik*','*Tedavi Planı*','Hasta: '+[p?.ad,p?.soyad].filter(Boolean).join(' '),'Tarih: '+tpTarihYaz(o.tarih),'',...satirlar,'',
+  return ['*Diş Hekimi Ramazan Dağ*','*Tedavi Planı*','Hasta: '+[p?.ad,p?.soyad].filter(Boolean).join(' '),'Tarih: '+tpTarihYaz(o.tarih),'',...satirlar,'',
     'Ara toplam: '+hdPara(o.brut),...(o.indirim>0?['İndirim: −'+hdPara(o.indirim)]:[]),'*Plan toplamı: '+hdPara(o.net)+'*',
-    ...(o.eksik&&o.eksik.length?['','Eksik dişler: '+o.eksik.join(', ')]:[]),'','Bu plan bilgilendirme amaçlıdır; kesin tedavi muayene sonrası belirlenir.','Nur Diş & Dental Klinik · 0505 105 03 02'].join('\n');
+    ...(o.eksik&&o.eksik.length?['','Eksik dişler: '+o.eksik.join(', ')]:[]),'','Bu plan bilgilendirme amaçlıdır; kesin tedavi muayene sonrası belirlenir.','Diş Hekimi Ramazan Dağ · 0505 105 03 02'].join('\n');
 }
 // Ölçeklenebilir, kendi içinde çizilmiş dental simgeler; harici resim gerektirmez.
 function tpSimge(tip) {

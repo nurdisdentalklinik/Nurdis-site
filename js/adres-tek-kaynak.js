@@ -1,5 +1,5 @@
 /* =====================================================================
-   NUR DİŞ & DENTAL KLİNİK — Tek Resmi Adres & Yol Tarifi v1
+   DİŞ HEKİMİ RAMAZAN DAĞ — Tek Resmi Adres & Yol Tarifi v1
    Dosya: js/adres-tek-kaynak.js
    • Adres metnini her yerde vergi levhası (LEVHA_ADRES) olarak sabitler.
    • Hasta konumu (konumLinki) düğmesi/WhatsApp bağlantısını doğrulanmış

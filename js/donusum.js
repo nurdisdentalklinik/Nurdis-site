@@ -1,5 +1,5 @@
 /* =====================================================================
-   NUR DIS - DONUSUM (conversion) BILESENLERI v66
+   DİŞ HEKİMİ RAMAZAN DAĞ - DONUSUM (conversion) BILESENLERI v66
    =====================================================================
    Bir yapay zeka denetiminin 16 maddelik oneri listesinden bu dosyaya
    dusenler:
@@ -47,7 +47,7 @@ function yorumPuani() {
    waLink(tel, mesaj) dokunulmadı (muhasebe/CRM onu kullanıyor).
    ------------------------------------------------------------------- */
 function waLinkMesaj(mesaj) {
-  const m = mesaj || "Merhaba, Nur Diş & Dental Klinik hakkında bilgi almak istiyorum.";
+  const m = mesaj || "Merhaba, Diş Hekimi Ramazan Dağ hakkında bilgi almak istiyorum.";
   const num = (state.socialMedia && state.socialMedia.whatsapp)
     ? String(state.socialMedia.whatsapp).replace(/\D/g, "")
     : KLINIK_WA_NUMARA;
@@ -66,7 +66,7 @@ function ucretsizRandevuButonuHTML(opts) {
     font-family:inherit;font-size:${buyuk ? "15px" : "13px"};font-weight:800;letter-spacing:.01em;
     cursor:pointer;box-shadow:0 6px 20px rgba(229,57,53,.32);line-height:1.25;text-align:center;">
     <span style="font-size:${buyuk ? "18px" : "15px"};flex-shrink:0;">🦷</span>
-    <span>ÜCRETSİZ MUAYENE<span style="display:block;font-size:${buyuk ? "11px" : "9.5px"};font-weight:600;opacity:.92;margin-top:2px;">Hemen randevu al →</span></span>
+    <span>RANDEVU<span style="display:block;font-size:${buyuk ? "11px" : "9.5px"};font-weight:600;opacity:.92;margin-top:2px;">Hemen randevu al →</span></span>
   </button>`;
 }
 
@@ -316,7 +316,7 @@ function pwaEkleHTML() {
     <button data-action="pwa-kapat" aria-label="Kapat"
       style="position:absolute;top:8px;right:10px;background:none;border:none;font-size:16px;color:#00838F;cursor:pointer;">✕</button>
     <div style="display:flex;align-items:center;gap:10px;">
-      <img src="icon-192.png" alt="Nur Diş uygulama simgesi" style="width:38px;height:38px;border-radius:9px;flex-shrink:0;" />
+      <img src="icon-192.png" alt="Diş Hekimi Ramazan Dağ uygulama simgesi" style="width:38px;height:38px;border-radius:9px;flex-shrink:0;" />
       <div style="flex:1;">
         <p style="font-size:11.5px;font-weight:800;color:#006064;margin:0 0 3px;">Uygulamayı telefonuna ekle</p>
         <p style="font-size:9.5px;color:#00838F;margin:0;line-height:1.55;">${tarif}</p>

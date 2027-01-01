@@ -1,5 +1,5 @@
 /* =====================================================================
-   NUR DİŞ — ERTELENMİŞ MODÜL YÜKLEYİCİ (v101b)
+   DİŞ HEKİMİ RAMAZAN DAĞ — ERTELENMİŞ MODÜL YÜKLEYİCİ (v101b)
    =====================================================================
    NEDEN VAR
    ---------
@@ -73,7 +73,7 @@
     "js/erken-cizim.js"
   ];
 
-  var V = "153";          /* cache-bust sürümü */
+  var V = "154";          /* cache-bust sürümü */
   var i = 0, basladi = false, biten = 0, hata = 0, tamamlandi = false;
 
   function sonraki() {

@@ -1,5 +1,5 @@
 /* =====================================================================
-   NUR DİŞ — AİLE FAZ 2 (v109)
+   DİŞ HEKİMİ RAMAZAN DAĞ — AİLE FAZ 2 (v109)
    ---------------------------------------------------------------------
    KAPSAM KARARI
      Kullanıcı: "Yasal çerçevede geçebilirsin"
@@ -834,7 +834,7 @@
       var ds = davetDurumu(u2);
       if (!ds || !ds.davet) { alert("Aktif davet yok."); return true; }
       var link = location.origin + location.pathname + "?aileDavet=" + ds.davet.kod;
-      var metin = "Nur Diş Klinik aile bağlantısı daveti.\nKod: " + ds.davet.kod + "\n" + link;
+      var metin = "Diş Hekimi Ramazan Dağ Klinik aile bağlantısı daveti.\nKod: " + ds.davet.kod + "\n" + link;
       try {
         if (navigator.share) { navigator.share({ title: "Aile daveti", text: metin, url: link }); }
         else if (navigator.clipboard) { navigator.clipboard.writeText(metin); alert("Davet metni kopyalandı."); }

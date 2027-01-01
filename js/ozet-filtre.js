@@ -238,7 +238,7 @@ function ofPaylasimMetni(gelirler, giderler) {
   var L = [];
   L.push("📊 GELİR-GİDER ÖZETİ");
   L.push("━━━━━━━━━━━━━━━━━━━━");
-  L.push("🏥 Nur Diş & Dental Klinik");
+  L.push("🏥 Diş Hekimi Ramazan Dağ");
   if (kunye.vkn) L.push("VKN: " + kunye.vkn);
   L.push("📅 Dönem: " + donem);
   if (ofAktifMi()) L.push("🔍 Filtre: " + ofOzetMetni());
@@ -391,7 +391,7 @@ function ofYazdirHTML(gelirler, giderler) {
   '@media print{body{padding:0;}} .baslik{font-size:19px;font-weight:800;color:#0E7C5B;margin:0;}' +
   '.alt{font-size:11px;color:#78909C;margin:3px 0 0;}</style></head><body>' +
   '<div style="border-bottom:3px solid #0E7C5B;padding-bottom:12px;margin-bottom:16px;">' +
-    '<p class="baslik">NUR DİŞ &amp; DENTAL KLİNİK</p>' +
+    '<p class="baslik">DİŞ HEKİMİ RAMAZAN DAĞ</p>' +
     '<p class="alt">' + (kunye.adres || "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin") + '</p>' +
     (kunye.vkn ? '<p class="alt">VKN: ' + kunye.vkn + ' · ' + (kunye.vergiDairesi || "") + '</p>' : '') +
   '</div>' +
@@ -411,7 +411,7 @@ function ofYazdirHTML(gelirler, giderler) {
   katTablo(sonuc.gelir, "GELİR KIRILIMI", "#2E7D32") +
   katTablo(sonuc.gider, "GİDER KIRILIMI", "#C62828") +
   '<p style="font-size:9px;color:#B0BEC5;margin-top:26px;border-top:1px solid #EEEEEE;padding-top:8px;">' +
-    'Rapor: ' + new Date().toLocaleString("tr-TR") + ' · Nur Diş &amp; Dental Klinik Muhasebe</p>' +
+    'Rapor: ' + new Date().toLocaleString("tr-TR") + ' · Diş Hekimi Ramazan Dağ Muhasebe</p>' +
   '</body></html>';
 }
 

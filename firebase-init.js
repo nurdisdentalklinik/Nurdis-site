@@ -737,7 +737,7 @@ async function pushBaslat(zorla) {
       const d = payload.data || {};
       try {
         if (typeof showNotif === "function") {
-          showNotif(b.title || "Nur Diş", b.body || "", d.tur || "notif");
+          showNotif(b.title || "Diş Hekimi Ramazan Dağ", b.body || "", d.tur || "notif");
         }
       } catch (e) {}
     });
@@ -1018,7 +1018,7 @@ async function pushTest(sessizToken) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "pushTest", token: tok, testId: testId,
-        baslik: "✅ Nur Diş — Test Bildirimi",
+        baslik: "✅ Diş Hekimi Ramazan Dağ — Test Bildirimi",
         metin: "Bu bildirimi görüyorsanız bildirimler çalışıyor."
       })
     });
@@ -1140,7 +1140,7 @@ async function pushYerelTest() {
     const beklenti = new Promise((coz) => { _yerelTestBekleyen = coz; });
     aktif.postMessage({
       tip: "NURDIS_YEREL_BILDIRIM_TEST",
-      baslik: "🦷 Nur Diş — YEREL TEST",
+      baslik: "🦷 Diş Hekimi Ramazan Dağ — YEREL TEST",
       govde: "Bu bildirimi görüyorsan telefon bildirim gösterebiliyor. Sorun FCM tesliminde."
     });
 

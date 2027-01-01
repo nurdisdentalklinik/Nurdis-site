@@ -1,10 +1,10 @@
 /* =========================================================
-   NUR DİŞ — MUHASEBE — KDV, vergi, mizan, yevmiye, bilanço, e-fatura
+   DİŞ HEKİMİ RAMAZAN DAĞ — MUHASEBE — KDV, vergi, mizan, yevmiye, bilanço, e-fatura
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 
 /* =========================================================
-   NUR DİŞ & DENTAL KLİNİK — MUHASEBE MODÜLÜ v2
+   DİŞ HEKİMİ RAMAZAN DAĞ — MUHASEBE MODÜLÜ v2
    • Personel & SGK primi otomasyonu (2026 parametreleri)
    • Vergi / beyanname özeti + GİB & SGK resmî bağlantıları
    • Haftalık / aylık / 3 aylık / 6 aylık / yıllık raporlar
@@ -198,7 +198,7 @@ function accSgkOzetMetni() {
   const ay = new Date();
   const donem = String(ay.getMonth() + 1).padStart(2, "0") + "/" + ay.getFullYear();
   const t = accPayrollTotal();
-  let m = "NUR DİŞ & DENTAL KLİNİK\n";
+  let m = "DİŞ HEKİMİ RAMAZAN DAĞ\n";
   m += "AYLIK PRİM VE HİZMET BELGESİ ÖZETİ\n";
   m += "Dönem: " + donem + "\n";
   m += "Asgari ücret (brüt): " + accTL(s.minWage) + " · Tavan: " + accTL(s.minWage * s.tavanCarpan) + "\n";
@@ -228,7 +228,7 @@ function accVergiOzetMetni() {
   const damga = accSum(inc, "damga");
   const gider = accSum(exp, "amount");
   const kdvGider = exp.reduce((s, e) => s + (accNum(e.kdv) || 0), 0);
-  let m = "NUR DİŞ & DENTAL KLİNİK\n";
+  let m = "DİŞ HEKİMİ RAMAZAN DAĞ\n";
   m += "BEYANNAME ÖN ÖZETİ — " + accRangeLabel(state.accRange) + "\n";
   m += "--------------------------------------------------\n";
   m += "Brüt gelir: " + accTL(brut) + "\n";
@@ -253,7 +253,7 @@ function accVergiOzetMetni() {
 /* ---------------- RENDER: ANA GİRİŞ ---------------- */
 
 /* =========================================================
-   NUR DİŞ — MALİ MÜŞAVİR MOTORU v3
+   DİŞ HEKİMİ RAMAZAN DAĞ — MALİ MÜŞAVİR MOTORU v3
    Beyanname takvimi, KDV/Geçici/Yıllık vergi, amortisman,
    cari hesap (alacak takibi) ve merkezi uyarı motoru.
    2026 resmî parametreleri.
@@ -1139,7 +1139,7 @@ function renderAccCari() {
 }
 
 /* =========================================================
-   NUR DİŞ — TAM MALİ MÜŞAVİR PAKETİ v4
+   DİŞ HEKİMİ RAMAZAN DAĞ — TAM MALİ MÜŞAVİR PAKETİ v4
    Bordro · e-Fatura (UBL-TR) · Banka Mutabakatı
    Yevmiye Defteri · Mizan · Gelir Tablosu · Bilanço
    Yıllık Mali Rapor · Tahsilat Makbuzu
@@ -1204,7 +1204,7 @@ function accBordroHTML(b) {
   return `<div style="border:1px solid #ccc;border-radius:6px;padding:16px;margin-bottom:14px;page-break-inside:avoid;">
     <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0B6E86;padding-bottom:8px;margin-bottom:10px;">
       <div>
-        <div style="font-size:15px;font-weight:800;color:#0B6E86;">NUR DİŞ &amp; DENTAL KLİNİK</div>
+        <div style="font-size:15px;font-weight:800;color:#0B6E86;">DİŞ HEKİMİ RAMAZAN DAĞ</div>
         <div style="font-size:10px;color:#666;">ÜCRET BORDROSU / MAAŞ PUSULASI</div>
       </div>
       <div style="text-align:right;font-size:11px;">

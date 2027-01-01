@@ -1,10 +1,10 @@
 /* =========================================================
-   NUR DİŞ — RANDEVU — 24 saat, misafir randevu, yönetim
+   DİŞ HEKİMİ RAMAZAN DAĞ — RANDEVU — 24 saat, misafir randevu, yönetim
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 
 /* =========================================================
-   NUR DİŞ — RANDEVU YÖNETİM SİSTEMİ v9
+   DİŞ HEKİMİ RAMAZAN DAĞ — RANDEVU YÖNETİM SİSTEMİ v9
    • Misafir randevu (giriş gerekmez)
    • Randevu sonrası WhatsApp konum mesajı
    • Yönetici paneli: düzenle, sil, ara, mesaj at, konum gönder
@@ -95,7 +95,7 @@ Randevunuz oluşturuldu ✓
 
 📅 Tarih: {tarih}
 🕐 Saat: {saat}
-🏥 Nur Diş & Dental Klinik
+🏥 Diş Hekimi Ramazan Dağ
 
 📍 Konumumuz: {konum}
 
@@ -109,10 +109,10 @@ Yarın saat {saat} randevunuzu hatırlatmak isteriz.
 📅 {tarih}
 📍 {konum}
 
-Nur Diş & Dental Klinik`,
+Diş Hekimi Ramazan Dağ`,
 
   konum:
-`Nur Diş & Dental Klinik konumumuz 📍
+`Diş Hekimi Ramazan Dağ konumumuz 📍
 
 {adres}
 
@@ -127,7 +127,7 @@ Randevu için bize yazabilirsiniz.`,
 
 Yeni randevu için bize yazabilirsiniz.
 
-Nur Diş & Dental Klinik`,
+Diş Hekimi Ramazan Dağ`,
 
   tesekkur:
 `Sayın {ad}
@@ -136,7 +136,7 @@ Bugün kliniğimizi tercih ettiğiniz için teşekkür ederiz 🤍
 
 Kontrol randevunuzu planlamak için bize yazabilirsiniz.
 
-Nur Diş & Dental Klinik`
+Diş Hekimi Ramazan Dağ`
 };
 
 function randevuMesaj(tip, r) {
@@ -303,16 +303,15 @@ function renderBookingV2() {
   return `
     <div class="topbar rvx-hero">
       <div class="topbar-inner">
-        <img src="icon-192.png" class="logo-badge-img" alt="Nur Diş logo" />
+        <img src="icon-192.png" class="logo-badge-img" alt="Diş Hekimi Ramazan Dağ logo" />
         <div class="rvx-hero-metin">
-          <p class="eyebrow">Nur Diş &amp; Dental Klinik</p>
+          <p class="eyebrow">Diş Hekimi Ramazan Dağ</p>
           <h1 class="title">Randevu Al</h1>
           <p class="subtitle">Giriş yapmadan, 1 dakikada.</p>
         </div>
         <span class="rvx-hero-gorsel" aria-hidden="true"><img src="assets/randevu/takvim-3d.webp" alt="" width="76" height="76" /></span>
       </div>
       <div class="rvx-rozetler">
-        <span class="rvx-rozet"><i aria-hidden="true"></i><span>Muayene ücretsiz</span></span>
         <span class="rvx-rozet"><i aria-hidden="true"></i><span>Aynı gün acil muayene</span></span>
         ${misafir ? '<span class="rvx-rozet"><i aria-hidden="true"></i><span>Hesap gerekmez</span></span>' : ""}
       </div>
@@ -331,7 +330,6 @@ function renderBookingV2() {
       <div class="rvx-hizmet">
         <img src="vitrin/dis-3d.webp" alt="" width="40" height="52" />
         <span class="rvx-hizmet-metin"><span class="rvx-hizmet-ad">Diş muayenesi</span><span class="rvx-hizmet-alt">Ağız içi kontrol ve size özel tedavi planı</span></span>
-        <span class="rvx-ucretsiz">Ücretsiz</span>
       </div>
 
       ${(typeof aileSeciciHTML === "function") ? aileSeciciHTML() : ""}
@@ -384,7 +382,7 @@ function renderBookingV2() {
       </div>
 
       <section class="rvx-klinik">
-        <img class="rvx-klinik-foto" src="foto/klinik-ekip.webp" alt="Nur Diş klinik ekibi tedavi sırasında" loading="lazy" />
+        <img class="rvx-klinik-foto" src="foto/klinik-ekip.webp" alt="Diş Hekimi Ramazan Dağ klinik ekibi tedavi sırasında" loading="lazy" />
         <div class="rvx-klinik-metin">
           <p class="rvx-klinik-bas">Kliniğimiz</p>
           <p class="rvx-klinik-adres">${escapeHtml(konumKisa())}</p>

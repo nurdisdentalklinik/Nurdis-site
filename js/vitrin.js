@@ -1,8 +1,8 @@
 /* =====================================================================
-   NUR DİŞ — ANA SAYFA VİTRİNİ (v137)
+   DİŞ HEKİMİ RAMAZAN DAĞ — ANA SAYFA VİTRİNİ (v137)
    =====================================================================
    KULLANICI İSTEĞİ: "Burayı biraz daha ilgi çekici yapabilir misin?"
-   (Ana sayfadaki rakam bandı ve "Neden Nur Diş?" bölümü.)
+   (Ana sayfadaki rakam bandı ve "Neden Diş Hekimi Ramazan Dağ?" bölümü.)
 
    NE DEĞİŞTİ
    • Emoji simgeler (🧴 🕐 👨‍⚕️ ⚡ 🛡️ 📷 ⭐) kaldırıldı. Yerlerine gerçekçi
@@ -155,14 +155,14 @@
       <img class="vt-band-dis" src="${gorsel("dis")}" alt="" width="88" height="157" loading="lazy" decoding="async" />
       <div class="vt-band-ust">
         <p class="vt-band-konum">Kızıltepe · Mardin</p>
-        <h2 id="vt-band-baslik" class="vt-band-baslik">Rakamlarla Nur Diş</h2>
+        <h2 id="vt-band-baslik" class="vt-band-baslik">Rakamlarla Diş Hekimi Ramazan Dağ</h2>
         <p class="vt-band-alt">Kliniğimizi birkaç rakamla tanıyın.</p>
       </div>
       <div class="vt-kutular">${kutular}</div>
     </section>`;
   }
 
-  /* ---------------- 2) NEDEN NUR DİŞ? ---------------- */
+  /* ---------------- 2) NEDEN DİŞ HEKİMİ RAMAZAN DAĞ? ---------------- */
 
   var TELEFON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
 
@@ -174,7 +174,7 @@
 
     return `
     <section class="card vt-neden mb5${hazirMi("neden") ? " vt-hazir" : ""}" data-vt-izle="neden" aria-labelledby="vt-neden-baslik">
-      <h2 id="vt-neden-baslik" class="vt-neden-baslik">Neden Nur Diş?</h2>
+      <h2 id="vt-neden-baslik" class="vt-neden-baslik">Neden Diş Hekimi Ramazan Dağ?</h2>
 
       <div class="vt-kartlar">
         <article class="vt-kart" style="--s:0">
@@ -215,7 +215,7 @@
       <!-- GERÇEK KLİNİK FOTOĞRAFLARI (kullanıcının kendi çekimleri) -->
       <div class="vt-fotolar">
         <figure style="--s:4">
-          <img src="${gorsel("ekip")}" alt="Nur Diş klinik ekibi tedavi sırasında" loading="lazy" decoding="async" />
+          <img src="${gorsel("ekip")}" alt="Diş Hekimi Ramazan Dağ klinik ekibi tedavi sırasında" loading="lazy" decoding="async" />
           <figcaption>Tedavi odamız</figcaption>
         </figure>
         <figure style="--s:5">
@@ -277,7 +277,7 @@
 .vt-js .vt-band:not(.vt-hazir):not(.vt-acik) .vt-kutu{opacity:0;transform:translateY(12px);}
 .vt-js .vt-band:not(.vt-hazir):not(.vt-acik) .vt-olcer i::after{transform:scaleX(0);}
 
-/* Neden Nur Diş? */
+/* Neden Diş Hekimi Ramazan Dağ? */
 .card.vt-neden{padding:18px 14px 14px;}
 .vt-neden-baslik{margin:0 0 12px;font-family:'Manrope',sans-serif;font-size:19px;font-weight:800;color:var(--ink,#173c30);}
 .vt-kartlar{display:grid;grid-template-columns:1fr 1fr;gap:10px;}

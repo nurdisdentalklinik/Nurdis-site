@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — MALİ DETAY — e-fatura, mutabakat, mizan, tablolar, yıllık rapor
+   DİŞ HEKİMİ RAMAZAN DAĞ — MALİ DETAY — e-fatura, mutabakat, mizan, tablolar, yıllık rapor
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 
@@ -162,7 +162,7 @@ function accUblTR(fatura) {
         <cbc:ID schemeID="VKN">${saticiVkn || "0000000000"}</cbc:ID>
       </cac:PartyIdentification>
       <cac:PartyName>
-        <cbc:Name>${escapeHtml((state.firmaBilgi && state.firmaBilgi.unvan) || "NUR DIS & DENTAL KLINIK")}</cbc:Name>
+        <cbc:Name>${escapeHtml((state.firmaBilgi && state.firmaBilgi.unvan) || "DİŞ HEKİMİ RAMAZAN DAĞ")}</cbc:Name>
       </cac:PartyName>
       <cac:PostalAddress>
         <cbc:StreetName>${escapeHtml(typeof KLINIK_SOKAK !== "undefined" ? KLINIK_SOKAK : "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G")}</cbc:StreetName>
@@ -283,7 +283,7 @@ function renderAccEFatura() {
       <p style="font-size:12px;font-weight:700;color:#283593;margin:0 0 4px;">🏢 Firma Bilgileri (faturada kullanılır)</p>
       <p style="font-size:9.5px;color:#3949AB;margin:0 0 8px;">🔒 Vergi levhasından otomatik dolduruldu — değiştirmek için aşağıdaki <b>Vergi Künyesi → Düzenle</b>.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <input class="input" id="fb-unvan" placeholder="Ünvan" value="${escapeAttr(fb.unvan || "NUR DİŞ & DENTAL KLİNİK")}" style="font-size:11px;padding:6px;" />
+        <input class="input" id="fb-unvan" placeholder="Ünvan" value="${escapeAttr(fb.unvan || "DİŞ HEKİMİ RAMAZAN DAĞ")}" style="font-size:11px;padding:6px;" />
         <input class="input" id="fb-vergi" placeholder="Vergi Kimlik No" value="${escapeAttr(fb.vergiNo || __vk.vkn || "")}" style="font-size:11px;padding:6px;" />
         <input class="input" id="fb-vergiDaire" placeholder="Vergi Dairesi" value="${escapeAttr(fb.vergiDaire || __vk.vergiDairesi || "")}" style="font-size:11px;padding:6px;" />
         <input class="input" id="fb-telefon" placeholder="Telefon" value="${escapeAttr(fb.telefon || "0505 105 03 02")}" style="font-size:11px;padding:6px;" />
@@ -870,7 +870,7 @@ function accYillikRaporHTML(yil) {
   const kdvToplamIndirilecek = kdvSeri.reduce((s, x) => s + x.indirilecek, 0);
 
   return `
-    <h2 style="margin:0 0 4px;font-size:20px;color:#0B6E86;">NUR DİŞ &amp; DENTAL KLİNİK</h2>
+    <h2 style="margin:0 0 4px;font-size:20px;color:#0B6E86;">DİŞ HEKİMİ RAMAZAN DAĞ</h2>
     <div style="font-size:12px;color:#666;margin-bottom:4px;">${yil} YILI MALİ FAALİYET RAPORU</div>
     <div style="font-size:10px;color:#999;margin-bottom:18px;">Düzenleme tarihi: ${accTarihUzun()}</div>
 
@@ -929,7 +929,7 @@ function accYillikRaporHTML(yil) {
     </table>
 
     <div style="margin-top:24px;padding-top:10px;border-top:1px solid #ccc;font-size:9px;color:#888;line-height:1.6;">
-      Bu rapor Nur Diş &amp; Dental Klinik muhasebe programı tarafından ${accTarihUzun()} tarihinde otomatik oluşturulmuştur.
+      Bu rapor Diş Hekimi Ramazan Dağ muhasebe programı tarafından ${accTarihUzun()} tarihinde otomatik oluşturulmuştur.
       Resmî beyanname ve bildirimlerde GİB ve SGK sistemlerindeki kayıtlar esas alınır.
       Hesaplamalar 2026 vergi mevzuatı parametreleriyle yapılmıştır.
     </div>
@@ -1668,7 +1668,7 @@ function accPrint(title, bodyHtml) {
     th{background:#f5f5f5;} .r{text-align:right;}
     pre{background:#f7f7f7;padding:12px;border-radius:6px;font-size:12px;white-space:pre-wrap;}
     @media print{.noprint{display:none;}}</style></head><body>
-    <h2>NUR DİŞ & DENTAL KLİNİK</h2>
+    <h2>DİŞ HEKİMİ RAMAZAN DAĞ</h2>
     <div class="sub">${escapeHtml(title)} · ${new Date().toLocaleString("tr-TR")}</div>
     ${bodyHtml}
     <p class="noprint" style="margin-top:24px;"><button data-action="yazdir" style="padding:10px 20px;font-size:14px;">🖨️ Yazdır</button></p>
@@ -2307,7 +2307,7 @@ function accAction(action, el) {
     const mesaj = "Merhaba " + (x.musteri || "") + ", " +
       (x.tip === "degisim" ? "değişim" : "iade") + " talebiniz hakkında: " + d.ad +
       (x.yoneticiNot ? "\n\n" + x.yoneticiNot : "") +
-      "\n\nNur Diş & Dental Klinik";
+      "\n\nDiş Hekimi Ramazan Dağ";
     if (typeof guvenliWhatsApp === "function") guvenliWhatsApp(x.telefon, mesaj, "İade — " + (x.musteri || ""));
     else if (typeof waLink === "function") window.open(waLink(x.telefon, mesaj), "_blank");
     return true;
@@ -2365,7 +2365,7 @@ function accAction(action, el) {
     const o = (state.orders || []).find(x => x.id === el.dataset.id);
     if (!o) return true;
     const metin =
-      "NUR DİŞ & DENTAL KLİNİK\n" +
+      "DİŞ HEKİMİ RAMAZAN DAĞ\n" +
       "Kızıltepe / Mardin · 0505 105 03 02\n" +
       "--------------------------------\n" +
       "ALICI: " + (o.name || "") + "\n" +
@@ -2553,7 +2553,7 @@ function accAction(action, el) {
   if (A("hh-kopyala")) {
     const ayEsik = accNum((state.hhAyar || {}).ay) || 6;
     const liste = hastaKontrolListesi(ayEsik);
-    const metin = "NUR DİŞ — KONTROL ZAMANI GELEN HASTALAR\n" +
+    const metin = "DİŞ HEKİMİ RAMAZAN DAĞ — KONTROL ZAMANI GELEN HASTALAR\n" +
       "Tarih: " + accTarihTR() + "\n" + "-".repeat(40) + "\n" +
       liste.map((h, i) => (i + 1) + ". " + h.ad + " | " + (h.tel || "tel yok") + " | " + Math.floor(h.ayFark) + " ay | Son: " + (h.sonIslemAdi || "-")).join("\n") +
       "\n" + "-".repeat(40) + "\nToplam: " + liste.length + " hasta";
@@ -2889,7 +2889,7 @@ function accAction(action, el) {
   if (A("firma-save")) {
     const _vk = (typeof vergiKunyeOku === "function") ? vergiKunyeOku() : {};
     state.firmaBilgi = {
-      unvan: document.getElementById("fb-unvan")?.value?.trim() || "NUR DİŞ & DENTAL KLİNİK",
+      unvan: document.getElementById("fb-unvan")?.value?.trim() || "DİŞ HEKİMİ RAMAZAN DAĞ",
       vergiNo: document.getElementById("fb-vergi")?.value?.trim() || _vk.vkn || "",
       vergiDaire: document.getElementById("fb-vergiDaire")?.value?.trim() || _vk.vergiDairesi || "",
       telefon: document.getElementById("fb-telefon")?.value?.trim() || "0505 105 03 02",
@@ -3994,11 +3994,11 @@ function siparisMesaji(o, durumId) {
   const ad = (o.name || "").split(" ")[0] || "Merhaba";
   const no = o.kargoNo ? ("\n\nKargo takip no: " + o.kargoNo) : "";
   const mesajlar = {
-    yeni: "Merhaba " + ad + ", siparişiniz alındı. En kısa sürede hazırlanacak. Nur Diş & Dental Klinik",
-    hazirlaniyor: "Merhaba " + ad + ", siparişiniz hazırlanıyor. Kargoya verildiğinde bilgi vereceğiz. Nur Diş & Dental Klinik",
-    kargoda: "Merhaba " + ad + ", siparişiniz kargoya verildi." + no + "\n\nNur Diş & Dental Klinik",
-    teslim: "Merhaba " + ad + ", siparişiniz teslim edildi. Bizi tercih ettiğiniz için teşekkürler! Nur Diş & Dental Klinik",
-    iptal: "Merhaba " + ad + ", siparişiniz iptal edildi. Bir sorunuz varsa bize yazabilirsiniz. Nur Diş & Dental Klinik"
+    yeni: "Merhaba " + ad + ", siparişiniz alındı. En kısa sürede hazırlanacak. Diş Hekimi Ramazan Dağ",
+    hazirlaniyor: "Merhaba " + ad + ", siparişiniz hazırlanıyor. Kargoya verildiğinde bilgi vereceğiz. Diş Hekimi Ramazan Dağ",
+    kargoda: "Merhaba " + ad + ", siparişiniz kargoya verildi." + no + "\n\nDiş Hekimi Ramazan Dağ",
+    teslim: "Merhaba " + ad + ", siparişiniz teslim edildi. Bizi tercih ettiğiniz için teşekkürler! Diş Hekimi Ramazan Dağ",
+    iptal: "Merhaba " + ad + ", siparişiniz iptal edildi. Bir sorunuz varsa bize yazabilirsiniz. Diş Hekimi Ramazan Dağ"
   };
   return mesajlar[durumId] || mesajlar.yeni;
 }
@@ -4103,7 +4103,7 @@ function randevuIptalBildir(r, tekrar) {
     mesaj = "Sayın " + (r.name || "hastamız") + "\n\n" +
             accTarihTR(r.date) + " " + (r.time || "") +
             " saatindeki randevunuz iptal edilmiştir.\n\n" +
-            "Yeni randevu için bize yazabilirsiniz.\n\nNur Diş & Dental Klinik";
+            "Yeni randevu için bize yazabilirsiniz.\n\nDiş Hekimi Ramazan Dağ";
   }
 
   /* Telefon yok → metni kopyalama sun */

@@ -1,8 +1,8 @@
 {
   "id": "/Nurdis-site/",
-  "name": "Nur Diş & Dental Klinik",
-  "short_name": "Nur Diş",
-  "description": "Nur Diş & Dental Klinik için randevu, hizmetler, mağaza, gülüş tasarımı ve diş sağlığı asistanı uygulaması.",
+  "name": "Diş Hekimi Ramazan Dağ",
+  "short_name": "Dt. Ramazan Dağ",
+  "description": "Diş Hekimi Ramazan Dağ için randevu, hizmetler, mağaza, gülüş tasarımı ve diş sağlığı asistanı uygulaması.",
   "start_url": "/Nurdis-site/index.html",
   "scope": "/Nurdis-site/",
   "display": "standalone",

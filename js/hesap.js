@@ -111,7 +111,7 @@ function renderHesapGiris() {
 
       <div class="card p4 mb3" style="background:linear-gradient(135deg,#0B6E86,#0E8FA8);color:#fff;border:none;text-align:center;">
         <p style="font-size:30px;margin:0 0 4px;">🛍️</p>
-        <p style="font-size:14px;font-weight:800;margin:0 0 3px;">Nur Diş Mağaza</p>
+        <p style="font-size:14px;font-weight:800;margin:0 0 3px;">Diş Hekimi Ramazan Dağ Mağaza</p>
         <p style="font-size:11px;opacity:.9;margin:0;">Siparişleriniz, adresleriniz ve kuponlarınız tek yerde.</p>
       </div>
 

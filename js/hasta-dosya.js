@@ -87,9 +87,9 @@ function hdOdemeMetni(p, olaylar) {
   const t=hdToplam(olaylar);
   const tarih=o=>{const d=o?.sunucuZamani?.toDate?o.sunucuZamani.toDate():new Date(o?.zaman||'');return Number.isNaN(d.getTime())?'Tarih bilinmiyor':d.toLocaleDateString('tr-TR');};
   const odemeler=(olaylar||[]).filter(o=>o.tip==='odeme').sort((a,b)=>String(a.zaman||'').localeCompare(String(b.zaman||'')));
-  return ['*Nur Diş & Dental Klinik*','*Ödeme Bilgisi*','Hasta: '+[p?.ad,p?.soyad].filter(Boolean).join(' ')+(p?.hastaNo?' (No: '+p.hastaNo+')':''),'Tarih: '+new Date().toLocaleDateString('tr-TR'),'',
+  return ['*Diş Hekimi Ramazan Dağ*','*Ödeme Bilgisi*','Hasta: '+[p?.ad,p?.soyad].filter(Boolean).join(' ')+(p?.hastaNo?' (No: '+p.hastaNo+')':''),'Tarih: '+new Date().toLocaleDateString('tr-TR'),'',
     'Tedavi / plan toplamı: '+hdPara(t.tutar),'Ödenen: '+hdPara(t.odeme),'*Kalan: '+hdPara(t.kalan)+'*',
-    ...(odemeler.length?['','Ödemeler:',...odemeler.map(o=>'• '+tarih(o)+' — '+hdPara(o.kurus))]:[]),'','Nur Diş & Dental Klinik · 0505 105 03 02'].join('\n');
+    ...(odemeler.length?['','Ödemeler:',...odemeler.map(o=>'• '+tarih(o)+' — '+hdPara(o.kurus))]:[]),'','Diş Hekimi Ramazan Dağ · 0505 105 03 02'].join('\n');
 }
 function hdCizimGuncelle() {
   if (state.screen !== 'admin-panel' || state.adminTab !== 'patient-files') return;
@@ -224,7 +224,7 @@ function hdOzetHTML(p, olaylar) {
     return [];
   }).join('');
   const odemeler=(olaylar||[]).filter(o=>o.tip==='odeme').map(o=>`<tr><td>${_hdEscape(hdZaman(o))}</td><td>${hdPara(o.kurus)}</td></tr>`).join('');
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Tedavi Özeti</title><style>body{font:14px Arial;margin:30px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:8px;text-align:left}</style></head><body><h2>Nur Diş — Tedavi Özeti</h2><p>Hasta: ${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</p><table><tr><th>Tarih</th><th>İşlem</th><th>Tutar</th></tr>${rows}</table><p>Tedavi / plan toplamı: <b>${hdPara(toplam.tutar)}</b><br>Ödenen: <b>${hdPara(toplam.odeme)}</b><br>Kalan: <b>${hdPara(toplam.kalan)}</b></p><h3>Ödemeler</h3><table><tr><th>Tarih ve saat</th><th>Alınan tutar</th></tr>${odemeler}</table><p>Bu özet yalnızca bu hasta dosyasındaki hareketleri içerir; planlanan işlemlerin tamamlandığı anlamına gelmez. Eski kayıtlar otomatik aktarılmamıştır. Bu belge resmî e-fatura değildir.</p></body></html>`;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Tedavi Özeti</title><style>body{font:14px Arial;margin:30px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:8px;text-align:left}</style></head><body><h2>Diş Hekimi Ramazan Dağ — Tedavi Özeti</h2><p>Hasta: ${_hdEscape(p.ad)} ${_hdEscape(p.soyad)}</p><table><tr><th>Tarih</th><th>İşlem</th><th>Tutar</th></tr>${rows}</table><p>Tedavi / plan toplamı: <b>${hdPara(toplam.tutar)}</b><br>Ödenen: <b>${hdPara(toplam.odeme)}</b><br>Kalan: <b>${hdPara(toplam.kalan)}</b></p><h3>Ödemeler</h3><table><tr><th>Tarih ve saat</th><th>Alınan tutar</th></tr>${odemeler}</table><p>Bu özet yalnızca bu hasta dosyasındaki hareketleri içerir; planlanan işlemlerin tamamlandığı anlamına gelmez. Eski kayıtlar otomatik aktarılmamıştır. Bu belge resmî e-fatura değildir.</p></body></html>`;
 }
 function hdFotoOku(file) {
   return new Promise((resolve,reject)=>{

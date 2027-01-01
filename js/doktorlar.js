@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — DOKTORLAR v19
+   DİŞ HEKİMİ RAMAZAN DAĞ — DOKTORLAR v19
    • Yönetici panelinden doktor ekleme / düzenleme
    • Fotoğraf, diploma/sertifika yükleme
    • Uzmanlık, deneyim, eğitim bilgileri
@@ -210,7 +210,7 @@ function renderDoktorDetay() {
       <div class="topbar-inner">
         <button class="backbtn" data-action="goto" data-screen="doctors" style="position:relative;">←</button>
         <div style="flex:1;">
-          <p class="eyebrow" style="color:rgba(255,255,255,.8);">Nur Diş Kliniği</p>
+          <p class="eyebrow" style="color:rgba(255,255,255,.8);">Diş Hekimi Ramazan Dağ Kliniği</p>
           <h1 class="title" style="font-size:17px;line-height:1.3;">${escapeHtml((d.unvan ? d.unvan + " " : "") + (d.adSoyad || ""))}</h1>
           <p class="subtitle" style="margin:2px 0 0;">${escapeHtml(d.unvanTam || "")}</p>
         </div>

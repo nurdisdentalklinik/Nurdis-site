@@ -1,10 +1,10 @@
 /* =========================================================
-   NUR DİŞ — CRM — hasta karlılık, nakit akış
+   DİŞ HEKİMİ RAMAZAN DAĞ — CRM — hasta karlılık, nakit akış
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 
 /* =========================================================
-   NUR DİŞ — HASTA İLİŞKİLERİ ve PRİM v8
+   DİŞ HEKİMİ RAMAZAN DAĞ — HASTA İLİŞKİLERİ ve PRİM v8
    1) Hasta Hatırlatma (kontrol zamanı, randevu, geri kazanım)
    2) Personel Prim / Bonus Hesabı
 ========================================================= */
@@ -90,7 +90,7 @@ const MESAJ_SABLON = {
   kontrol:
 `İyi günler Sayın {ad}
 
-Nur Diş & Dental Klinik'ten yazıyoruz. Son işleminiz ({islem}) üzerinden {ay} ay geçti.
+Diş Hekimi Ramazan Dağ'ten yazıyoruz. Son işleminiz ({islem}) üzerinden {ay} ay geçti.
 
 Ücretsiz 6 aylık rutin kontrol için sizleri kliniğimize bekliyoruz.
 
@@ -99,7 +99,7 @@ Randevu için bize dönüş sağlayın.`,
   kayip:
 `İyi günler Sayın {ad}
 
-Nur Diş & Dental Klinik'ten yazıyoruz. Sizi {ay} aydır kliniğimizde göremedik.
+Diş Hekimi Ramazan Dağ'ten yazıyoruz. Sizi {ay} aydır kliniğimizde göremedik.
 
 Ağız ve diş sağlığınız için ücretsiz kontrole bekliyoruz.
 
@@ -110,7 +110,7 @@ Randevu için bize dönüş sağlayın.`,
 
 {gun} saat {saat} randevunuzu hatırlatmak isteriz.
 
-Nur Diş & Dental Klinik
+Diş Hekimi Ramazan Dağ
 Randevu için bize dönüş sağlayın.`
 };
 

@@ -131,7 +131,7 @@ async function handlePush(request, env, origin) {
 
   let govde = {};
   try { govde = await request.json(); } catch (e) {}
-  const baslik = String(govde.baslik || "Nur Diş").slice(0, 120);
+  const baslik = String(govde.baslik || "Diş Hekimi Ramazan Dağ").slice(0, 120);
   const metin = String(govde.govde || "").slice(0, 300);
   const tur = String(govde.tur || "genel").slice(0, 30);
 

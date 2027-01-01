@@ -1,5 +1,5 @@
 /* =====================================================================
-   NUR DİŞ & DENTAL KLİNİK — Hekim İş Akışı Ek Özellikleri v1
+   DİŞ HEKİMİ RAMAZAN DAĞ — Hekim İş Akışı Ek Özellikleri v1
    Dosya konumu: js/hekim-ozellikleri-v1.js
 
    Eklediği özellikler:
@@ -347,7 +347,7 @@
     }).join("\n");
     var eksik = eksikListesi(hid || hdHastaOku() || yeniPlanHastaMi(""));
     var satir =
-      "*NUR DİŞ & DENTAL KLİNİK*\n*TEDAVİ LİSTESİ / PLAN ÖNERİSİ*\n\n" +
+      "*DİŞ HEKİMİ RAMAZAN DAĞ*\n*TEDAVİ LİSTESİ / PLAN ÖNERİSİ*\n\n" +
       "Sayın *" + adSoyad + "*\nTarih: " + (tarih || new Date().toISOString().slice(0, 10)) + "\n\n" +
       "*Uygulanacak İşlemler:*\n" + (satirlar || "—") + "\n";
     if (eksik.length) satir += "\n*Ağızda bulunmayan (eksik) dişler:*\n" + eksik.slice().sort(function (a, b) { return a - b; }).join(", ") + "\n";
@@ -357,7 +357,7 @@
     }
     satir += "*TOPLAM TUTAR: " + paraFmt(net) + "*\n\n" +
       "Not: Bu liste planlanan tedavileri gösterir; işlemlerin tamamlandığı anlamına gelmez. Kesin tedavi planı hekim muayenesine göre netleşir.\n" +
-      "Nur Diş & Dental Klinik · Kızıltepe / Mardin\nTel: 0505 105 03 02";
+      "Diş Hekimi Ramazan Dağ · Kızıltepe / Mardin\nTel: 0505 105 03 02";
     return { konu: "Tedavi Listesi — " + adSoyad, metin: satir, tel: p.telefon || "" };
   }
 
@@ -403,7 +403,7 @@
         }).join("\n");
         var tTop = tedaviler.reduce(function (a, b) { return a + Number(b.kurus || 0); }, 0);
         var adS = [p.ad, p.soyad].filter(Boolean).join(" ") || "Değerli Hastamız";
-        var m = "*NUR DİŞ & DENTAL KLİNİK*\n*TEDAVİ LİSTESİ*\n\nSayın *" + adS + "*\nTarih: " + new Date().toISOString().slice(0, 10) + "\n\n" + satirT + "\n\n*TOPLAM: " + paraFmt(tTop) + "*\n\nBilgilendirme amaçlı tedavi özetidir.\nKızıltepe / Mardin · 0505 105 03 02";
+        var m = "*DİŞ HEKİMİ RAMAZAN DAĞ*\n*TEDAVİ LİSTESİ*\n\nSayın *" + adS + "*\nTarih: " + new Date().toISOString().slice(0, 10) + "\n\n" + satirT + "\n\n*TOPLAM: " + paraFmt(tTop) + "*\n\nBilgilendirme amaçlı tedavi özetidir.\nKızıltepe / Mardin · 0505 105 03 02";
         return { konu: "Tedavi Listesi — " + adS, metin: m, tel: p.telefon || "" };
       }
       return null;
@@ -426,7 +426,7 @@
       .slice()
       .sort(function (a, b) { return String(b.zaman || "").localeCompare(String(a.zaman || "")); })
       .slice(0, 5);
-    var m = "*NUR DİŞ & DENTAL KLİNİK*\n*ÖDEME VE BAKİYE ÖZETİ*\n\n" +
+    var m = "*DİŞ HEKİMİ RAMAZAN DAĞ*\n*ÖDEME VE BAKİYE ÖZETİ*\n\n" +
       "Sayın *" + adSoyad + "*\nTarih: " + new Date().toLocaleDateString("tr-TR") + "\n\n" +
       "*Toplam Tedavi Tutarı:* " + paraFmt(toplam.tutar) + "\n" +
       "*Ödenen:* " + paraFmt(toplam.odeme) + "\n" +
@@ -729,7 +729,7 @@
           sesCal();
           try {
             if (typeof window.Notification !== "undefined" && window.Notification.permission === "granted") {
-              new window.Notification("Nur Diş — Hasta Aranacak (" + r.time + ")", { body: (r.ad ? r.ad + " — " : "") + (r.note || "Hatırlatıcı zamanı geldi"), tag: "ndh-hat-" + r.id });
+              new window.Notification("Diş Hekimi Ramazan Dağ — Hasta Aranacak (" + r.time + ")", { body: (r.ad ? r.ad + " — " : "") + (r.note || "Hatırlatıcı zamanı geldi"), tag: "ndh-hat-" + r.id });
             }
           } catch (e) {}
         }

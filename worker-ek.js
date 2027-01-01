@@ -206,7 +206,7 @@ async function tekCihazTest(env, token, baslik, metin, testId) {
   try {
     if (!token) return { ok: false, sebep: "Cihaz token'ı yok — önce 'Bu Cihazı Kaydet' yapın." };
     const jeton = await erisimJetonu(env);
-    const r = await fcmGonder(env, jeton, token, baslik || "Nur Diş", metin || "Test", "test", testId ? { testId: testId } : null);
+    const r = await fcmGonder(env, jeton, token, baslik || "Diş Hekimi Ramazan Dağ", metin || "Test", "test", testId ? { testId: testId } : null);
     if (r.durum === "gonderildi") {
       return { ok: true, durum: r.durum, mesajId: r.mesajId,
                not: "FCM mesajı kabul etti (teslim DEĞİL). Tarayıcı loopback dinliyor: push cihaza düşerse testId ile eşleşip \"cihaz ALDI\" sonucu döner." };
@@ -227,7 +227,7 @@ export default {
     try { govde = await request.json(); } catch (e) {}
 
     const islem = govde.islem || "bildir";
-    const baslik = String(govde.baslik || "Nur Diş").slice(0, 120);
+    const baslik = String(govde.baslik || "Diş Hekimi Ramazan Dağ").slice(0, 120);
     const metin = String(govde.metin || "").slice(0, 300);
     const tur = String(govde.tur || "genel").slice(0, 30);
 
@@ -268,7 +268,7 @@ async function epostaGonder(env, konu, html) {
       method: "POST",
       headers: { Authorization: "Bearer " + anahtar, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: "Nur Dis Bildirim <onboarding@resend.dev>",
+        from: "Dis Hekimi Ramazan Dag Bildirim <onboarding@resend.dev>",
         to: [hedef], subject: konu, html: html || konu
       })
     });

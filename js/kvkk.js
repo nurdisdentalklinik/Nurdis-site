@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — KVKK / KİŞİSEL VERİ KORUMA v14
+   DİŞ HEKİMİ RAMAZAN DAĞ — KVKK / KİŞİSEL VERİ KORUMA v14
    6698 sayılı Kişisel Verilerin Korunması Kanunu uyumu
    • Aydınlatma metni
    • Açık rıza onayı
@@ -12,7 +12,7 @@
 function kvkkKlinikBilgi() {
   const fb = state.firmaBilgi || {};
   return {
-    unvan: fb.unvan || "Nur Diş & Dental Klinik",
+    unvan: fb.unvan || "Diş Hekimi Ramazan Dağ",
     adres: (typeof KLINIK_ADRES !== "undefined" ? KLINIK_ADRES : "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin"),
     telefon: fb.telefon || "0505 105 03 02",
     eposta: fb.eposta || "nurdisdentalklinik@gmail.com",

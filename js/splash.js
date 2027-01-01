@@ -1,5 +1,5 @@
 /* =====================================================================
-   NUR DİŞ — AÇILIŞ (SPLASH) EKRANI · v102
+   DİŞ HEKİMİ RAMAZAN DAĞ — AÇILIŞ (SPLASH) EKRANI · v102
    =====================================================================
    KULLANICI İSTEĞİ (24 Temmuz 2026):
      "Uzaydan dünyaya doğru bir hareket olsun, altta 'uzaydan bakış'

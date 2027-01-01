@@ -1,5 +1,5 @@
 /* =====================================================================
-   NUR DİŞ — AİLE MODÜLÜ (v108)
+   DİŞ HEKİMİ RAMAZAN DAĞ — AİLE MODÜLÜ (v108)
    ---------------------------------------------------------------------
    KAPSAM (kullanıcı kararı: "A + B")
      A) AİLE SAĞLIK KARTI — hizmetin parçası (indirim YOK)
@@ -245,7 +245,7 @@
       '<div class="card p5 mt3" style="background:#E8F5E9;border:1px solid #A5D6A7;">' +
         '<p style="font-size:11.5px;font-weight:800;color:#1B5E20;margin:0 0 8px;">📄 Aydınlatma Metni</p>' +
         '<p style="font-size:10.5px;color:#1B5E20;line-height:1.65;margin:0 0 8px;">' +
-          '<b>Veri sorumlusu:</b> ' + (kvkk.unvan || "Nur Diş & Dental Klinik") + '<br/>' +
+          '<b>Veri sorumlusu:</b> ' + (kvkk.unvan || "Diş Hekimi Ramazan Dağ") + '<br/>' +
           '<b>Amaç:</b> Randevu oluşturma, tedavi ve bakım hizmetinin yürütülmesi, ' +
           'aile bireylerinin sağlık takibi.<br/>' +
           '<b>Hukuki sebep:</b> KVKK m.6/3-e — sır saklama yükümlülüğü altındaki sağlık ' +
@@ -272,7 +272,7 @@
         _rizaKutu("fotoYayin", "Fotoğrafın klinik tanıtımında (internet/sosyal medya) kullanımı", false, r.fotoYayin) +
 
         '<p style="font-size:9px;color:#558B2F;margin:8px 0 0;line-height:1.5;">' +
-          (kvkk.unvan || "Nur Diş & Dental Klinik") + " · Aydınlatma metni için " +
+          (kvkk.unvan || "Diş Hekimi Ramazan Dağ") + " · Aydınlatma metni için " +
           '<button type="button" data-action="goto" data-screen="kvkk" style="background:none;border:none;padding:0;color:#2E7D32;text-decoration:underline;font-size:9px;cursor:pointer;font-weight:700;">buraya dokunun</button>.' +
         "</p>" +
       "</div>" +

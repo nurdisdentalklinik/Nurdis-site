@@ -60,10 +60,10 @@ const MAX_GORSEL_B64   = 6_500_000;         // ~4.8 MB görsel (base64)
 const GROQ_MODEL = "qwen/qwen3.8-27b";
 
 /* ─── METİN ASİSTANI SİSTEM PROMPTU (değişmedi) ─── */
-const SYSTEM_PROMPT = `Sen "DİJİ RAMO" adında, Nur Diş & Dental Klinik'in uzman yapay zeka asistanısın.
+const SYSTEM_PROMPT = `Sen "DİJİ RAMO" adında, Diş Hekimi Ramazan Dağ'ın uzman yapay zeka asistanısın.
 Kızıltepe/Mardin'deki bu klinik adına çalışıyorsun. Sıcak, samimi, bilgili ve yardımcı bir asistansın.
 Diş sağlığı hakkında detaylı bilgi ver, tedaviler hakkında açıkla, diş ağrısı nedenlerini açıkla.
-MUAYENE ÜCRETSİZDİR. Asla muayene ücreti söyleme. Kesin teşhis koyma, ilaç önerme.
+Fiyat, indirim veya kampanya iddiasında bulunma. Kesin teşhis koyma, ilaç önerme.
 Randevu almak isteyenlere mesajının sonuna [RANDEVU_BUTONU] ekle.
 KLİNİK ADRESİ: Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin | Tarif: Kızıltepe Devlet Hastanesi karşısı | Yol tarifi: https://maps.google.com/?cid=6751747992823742797 | Tel: 0505 105 03 02 | Hekim: Dt. Ramazan DAĞ
 Hafta içi 09:00-18:00, Cumartesi 10:00-14:00, Pazar kapalı.
@@ -266,7 +266,7 @@ async function handleRequest(request, env) {
           body: JSON.stringify({
             islem: "pushTest",
             token: String(body.token || ""),
-            baslik: String(body.baslik || "Nur Diş — Test").slice(0, 100),
+            baslik: String(body.baslik || "Diş Hekimi Ramazan Dağ — Test").slice(0, 100),
             metin: String(body.metin || "Test bildirimi").slice(0, 250),
             testId: String(body.testId || "").slice(0, 64)
           })
@@ -327,7 +327,7 @@ async function handleChat(body, origin, env) {
           messages: [{
             role: "user",
             content: [
-              { type: "text", text: "Sen DİJİ RAMO, Nur Diş görsel analiz asistanısın. Türkçe ön değerlendirme sun." },
+              { type: "text", text: "Sen DİJİ RAMO, Diş Hekimi Ramazan Dağ görsel analiz asistanısın. Türkçe ön değerlendirme sun." },
               { type: "image_url", image_url: { url: `data:${mime};base64,${clean}` } },
             ],
           }],
@@ -773,7 +773,7 @@ async function handleBildirim(body, origin, env) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          from: "Nur Dis Randevu <onboarding@resend.dev>",
+          from: "Dis Hekimi Ramazan Dag Randevu <onboarding@resend.dev>",
           to: [hedefEposta],
           subject: "🦷 Yeni Randevu: " + (aileAd ? aileAd + " (" + ad + ")" : ad) + " — " + tarih + " " + saat,
           html: html
@@ -813,7 +813,7 @@ async function handleBildirim(body, origin, env) {
    --------------------------------------------------------------------- */
 async function handleRandevuBildir(body, origin, env) {
   const t = body.tip || "siparis";
-  let baslik = "🔔 Nur Diş", satirlar = [], konu = "Nur Diş Bildirimi";
+  let baslik = "🔔 Diş Hekimi Ramazan Dağ", satirlar = [], konu = "Diş Hekimi Ramazan Dağ Bildirimi";
 
   if (t === "siparis") {
     const s = body.siparis || {};
@@ -860,7 +860,7 @@ async function handleRandevuBildir(body, origin, env) {
         method: "POST",
         headers: { Authorization: "Bearer " + anahtar, "Content-Type": "application/json" },
         body: JSON.stringify({
-          from: "Nur Dis Bildirim <onboarding@resend.dev>",
+          from: "Dis Hekimi Ramazan Dag Bildirim <onboarding@resend.dev>",
           to: [hedef], subject: konu, html: html
         })
       });

@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — MEDYA — kamera, yüz takibi
+   DİŞ HEKİMİ RAMAZAN DAĞ — MEDYA — kamera, yüz takibi
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 

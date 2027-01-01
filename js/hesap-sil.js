@@ -43,7 +43,7 @@ function renderHesapSil() {
         <div class="card p4 mb3" style="background:#FFF3E0;border-color:#FFCC80;">
           <p style="font-size:12px;font-weight:800;color:#E65100;margin:0 0 5px;">🗑️ Hesap ve Veri Silme</p>
           <p class="desc" style="margin:0;font-size:11.5px;color:#EF6C00;line-height:1.55;">
-            Nur Diş uygulamasındaki hesabınızı ve kişisel verilerinizi silmek için
+            Diş Hekimi Ramazan Dağ uygulamasındaki hesabınızı ve kişisel verilerinizi silmek için
             önce giriş yapmanız gerekir.
           </p>
         </div>

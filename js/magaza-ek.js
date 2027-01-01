@@ -117,7 +117,7 @@ function kargoEtiketiHTML(siparis) {
 
 <div class="etiket">
   <div class="ust">
-    <h1>NUR DİŞ &amp; DENTAL KLİNİK</h1>
+    <h1>DİŞ HEKİMİ RAMAZAN DAĞ</h1>
     <p>${(typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin")} · 0505 105 03 02</p>
   </div>
 
@@ -151,7 +151,7 @@ function kargoEtiketiHTML(siparis) {
 
   <div class="alt">
     Sipariş #${String(siparis.id).slice(-6)} · ${siparisTarih(siparis)}<br>
-    <span style="font-size:7pt;">Bu etiket Nur Diş Mağaza tarafından otomatik oluşturulmuştur.</span>
+    <span style="font-size:7pt;">Bu etiket Diş Hekimi Ramazan Dağ Mağaza tarafından otomatik oluşturulmuştur.</span>
   </div>
 </div>
 </body></html>`;

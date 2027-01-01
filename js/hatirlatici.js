@@ -1,5 +1,5 @@
 /* =====================================================================
-   NUR DİŞ — HATIRLATICI (v140)
+   DİŞ HEKİMİ RAMAZAN DAĞ — HATIRLATICI (v140)
    =====================================================================
    KULLANICI İSTEĞİ: "Giriş ekranına küçük bir hatırlatıcı ekleyelim.
    Hasta bu saatte aranmak istediğinde günü saati belirleyip notu yazalım,
@@ -254,7 +254,7 @@
       (h.telefon ? '<p class="hr-uyari-tel">' + esc(h.telefon) + "</p>" : "") +
       '<p id="hr-uyari-not" class="hr-uyari-not">' + esc(h.not) + "</p>" +
       (tel ? '<div class="hr-iki"><a class="hr-btn hr-btn--ara" href="tel:' + esc(tel) + '">Ara</a>' +
-        '<a class="hr-btn hr-btn--wa" href="' + esc(waAdres(h.telefon, "Merhaba" + (h.hastaAd ? " " + h.hastaAd : "") + ", Nur Diş & Dental Klinik'ten arıyoruz.")) + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "") +
+        '<a class="hr-btn hr-btn--wa" href="' + esc(waAdres(h.telefon, "Merhaba" + (h.hastaAd ? " " + h.hastaAd : "") + ", Diş Hekimi Ramazan Dağ'ten arıyoruz.")) + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "") +
       '<div class="hr-iki"><button type="button" class="hr-btn" data-hr="ertele" data-id="' + esc(h.id) + '">10 dk ertele</button>' +
       '<button type="button" class="hr-btn hr-btn--ana" data-hr="tamam" data-id="' + esc(h.id) + '">Tamamlandı</button></div></div>';
     D.body.appendChild(el);

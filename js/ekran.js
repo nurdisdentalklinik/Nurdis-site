@@ -1,5 +1,5 @@
 /* =========================================================
-   NUR DİŞ — EKRANLAR — escape, render, nav, admin panel
+   DİŞ HEKİMİ RAMAZAN DAĞ — EKRANLAR — escape, render, nav, admin panel
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 

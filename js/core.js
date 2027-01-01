@@ -1,10 +1,10 @@
 /* =========================================================
-   NUR DİŞ — ÇEKİRDEK — veri, state, ana ekranlar, olay yönetimi
+   DİŞ HEKİMİ RAMAZAN DAĞ — ÇEKİRDEK — veri, state, ana ekranlar, olay yönetimi
    app.js'ten bölündü · index.html yükleme sırası önemli
 ========================================================= */
 
 /* =========================================================
-   NUR DİŞ & DENTAL KLİNİK — kapsamlı offline PWA
+   DİŞ HEKİMİ RAMAZAN DAĞ — kapsamlı offline PWA
    Vanilla JS + localStorage. Gerçek çok-kullanıcı senkronu,
    gerçek ödeme, gerçek Google girişi ve gerçek SMS/e-posta
    bildirimleri için bir sunucu (ör. Firebase) gerekir — bu
@@ -268,15 +268,15 @@ function icon(name, size=20) {
 
 const CHATBOT_KB = [
   { keys:["ağrı","acıyor","acı","sızlıyor"], reply:"Diş ağrısı genelde çürük, iltihap ya da kırık dişten kaynaklanır. Ağrı kesici geçici rahatlatabilir ama kaynağı ortadan kaldırmaz — en kısa sürede muayene randevusu almanı öneririm, kliniğimizde aynı gün bakılabiliyoruz.", goto:"booking" },
-  { keys:["sgk","sosyal güvenlik","anlaşmalı mı","devlet"], reply:"Şu an için SGK anlaşmamız bulunmuyor. Ama muayene ücretsiz, tedavi fiyatlarımız da makul seviyede tutuyoruz." },
-  { keys:["fiyat","ücret","ne kadar","kaç para","pahalı","ucuz"], reply:"Muayene tamamen ücretsizdir! Diğer tedavilerin fiyatı ağzının durumuna göre değişir, net rakamı muayeneden sonra hekimimiz söyler. İstersen hemen ücretsiz muayene randevusu oluşturayım mı?", goto:"booking" },
+  { keys:["sgk","sosyal güvenlik","anlaşmalı mı","devlet"], reply:"SGK ile ilgili güncel bilgi için telefonla iletişime geçebilirsiniz." },
+  { keys:["fiyat","ücret","ne kadar","kaç para","pahalı","ucuz"], reply:"Bu konuda güncel bilgi için kliniğe telefonla ulaşabilirsiniz.", goto:"booking" },
   { keys:["implant"], reply:"İmplant, eksik diş kökü yerine yerleştirilen titanyum bir vida ve üzerine yapılan kalıcı diştir. Süreç genelde 3-6 ay sürer ama ara dönemde geçici diş kullanılır, günlük hayatını etkilemez. Dr. Ramazan DAĞ implant konusunda deneyimli, muayeneye gelip planını çıkarabiliriz.", goto:"services", expand:"implant" },
   { keys:["kanal","kanal tedavisi"], reply:"Kanal tedavisi lokal anestezi ile tamamen ağrısız yapılır — çoğu hasta işlem sırasında hiçbir şey hissetmez. Diş içindeki iltihaplı doku temizlenip kanallar doldurulur. Merak etme, korkulacak bir şey yok.", goto:"services", expand:"kanal" },
   { keys:["beyazlatma","sarı diş","sararma"], reply:"Profesyonel diş beyazlatma diş hekimi kontrolünde tamamen güvenlidir, mineye zarar vermez. Tek seansta belirgin fark görülür. Hamilelikte önerilmez, aşırı hassasiyette hekim değerlendirmesi gerekir.", goto:"services", expand:"beyazlatma" },
   { keys:["dolgu"], reply:"Dolgu, çürük temizlendikten sonra diş rengiyle uyumlu kompozit malzeme ile boşluğun doldurulmasıdır. Tek seansta, ağrısız şekilde tamamlanır.", goto:"services", expand:"dolgu" },
   { keys:["çekim","diş çekimi"], reply:"Diş çekimi lokal anestezi altında ağrısız şekilde yapılır. Gömülü ya da yirmilik diş gibi zor vakalarda cerrahi yöntem uygulanabilir.", goto:"services", expand:"cekim" },
   { keys:["köprü","kopru"], reply:"Köprü, eksik dişin iki yanındaki dişler destek alınarak yapılan sabit bir protezdir, çıkarılmaz.", goto:"services", expand:"kopru" },
-  { keys:["randevu","muayene ol","görüşmek istiyorum"], reply:"Hemen Randevu sekmesine yönlendiriyorum, 60 saniyede ücretsiz muayene randevunu oluşturabilirsin.", goto:"booking" },
+  { keys:["randevu","muayene ol","görüşmek istiyorum"], reply:"Randevu sekmesinden tarih ve saat seçebilirsiniz.", goto:"booking" },
   { keys:["çocuk","bebek","çocuğum"], reply:"Çocuklarda ilk diş hekimi ziyareti genelde ilk dişin çıkmasıyla ya da 1 yaş civarında önerilir. Kliniğimizde çocuklara özel, ürkütmeyen bir yaklaşımımız var. Bilgi sekmesinde çocuk diş sağlığı hakkında yazılarımız da var.", goto:"info" },
   { keys:["korku","korkuyorum","panik","kaygı"], reply:"Diş hekimi korkusu çok yaygın, yalnız değilsin. Kliniğimizde adım adım anlatarak, acele etmeden ilerliyoruz. İstersen önce sadece tanışma/muayene için gel, hiçbir işlem baskısı olmadan." },
   { keys:["adres","nerede","konum"], reply:() => "Kliniğimiz " + ((typeof vergiKunyeOku === "function" ? vergiKunyeOku().adres : "Yenikent, 9124 Sk. Beylerbeyi Plaza No: 2 G, 47400 Kızıltepe/Mardin")) + ". Adresimiz sekmesinden QR kodla harita konumuna direkt ulaşabilirsin.", goto:"address" },
@@ -284,10 +284,10 @@ const CHATBOT_KB = [
   { keys:["zirkonyum"], reply:"Zirkonyum kaplama doğal diş görünümüne çok yakın, dayanıklı ve estetik bir çözümdür. Detaylı bilgi için randevu alabilirsin.", goto:"services", expand:"zirkonyum" },
   { keys:["şeffaf plak","plak","invisalign"], reply:"Şeffaf plaklar görünmez şekilde diş düzeltir, günde 20-22 saat takılması gerekir. Tel tedavisine göre daha konforlu bir alternatiftir.", goto:"services", expand:"seffafplak" },
   { keys:["ortodonti","diş teli","tel tedavisi"], reply:"Ortodonti, diş sıralaması ve kapanış bozukluklarını düzeltir; tel ya da şeffaf plak ile uygulanabilir. Hem çocuk hem yetişkinlerde uygulanabilir, yaş sınırı yoktur.", goto:"services", expand:"ortodonti" },
-  { keys:["merhaba","selam","iyi günler","günaydın","hey","selamun"], reply:"Merhaba! Nur Diş & Dental Klinik DİJİ RAMO'yum. Diş ağrısı, tedaviler, randevu ya da merak ettiğin herhangi bir konuda sorabilirsin." },
+  { keys:["merhaba","selam","iyi günler","günaydın","hey","selamun"], reply:"Merhaba! Diş Hekimi Ramazan Dağ DİJİ RAMO'yum. Diş ağrısı, tedaviler, randevu ya da merak ettiğin herhangi bir konuda sorabilirsin." },
   { keys:["nasılsın","naber","ne haber","iyi misin"], reply:"Ben bir yazılımım, o yüzden günüm falan yok ama hazır ve nazırım 😊 Sen nasılsın, dişlerinle ilgili bir şey mi merak ediyorsun?" },
   { keys:["iyiyim","ben de iyi","güzel","süper","harika"], reply:"Duymak güzel! Diş sağlığınla ilgili merak ettiğin bir şey varsa ya da randevu almak istersen buradayım." },
-  { keys:["adın ne","ismin ne","adin"], reply:"Ben DİJİ RAMO, Nur Diş & Dental Klinik'in yapay zeka asistanıyım 😊 Bana diş sağlığın hakkında her şeyi sorabilirsin." },
+  { keys:["adın ne","ismin ne","adin"], reply:"Ben DİJİ RAMO, Diş Hekimi Ramazan Dağ'ın yapay zeka asistanıyım 😊 Bana diş sağlığın hakkında her şeyi sorabilirsin." },
   { keys:["kaç yaşındasın","yaşın kaç"], reply:"Ben DİJİ RAMO, bir yapay zeka asistanıyım, yaşım yok 😄 Ama sana yardımcı olmak için buradayım." },
   { keys:["görüşürüz","hoşça kal","bay bay","kapat"], reply:"Görüşmek üzere! İhtiyacın olursa yine buradayım. İyi günler 👋" },
   { keys:["evet"], reply:"Harika, o zaman seni Randevu sekmesine yönlendiriyorum.", goto:"booking" },
@@ -314,15 +314,15 @@ const CHATBOT_KB = [
   { keys:["doktor","hekim","ramazan dağ","kim bakıyor"], reply:"Kliniğimizin sorumlu hekimi Dt. Ramazan DAĞ, Çukurova Üniversitesi mezunu ve 5 yıllık klinik deneyime sahip. Kanal tedavisi, estetik diş hekimliği ve implantoloji alanlarında uzmanlaşmış.", goto:"doctors" },
   { keys:["diyet","beslenme","şekerli"], reply:"Asitli ve şekerli yiyecek/içecekler diş minesini aşındırır. Ana öğünlerle sınırlı tüketim, sonrasında su ile ağzı çalkalamak dişlerini korur." },
   { keys:["röntgen","radyasyon","zararlı mı"], reply:"Dijital diş röntgenleri çok düşük dozda radyasyon içerir, günlük hayattaki doğal radyasyona kıyasla oldukça güvenlidir. Gerekli olmadıkça sık çekilmez." },
-  { keys:["ikinci görüş","başka doktor","emin değilim"], reply:"Elbette, kararını rahat verebilmen için ikinci bir görüş almak tamamen normal. Muayenemiz zaten ücretsiz, önce bir gel görüşelim." },
+  { keys:["ikinci görüş","başka doktor","emin değilim"], reply:"İkinci bir hekim görüşü almak mümkündür." },
   { keys:["diş çekimi sonrası","çekim sonrası ne yapmalı"], reply:"Çekim sonrası ilk 24 saat sıcak/sert yiyecekten kaçın, çekim bölgesine dilinle/fırçayla dokunma, hafif tuzlu suyla nazikçe çalkala ve doktorun verdiği ilaçları düzenli kullan." },
   { keys:["implant sonrası","implant bakım"], reply:"İmplant sonrası ilk günlerde yumuşak gıdalarla beslenmen, sigaradan uzak durman ve düzenli ağız bakımı yapman iyileşmeyi hızlandırır. Kontrol randevularını aksatmaman önemli." },
   { keys:["sarımsı diş eti","diş eti çekilmesi"], reply:"Diş eti çekilmesi sert fırçalama, diş taşı ya da diş gıcırdatmadan kaynaklanabilir. İlerlemesini durdurmak için erken muayene önemli." },
   { keys:["ne zaman gelmeliyim","6 ayda bir","kontrole ne zaman"], reply:"Sorun olmasa bile 6 ayda bir rutin kontrol öneriyoruz — birçok problem erken evrede hiç belirti vermez." },
   { keys:["ürün","macun","fırça satıyor musunuz"], reply:"Evet, Mağaza sekmesinden çocuk ve yetişkin diş fırçası, macun, gargara, diş ipi ve beyazlatma kiti gibi ürünleri inceleyip sipariş verebilirsin.", goto:"store" },
-  { keys:["diş tasarımı","gülüş tasarımı"], reply:"Gülüş tasarımı hakkında detaylı bilgi için kliniğimizi ziyaret edebilirsin. Muayene ücretsizdir!", goto:"services" },
+  { keys:["diş tasarımı","gülüş tasarımı"], reply:"Diş sağlığınız hakkında hekimden bilgi alabilirsiniz.", goto:"services" },
   { keys:["yorum","değerlendirme"], reply:"Yorumlar sekmesinde diğer hastalarımızın deneyimlerini okuyabilir, Google ile giriş yapıp kendi yorumunu da bırakabilirsin.", goto:"reviews" },
-  { keys:["kim", "sen kimsin", "asistan mısın"], reply:"Ben DİJİ RAMO, Nur Diş & Dental Klinik'in yapay zeka asistanıyım — diş sağlığı sorularını yanıtlar, kliniğimiz hakkında bilgi veririm ve istersen randevunu da hemen oluşturabilirim." },
+  { keys:["kim", "sen kimsin", "asistan mısın"], reply:"Ben DİJİ RAMO, Diş Hekimi Ramazan Dağ'ın yapay zeka asistanıyım — diş sağlığı sorularını yanıtlar, kliniğimiz hakkında bilgi veririm ve istersen randevunu da hemen oluşturabilirim." },
   { keys:["dental turizm","yurt dışı","yabancı hasta"], reply:"Yurt dışından gelen hastalarımız da oluyor. Tedavi planını ve süreci muayeneden sonra netleştirip sana özel bir program çıkarabiliriz." },
   { keys:["engelli","özel gereksinim"], reply:"Engelli bireyler ve özel gereksinimli hastalarımız için sabırlı ve esnek bir yaklaşımımız var, ihtiyacına göre randevu süresini ayarlayabiliriz." },
   { keys:["protez bakım","takma diş bakımı"], reply:"Protezler her gün fırçalanmalı, gece ağızda unutulmadan çıkarılıp temiz suda bekletilmeli. Uyumsuzluk hissedilirse kontrol ettirilmesi önerilir." },
@@ -461,7 +461,7 @@ let state = {
   cart: {}, // productId -> qty
   checkoutForm: { name:"", phone:"", address:"" },
   checkoutStatus: "idle",
-  chatLog: [{ from:"bot", text:"Merhaba! Ben DİJİ RAMO 😊 Nur Diş & Dental Klinik'in yapay zeka asistanıyım. Diş ağrısı, fiyatlar, randevu ya da aklına takılan her şeyi sorabilirsin." }],
+  chatLog: [{ from:"bot", text:"Merhaba! Ben DİJİ RAMO 😊 Diş Hekimi Ramazan Dağ'ın yapay zeka asistanıyım. Diş ağrısı, fiyatlar, randevu ya da aklına takılan her şeyi sorabilirsin." }],
   chatInput: "",
   /* smile state kaldırıldı - Dişini Tasarla yeni kod bekleniyor */
   settings: { muted: false, lang: "tr" },
@@ -611,9 +611,9 @@ function topbar(title, subtitle, opts) {
     <div class="topbar">
       <div class="topbar-inner">
         ${backBtn}
-        <img src="icon-192.png" class="logo-badge-img" alt="Nur Diş logo" />
+        <img src="icon-192.png" class="logo-badge-img" alt="Diş Hekimi Ramazan Dağ logo" />
         <div>
-          <p class="eyebrow">Nur Diş &amp; Dental Klinik</p>
+          <p class="eyebrow">Diş Hekimi Ramazan Dağ</p>
           <h1 class="title">${title}</h1>
           ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ""}
         </div>
@@ -662,8 +662,8 @@ function renderHome() {
     <div class="topbar" style="background:none;padding:0;">
       <div class="hero" style="background-image:linear-gradient(160deg, rgba(10,92,82,.88), rgba(46,143,192,.82)), url('clinic-hero.webp');">
         <div class="hero-inner">
-          <img src="icon-192.png" class="logo-badge-img" alt="Nur Diş logo" />
-          <p class="eyebrow">Nur Diş &amp; Dental Klinik</p>
+          <img src="icon-192.png" class="logo-badge-img" alt="Diş Hekimi Ramazan Dağ logo" />
+          <p class="eyebrow">Diş Hekimi Ramazan Dağ</p>
           <h1 class="title" style="font-size:26px;">Gülümsemenin adresi</h1>
 
           <!-- KONUM — ilk ekranda görünür -->
@@ -749,7 +749,7 @@ function renderHome() {
         </div>
       </div>
 
-      <!-- v141: rakam bandı + "Neden Nur Diş?" → js/vitrin.js (3D simgeler, sayaç,
+      <!-- v141: rakam bandı + "Neden Diş Hekimi Ramazan Dağ?" → js/vitrin.js (3D simgeler, sayaç,
            canlı açık/kapalı durumu). vitrin.js yüklenemezse eski band çizilir. -->
       ${(typeof vitrinBandHTML === "function") ? vitrinBandHTML(stats) : `<div class="stats-band mb5">
         ${stats.map(s => `<div class="stat-cell"><p class="stat-num">${s.n}</p><p class="stat-tr">${s.tr}</p><p class="stat-en">${s.en}</p></div>`).join("")}
@@ -1343,7 +1343,7 @@ function renderReviews() {
       </div>
       <p class="desc" style="margin-top:6px;">${escapeHtml(rv.text)}</p>
       ${rv.adminReply ? `<div style="margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:10px;border-left:3px solid var(--tealLight);">
-        <p class="footnote" style="margin:0 0 3px;color:var(--tealLight);font-weight:600;">Nur Diş & Dental Klinik yanıtı</p>
+        <p class="footnote" style="margin:0 0 3px;color:var(--tealLight);font-weight:600;">Diş Hekimi Ramazan Dağ yanıtı</p>
         <p class="desc" style="margin:0;">${escapeHtml(rv.adminReply)}</p>
       </div>` : ""}
     </div>`).join("") : `<p class="footnote">Henüz yorum yok — ilk yorumu sen yapabilirsin!</p>`;
@@ -1608,7 +1608,7 @@ function renderAddress() {
       <!-- GÖMÜLÜ HARİTA — Google Maps embed (API anahtarı gerekmez) -->
       <div class="card p2 mb4" style="padding:0;overflow:hidden;border-radius:14px;">
         <iframe
-          title="Nur Diş & Dental Klinik konumu"
+          title="Diş Hekimi Ramazan Dağ konumu"
           src="${embedSrc}"
           width="100%" height="300" style="border:0;display:block;"
           loading="lazy" referrerpolicy="no-referrer-when-downgrade"

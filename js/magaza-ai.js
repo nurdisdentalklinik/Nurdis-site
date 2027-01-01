@@ -127,12 +127,12 @@ function urunBaglami(p, pid) {
     return `- ${ad} (${puan}/5): ${metin}`;
   }).join("\n") || "(henüz yorum yok)";
 
-  return `Sen Nur Diş & Dental Klinik mağazasının yapay zeka ürün asistanısın.
+  return `Sen Diş Hekimi Ramazan Dağ mağazasının yapay zeka ürün asistanısın.
 Türkçe, kısa (2-4 cümle), samimi ve net cevap ver. Emoji kullan.
 
 ÜRÜN BİLGİLERİ:
 Ad: ${p.ad || ""}
-Marka: ${p.marka || "Nur Diş"}
+Marka: ${p.marka || "Diş Hekimi Ramazan Dağ"}
 Kategori: ${p.kategori || ""}
 Fiyat: ${typeof accTL0 === "function" ? accTL0(urunFiyat(p)) : (p.fiyat || "")}
 Stok: ${accNum(p.stok)} adet

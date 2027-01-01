@@ -1,10 +1,10 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v153";
+const CACHE_VERSION = "v154";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
   // Sayfanın ve yükleyicinin kullandığı sürümlü URL'ler birebir eşleşmeli.
-  "./js/core.js?v=139", "./js/ekran.js?v=153", "./js/i18n.js?v=139", "./js/modul-yukleyici.js?v=153",
+  "./js/core.js?v=154", "./js/ekran.js?v=154", "./js/i18n.js?v=139", "./js/modul-yukleyici.js?v=154",
   "./js/splash.js?v=102", "./js/onbellek-kirici.js?v=73",
   "./urunler/c1.webp", "./urunler/c2.webp", "./urunler/y1.webp", "./urunler/y2.webp", "./urunler/y3.webp",
   "./urunler/y4.webp", "./urunler/y5.webp", "./urunler/y6.webp", "./urunler/y7.webp", "./urunler/y8.webp", "./icon-192.png", "./icon-512.png",
@@ -127,7 +127,7 @@ self.addEventListener("push", (event) => {
 
   /* FCM "notification" biçimi gönderirse başlık/gövde farklı yerde olur */
   const bildirim = veri.notification || {};
-  const baslik = veri.title || bildirim.title || "Nur Diş";
+  const baslik = veri.title || bildirim.title || "Diş Hekimi Ramazan Dağ";
   const govde = veri.body || bildirim.body || "";
   const tur = (veri.data && veri.data.tur) || veri.tur || "genel";
 
@@ -206,7 +206,7 @@ self.addEventListener("message", (event) => {
     try {
       if (typeof Notification === "undefined") throw new Error("Notification API yok");
       if (Notification.permission !== "granted") throw new Error("izin=" + Notification.permission);
-      await self.registration.showNotification(d.baslik || "Nur Diş — Yerel Test", {
+      await self.registration.showNotification(d.baslik || "Diş Hekimi Ramazan Dağ — Yerel Test", {
         body: d.govde || "Bu bildirimi görüyorsan telefon bildirim gösterebiliyor.",
         icon: "./icon-192.png",
         badge: "./icon-192.png",
