@@ -1184,6 +1184,7 @@ async function hdNumaraliIslem(hastaId, yeniHasta, randevu, randevuId) {
         if(yeniHasta && hasta.exists()) throw Error('Hasta kaydı zaten mevcut.');
         if(!yeniHasta && !hasta.exists()) throw Error('Hasta bulunamadı; listeyi yenileyin.');
         const kayit=yeniHasta || hasta.data();
+        if (!yeniHasta && kayit.arsivli===true) throw Error('Bu dosya arşivde. Önce geri getirin.');
         let no=String(kayit.hastaNo||'');
         const yeniNumara=!/^\d{5}$/.test(no);
         if(yeniNumara) {
@@ -1519,6 +1520,19 @@ window.fb = {
   hdRandevuId: () => doc(collection(db,'appointments')).id,
   hdRandevuOlustur: (hastaId,yeniHasta,randevu,randevuId) => hdNumaraliIslem(hastaId,yeniHasta,randevu,randevuId),
   hdHastaGuncelle: (id,data) => updateDoc(doc(db,"clinic_patients",id), {...data,guncelleme:new Date().toISOString()}),
+  // Yalnız durum alanı değişir; alt koleksiyonlar, randevular ve mali kayıtlar silinmez.
+  hdHastaArsivDurumu: async (id, arsivle) => {
+    const user=auth.currentUser;
+    if(!user || user.email!==ADMIN_EMAIL || typeof id!=='string' || !id || id.includes('/') || typeof arsivle!=='boolean') throw Error('Yönetici oturumu doğrulanamadı.');
+    const ref=doc(db,'clinic_patients',id);
+    return runTransaction(db,async tx=>{
+      const eski=await tx.get(ref);
+      if(!eski.exists()) throw Error('Hasta dosyası bulunamadı.');
+      if((eski.data().arsivli===true)===arsivle) throw Error('Dosya durumu zaten değişmiş; listeyi yenileyin.');
+      const degisim=arsivle?{arsivli:true,arsivZamani:serverTimestamp(),arsivleyenUid:user.uid}:{arsivli:false,arsivdenDonusZamani:serverTimestamp(),arsivdenDondurenUid:user.uid};
+      tx.update(ref,degisim);
+    });
+  },
   hdOlaylariDinle: (id,cb,hata) => onSnapshot(collection(db,"clinic_patients",id,"events"), {includeMetadataChanges:true}, snap=>{const list=[];snap.forEach(d=>list.push({id:d.id,...d.data()}));cb(list,!snap.metadata.fromCache && !snap.metadata.hasPendingWrites);},hata),
   hdOlaylariSunucudanGetir: async id => {
     const snap=await getDocsFromServer(collection(db,"clinic_patients",id,"events"));
