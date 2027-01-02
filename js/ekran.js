@@ -1374,7 +1374,8 @@ document.addEventListener("click", async (e) => {
 
     // Fiyat listesinden fiyatı al
     const defaultPrices = { "Muayene":0,"Dolgu":2000,"Kanal Tedavisi":4000,"İmplant":15000,"Zirkonyum Kaplama":5000,"Diş Beyazlatma":3000,"Ortodonti":25000,"Protez":12000,"Diş Taşı Temizliği":1000,"Diş Çekimi":1500,"Köprü":8000,"Lamine Veneer":6000,"Şeffaf Plak":20000,"Cerrahi Çekim":3000 };
-    const allPrices = { ...defaultPrices, ...(state.treatmentPrices || {}) };
+    const allPrices = Object.fromEntries(Object.entries({ ...defaultPrices, ...(state.treatmentPrices || {}) }).filter(([,fiyat])=>fiyat!==null));
+    if (!Object.prototype.hasOwnProperty.call(allPrices,treatmentName)) { alert("Bu tedavi fiyat listesinden kaldırılmış. Yeni işlem için güncel listeden seçin."); return; }
     const grossAmount = allPrices[treatmentName] || 0;
 
     // Tedavi kaydını Firebase'e ekle
@@ -1523,51 +1524,50 @@ document.addEventListener("click", async (e) => {
     return;
   }
 
-  if (action === "save-treatment-prices") {
-    const inputs = [...document.querySelectorAll("[data-price-name]")];
-    const fiyatlar = {};
-    for (const input of inputs) {
-      const deger = input.value.trim(); const tutar = Number(deger);
-      if (!deger || !Number.isFinite(tutar) || tutar < 0) { alert("Lütfen tüm fiyatlara sıfır veya daha büyük geçerli bir tutar girin."); input.focus(); return; }
-      fiyatlar[input.dataset.priceName] = tutar;
+  // Yalnız fiyat alanına dokunan sunucu transaction'ı; hasta/finans kayıtları yazılmaz.
+  if (action === "save-treatment-prices" || action === "add-price" || action === "delete-price") {
+    const user = window.fb?.getCurrentUser?.();
+    if (!state.fbReady || !state.adminLoggedIn || !user?.isAdmin || !window.fb?.tedaviFiyatlariniDegistir || !navigator.onLine) {
+      alert("Yönetici oturumu ve internet bağlantısı gerekir."); return;
     }
-    state.treatmentPrices = fiyatlar;
-    localStorage.setItem("nurdis_treatment_prices", JSON.stringify(fiyatlar));
-    el.disabled = true;
+    const mevcut=state.treatmentPrices || {}, degisen={};
+    if (action === "save-treatment-prices") {
+      for (const input of document.querySelectorAll("input[data-price-name]")) {
+        const raw=input.value.trim(), value=Number(raw);
+        if(!raw || !Number.isFinite(value) || value<0){alert("Lütfen tüm fiyatlara sıfır veya daha büyük geçerli bir tutar girin.");input.focus();return;}
+        degisen[input.dataset.priceName]=value;
+      }
+    } else {
+      const name=action === "delete-price" ? el.dataset.treatmentName : document.getElementById("new-price-name")?.value?.trim();
+      if(!name || name.length>100 || ["__proto__","prototype","constructor"].includes(name)){alert("Geçerli bir tedavi adı girin (en fazla 100 karakter).");return;}
+      if(action === "delete-price") {
+        if(!confirm(`“${name}” fiyat listesinden kaldırılsın mı? Önceden kaydedilmiş hasta ve ödeme kayıtları değişmez. Kaydedilmemiş diğer fiyat değişiklikleri kaybolabilir.`))return;
+        degisen[name]=null;
+      } else {
+        const raw=document.getElementById("new-price-amount")?.value?.trim() || '', amount=Number(raw);
+        if(!raw || !Number.isFinite(amount) || amount<0){alert("Sıfır veya daha büyük geçerli bir fiyat girin.");return;}
+        degisen[name]=amount;
+      }
+    }
+    const beklenen={};
+    for(const key of Object.keys(degisen)) beklenen[key]=Object.prototype.hasOwnProperty.call(mevcut,key) ? {var:true,deger:mevcut[key]} : {var:false};
+    el.disabled=true;
     try {
-      const u = window.fb && window.fb.getCurrentUser && window.fb.getCurrentUser();
-      if (!state.fbReady || !state.adminLoggedIn || !u || !u.isAdmin) throw new Error("Yönetici bağlantısı gerekli");
-      await saveAccountingToFirebase();
-      alert("Fiyatlar güncellendi. Tedavi kaydı ekranında yeni fiyatlar kullanılacak; eski kayıtların tutarı değişmez.");
-    } catch (err) { alert("Fiyatlar bu cihazda değişti, ancak buluta kaydedilemedi: " + (err.message || "bağlantı hatası")); }
-    finally { el.disabled = false; }
+      const fiyatlar=await window.fb.tedaviFiyatlariniDegistir(degisen,beklenen);
+      state.treatmentPrices=fiyatlar;
+      try{localStorage.setItem("nurdis_treatment_prices",JSON.stringify(fiyatlar));}catch(_){}
+      alert(action === "delete-price" ? "Tedavi fiyat listesinden kaldırıldı. Eski hasta ve ödeme kayıtları korunur." : "Tedavi fiyatları kaydedildi. Eski kayıtların tutarı değişmez.");
+      render();
+    } catch(err) { alert("İşlem kaydedilemedi: "+(err?.message||"Bağlantı hatası")+" Listeyi yenileyip tekrar deneyin."); }
+    finally { el.disabled=false; }
     return;
-  }
-
-  /* ===== FİYAT LİSTESİ YÖNETİMİ ===== */
-  if (action === "add-price") {
-    const name = document.getElementById("new-price-name")?.value?.trim();
-    const amount = parseFloat(document.getElementById("new-price-amount")?.value);
-    if (!name || !Number.isFinite(amount) || amount < 0) { alert("Tedavi adı ve sıfır veya daha büyük fiyat gerekli!"); return; }
-    if (!state.treatmentPrices) state.treatmentPrices = {};
-    state.treatmentPrices[name] = amount;
-    localStorage.setItem("nurdis_treatment_prices", JSON.stringify(state.treatmentPrices));
-    try {
-      const u = window.fb && window.fb.getCurrentUser && window.fb.getCurrentUser();
-      if (!state.fbReady || !state.adminLoggedIn || !u || !u.isAdmin) throw new Error("Yönetici bağlantısı gerekli");
-      await saveAccountingToFirebase();
-      alert("✅ " + name + ": ₺" + amount.toLocaleString('tr-TR'));
-    } catch (err) { alert("Fiyat yalnızca bu cihazda güncellendi; buluta kaydedilemedi: " + (err.message || "bağlantı hatası")); }
-    render();
   }
 
   if (action === "update-price") {
     const name = el.dataset.priceName;
     const amount = parseFloat(el.value);
     if (!name || isNaN(amount)) return;
-    if (!state.treatmentPrices) state.treatmentPrices = {};
-    state.treatmentPrices[name] = amount;
-    localStorage.setItem("nurdis_treatment_prices", JSON.stringify(state.treatmentPrices)); saveAccountingToFirebase();
+    // Değişiklikler yalnızca Fiyatları Güncelle ile güvenli transaction üzerinden kaydedilir.
   }
 
   /* ===== OTOMATİK GİDER YÖNETİMİ ===== */

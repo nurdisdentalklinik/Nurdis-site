@@ -35,7 +35,7 @@ function hdSeciliDosya(id) {
 const _hdEscape = x => escapeHtml(String(x == null ? "" : x));
 const _hdAttr = x => escapeAttr(String(x == null ? "" : x));
 function hdFiyatlar() {
-  return {"Muayene":0,"Dolgu":2000,"Kanal Tedavisi":4000,"İmplant":15000,"Zirkonyum Kaplama":5000,"Diş Beyazlatma":3000,"Ortodonti":25000,"Protez":12000,"Diş Taşı Temizliği":1000,"Diş Çekimi":1500,"Köprü":8000,"Lamine Veneer":6000,"Şeffaf Plak":20000,"Cerrahi Çekim":3000,...(state.treatmentPrices||{})};
+  return Object.fromEntries(Object.entries({"Muayene":0,"Dolgu":2000,"Kanal Tedavisi":4000,"İmplant":15000,"Zirkonyum Kaplama":5000,"Diş Beyazlatma":3000,"Ortodonti":25000,"Protez":12000,"Diş Taşı Temizliği":1000,"Diş Çekimi":1500,"Köprü":8000,"Lamine Veneer":6000,"Şeffaf Plak":20000,"Cerrahi Çekim":3000,...(state.treatmentPrices||{})}).filter(([,fiyat])=>fiyat!==null));
 }
 // Listeden tedavi seçilince fiyat alanı dolar; hekim daha sonra değiştirebilir.
 document.addEventListener('change', e => {

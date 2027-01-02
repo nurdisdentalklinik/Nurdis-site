@@ -136,7 +136,7 @@ function accTumFiyatlar() {
     "Protez": 12000, "Diş Taşı Temizliği": 1000, "Diş Çekimi": 1500,
     "Köprü": 8000, "Lamine Veneer": 6000, "Şeffaf Plak": 20000, "Cerrahi Çekim": 3000
   };
-  return { ...def, ...(state.treatmentPrices || {}) };
+  return Object.fromEntries(Object.entries({ ...def, ...(state.treatmentPrices || {}) }).filter(([,fiyat])=>fiyat!==null));
 }
 
 /* =========================================================

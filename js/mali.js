@@ -3326,7 +3326,7 @@ function renderAdminPanel() {
       "Protez": 12000, "Diş Taşı Temizliği": 1000, "Diş Çekimi": 1500,
       "Köprü": 8000, "Lamine Veneer": 6000, "Şeffaf Plak": 20000, "Cerrahi Çekim": 3000
     };
-    const allPrices = { ...defaultPrices, ...priceList };
+    const allPrices = Object.fromEntries(Object.entries({ ...defaultPrices, ...priceList }).filter(([,fiyat])=>fiyat!==null));
 
     const tedaviDuzenlenen = (state.treatments || []).find(t => t.id === state._treatmentEditId) || null;
     const tedaviSecenekleri = { ...allPrices };
@@ -3368,12 +3368,13 @@ function renderAdminPanel() {
       <div class="card p4 mb3">
         <p style="font-size:14px;font-weight:700;margin:0 0 10px;">💲 Tedavi Fiyat Listesi</p>
         <p style="font-size:11px;color:var(--muted);margin:0 0 10px;">Fiyatları düzenleyip kaydedin. Yeni fiyatlar yalnızca sonraki tedavi kayıtlarında kullanılır.</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px;">
           ${Object.entries(allPrices).map(([name, price]) => `
             <div style="display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--line);">
               <span style="font-size:11px;flex:1;">${escapeHtml(name)}</span>
               <input class="input" min="0" step="0.01" style="width:80px;padding:4px 6px;font-size:11px;text-align:right;" type="number" value="${Number(price)}" data-price-name="${escapeAttr(name)}" />
               <span style="font-size:10px;color:var(--muted);">₺</span>
+              <button type="button" data-action="delete-price" data-treatment-name="${escapeAttr(name)}" aria-label="${escapeAttr(name)} tedavisini listeden sil" title="Listeden sil" style="border:0;background:#ffebee;color:#b71c1c;border-radius:8px;min-width:32px;min-height:32px;cursor:pointer;">✕</button>
             </div>
           `).join("")}
         </div>

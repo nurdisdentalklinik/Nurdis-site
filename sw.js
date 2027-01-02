@@ -1,10 +1,10 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v157";
+const CACHE_VERSION = "v158";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
   "./index.html", "./manifest.json", "./gizlilik.html",
   // Sayfanın ve yükleyicinin kullandığı sürümlü URL'ler birebir eşleşmeli.
-  "./js/core.js?v=156", "./js/ekran.js?v=156", "./js/i18n.js?v=139", "./js/modul-yukleyici.js?v=156",
+  "./js/core.js?v=158", "./js/ekran.js?v=158", "./js/i18n.js?v=139", "./js/modul-yukleyici.js?v=158",
   "./js/splash.js?v=102", "./js/onbellek-kirici.js?v=73",
   "./urunler/c1.webp", "./urunler/c2.webp", "./urunler/y1.webp", "./urunler/y2.webp", "./urunler/y3.webp",
   "./urunler/y4.webp", "./urunler/y5.webp", "./urunler/y6.webp", "./urunler/y7.webp", "./urunler/y8.webp", "./icon-192.png", "./icon-512.png",

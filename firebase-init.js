@@ -1479,6 +1479,27 @@ window.fb = {
     { ...kayit, createdAt: serverTimestamp() }),
   saveAccountingData: (data) => setDoc(doc(db, "settings", "accounting"), data),
   loadAccountingData: () => getDoc(doc(db, "settings", "accounting")),
+  tedaviFiyatlariniDegistir: async (degisen,beklenen) => {
+    const u=auth.currentUser;
+    if(!u || u.email!==ADMIN_EMAIL || !degisen || typeof degisen!=="object" || !beklenen || typeof beklenen!=="object") throw Error("Yönetici oturumu doğrulanamadı.");
+    const names=Object.keys(degisen);
+    if(!names.length || names.length>500 || names.some(k=>!k || k.length>100 || ["__proto__","prototype","constructor"].includes(k) || (degisen[k]!==null && (typeof degisen[k]!=="number" || !Number.isFinite(degisen[k]) || degisen[k]<0)))) throw Error("Fiyat verisi geçersiz.");
+    const privateRef=doc(db,"settings","accounting"), publicRef=doc(db,"public","klinik");
+    return runTransaction(db,async tx=>{
+      const privateDoc=await tx.get(privateRef), publicDoc=await tx.get(publicRef);
+      if(!privateDoc.exists() || !publicDoc.exists()) throw Error("Fiyat belgeleri bulunamadı; başka kayıtlara dokunulmadı.");
+      const old=privateDoc.data().treatmentPrices || {};
+      if(typeof old!=="object" || Array.isArray(old))throw Error("Mevcut fiyat listesi geçersiz.");
+      for(const name of names){
+        const expected=beklenen[name], exists=Object.prototype.hasOwnProperty.call(old,name);
+        if(!expected || !!expected.var!==exists || (exists && !Object.is(old[name],expected.deger))) throw Error("Fiyat listesi başka bir cihazda değişti.");
+      }
+      const next={...old,...degisen};
+      tx.update(privateRef,{treatmentPrices:next});
+      tx.update(publicRef,{treatmentPrices:next});
+      return next;
+    });
+  },
 
   /* --- HALKA AÇIK KLİNİK VERİSİ ---
      Finansal veri (ciro, gider, personel maaşı) ile hasta kataloğu AYNI
