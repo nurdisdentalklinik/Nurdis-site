@@ -382,7 +382,6 @@ function renderBookingV2() {
       </div>
 
       <section class="rvx-klinik">
-        <img class="rvx-klinik-foto" src="foto/klinik-ekip.webp" alt="Diş Hekimi Ramazan Dağ klinik ekibi tedavi sırasında" loading="lazy" />
         <div class="rvx-klinik-metin">
           <p class="rvx-klinik-bas">Kliniğimiz</p>
           <p class="rvx-klinik-adres">${escapeHtml(konumKisa())}</p>
@@ -613,13 +612,12 @@ function rvxStilEkle() {
 @keyframes rvx-zipla{from{transform:scale(.3);opacity:0;}to{transform:scale(1);opacity:1;}}
 .rvx-uyari-kutu{margin-top:12px;padding:12px 14px;border-radius:16px;background:#FFF8E1;border:1px solid #FDE68A;color:#854D0E;font-size:12.5px;line-height:1.5;}
 .rvx-hata{padding:10px 12px;border-radius:14px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-weight:700;}
-.rvx-klinik{display:flex;gap:12px;align-items:stretch;padding:12px;margin:0 0 14px;border-radius:22px;background:#fff;border:1px solid #E1EEF1;box-shadow:0 16px 30px -24px rgba(8,74,86,.55);}
-.rvx-klinik-foto{width:96px;min-height:118px;border-radius:16px;object-fit:cover;flex:none;}
+.rvx-klinik{display:block;padding:16px;margin:0 0 14px;border-radius:22px;background:#fff;border:1px solid #E1EEF1;box-shadow:0 16px 30px -24px rgba(8,74,86,.55);}
 .rvx-klinik-metin{flex:1;min-width:0;display:flex;flex-direction:column;}
 .rvx-klinik-bas{margin:0;font-family:'Manrope',sans-serif;font-weight:800;font-size:15px;color:#103a3a;}
 .rvx-klinik-adres{margin:3px 0 0;font-size:12.5px;line-height:1.45;color:#3E5F64;}
 .rvx-klinik-tarif{margin:2px 0 6px;font-size:12px;font-weight:700;color:#0B6E86;}
-.rvx-klinik .rvx-btn{margin-top:auto;min-height:42px;}
+.rvx-klinik .rvx-btn{margin-top:10px;min-height:42px;}
 .rvx-gecmis{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 8px;border-radius:16px;background:#fff;border:1px solid #E1EEF1;}
 .rvx-gecmis-tarih{flex:none;width:46px;height:50px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(150deg,#FF8A00,#FF3D71);color:#fff;}
 .rvx-gecmis-tarih b{font-family:'Manrope',sans-serif;font-size:18px;line-height:1;}
