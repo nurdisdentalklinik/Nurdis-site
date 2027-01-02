@@ -48,7 +48,7 @@
 
   /* Görsel yolları. Önizleme sayfası W.VITRIN_GORSELLER ile değiştirebilir. */
   var GORSEL = {
-    dis: "vitrin/dis-3d.webp",
+    dis: "vitrin/logo-dis.webp",   /* v161: klinik logosu (RD dişi) — icon-512.png'den arka planı ayrılmış */
     hijyen: "vitrin/hijyen.webp",
     saat: "vitrin/saat.webp",
     acil: "vitrin/acil.webp",
@@ -152,7 +152,11 @@
     return `
     <section class="vt-band mb5${hazirMi("band") ? " vt-hazir" : ""}" data-vt-izle="band" aria-labelledby="vt-band-baslik">
       <div class="vt-band-zemin" aria-hidden="true"></div>
-      <img class="vt-band-dis" src="${gorsel("dis")}" alt="" width="88" height="157" loading="lazy" decoding="async" />
+      <div class="vt-band-logo" aria-hidden="true">
+        <span class="vt-band-hale"></span>
+        <img class="vt-band-dis" src="${gorsel("dis")}" alt="" width="96" height="152" loading="lazy" decoding="async" />
+        <i class="vt-pirilti" style="--x:6%;--y:10%;--g:0s"></i><i class="vt-pirilti" style="--x:88%;--y:4%;--g:1.1s"></i><i class="vt-pirilti" style="--x:96%;--y:46%;--g:2.2s"></i>
+      </div>
       <div class="vt-band-ust">
         <p class="vt-band-konum">Kızıltepe · Mardin</p>
         <h2 id="vt-band-baslik" class="vt-band-baslik">Rakamlarla Diş Hekimi Ramazan Dağ</h2>
@@ -246,10 +250,19 @@
   background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.17),rgba(255,255,255,0));transform:skewX(-18deg);}
 .vt-band.vt-acik .vt-band-zemin::after{animation:vt-parilti 1.7s .25s ease-out both;}
 @keyframes vt-parilti{to{left:135%;}}
-.vt-band-dis{position:absolute;top:-52px;inset-inline-end:14px;width:88px;height:auto;pointer-events:none;
-  filter:drop-shadow(0 16px 14px rgba(3,38,48,.5));animation:vt-suzul 6s ease-in-out infinite;}
+/* v161: yüzen diş = klinik logosu (RD). Logodaki altın parıltı: arkada nefes alan hâle + küçük ışıltılar */
+.vt-band-logo{position:absolute;top:-56px;inset-inline-end:10px;width:96px;pointer-events:none;animation:vt-suzul 6s ease-in-out infinite;}
+.vt-band-dis{position:relative;display:block;width:100%;height:auto;
+  filter:drop-shadow(0 0 10px rgba(255,218,140,.55)) drop-shadow(0 16px 14px rgba(3,38,48,.5));}
+.vt-band-hale{position:absolute;left:50%;top:36%;width:175%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,232,165,.62) 0%,rgba(255,214,120,.26) 34%,rgba(255,214,120,0) 66%);animation:vt-hale 4.5s ease-in-out infinite;}
+@keyframes vt-hale{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(.92);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05);}}
+.vt-pirilti{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;margin:-7px 0 0 -7px;opacity:0;
+  background:radial-gradient(circle,#fff 0 22%,#FFE7A8 40%,rgba(255,231,168,0) 72%);
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:vt-pirilti 3.3s ease-in-out infinite;animation-delay:var(--g);}
+@keyframes vt-pirilti{0%,100%{opacity:0;transform:scale(.3) rotate(0);}45%{opacity:1;transform:scale(1) rotate(45deg);}70%{opacity:0;transform:scale(.4) rotate(90deg);}}
 @keyframes vt-suzul{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-6px) rotate(2deg);}}
-.vt-band-ust{padding-inline-end:108px;min-height:74px;}
+.vt-band-ust{padding-inline-end:108px;min-height:80px;}
 .vt-band-konum{margin:0;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9EE3F1;}
 .vt-band-baslik{margin:3px 0 0;font-family:'Manrope',sans-serif;font-size:21px;font-weight:800;line-height:1.15;color:#fff;}
 .vt-band-alt{margin:5px 0 0;font-size:12.5px;line-height:1.45;color:#CDEEF6;}
@@ -335,12 +348,13 @@ a.vt-bag{text-decoration:none;}
 
 @media (min-width:768px){
   .vt-kutular,.vt-kartlar{grid-template-columns:repeat(4,1fr);}
-  .vt-band-dis{width:92px;top:-64px;inset-inline-end:24px;}
-  .vt-band-ust{min-height:82px;}
+  .vt-band-logo{width:112px;top:-68px;inset-inline-end:24px;}
+  .vt-band-ust{min-height:92px;padding-inline-end:140px;}
   .vt-fotolar figure{aspect-ratio:16/9;}
 }
 @media (prefers-reduced-motion:reduce){
-  .vt-band-dis,.vt-durum--acik .vt-nokta,.vt-band.vt-acik .vt-band-zemin::after{animation:none;}
+  .vt-band-logo,.vt-band-hale,.vt-durum--acik .vt-nokta,.vt-band.vt-acik .vt-band-zemin::after{animation:none;}
+  .vt-pirilti{display:none;}
   .vt-band *,.vt-neden *{transition:none !important;}
 }`;
 
