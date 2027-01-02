@@ -1,13 +1,13 @@
 /* Sürüm numarasını HER değişiklikte artır — eski önbellek otomatik silinir. */
-const CACHE_VERSION = "v159";
+const CACHE_VERSION = "v160";
 const CACHE_NAME = "nurdis-" + CACHE_VERSION;
 const ASSETS = [
-  "./index.html", "./manifest.json", "./gizlilik.html",
+  "./index.html", "./manifest.json?v=160", "./gizlilik.html",
   // Sayfanın ve yükleyicinin kullandığı sürümlü URL'ler birebir eşleşmeli.
-  "./js/core.js?v=159", "./js/ekran.js?v=159", "./js/i18n.js?v=139", "./js/modul-yukleyici.js?v=159",
+  "./js/core.js?v=160", "./js/ekran.js?v=160", "./js/i18n.js?v=139", "./js/modul-yukleyici.js?v=160",
   "./js/splash.js?v=102", "./js/onbellek-kirici.js?v=73",
   "./urunler/c1.webp", "./urunler/c2.webp", "./urunler/y1.webp", "./urunler/y2.webp", "./urunler/y3.webp",
-  "./urunler/y4.webp", "./urunler/y5.webp", "./urunler/y6.webp", "./urunler/y7.webp", "./urunler/y8.webp", "./icon-192.png", "./icon-512.png",
+  "./urunler/y4.webp", "./urunler/y5.webp", "./urunler/y6.webp", "./urunler/y7.webp", "./urunler/y8.webp", "./icon-192.png?v=160", "./icon-512.png?v=160", "./icon-maskable-192.png?v=160", "./icon-maskable-512.png?v=160",
   "./assets/hasta-simge/kisi.webp", "./assets/hasta-simge/kimlik.webp", "./assets/hasta-simge/tarih.webp",
   "./assets/hasta-simge/cinsiyet.webp", "./assets/hasta-simge/meslek.webp", "./assets/hasta-simge/telefon.webp",
   "./assets/hasta-simge/eposta.webp", "./assets/hasta-simge/fotograf.webp", "./assets/hasta-simge/kaydet.webp", "./assets/hasta-simge/dis.webp",
@@ -28,10 +28,10 @@ const ASSETS = [
   "./icon-kampanya.webp",
   "./icon-kargo.webp",
 
-  "./js/core.js", "./js/vergi-kunye.js", "./js/ozet-filtre.js", "./js/olcum-panel.js", "./js/i18n.js", "./js/duyuru.js", "./js/guvenlik.js", "./js/donusum.js", "./js/splash.js", "./js/modul-yukleyici.js", "./splash-1-space.jpg", "./splash-2-continents.jpg", "./splash-3-turkey.jpg", "./splash-4-mardin.jpg", "./splash-5-toki.jpg", "./splash-6-clinic.jpg", "./js/tembel.js", "./js/stok.js", "./js/crm.js", "./js/randevu.js",
+  "./js/core.js", "./js/vergi-kunye.js", "./js/ozet-filtre.js", "./js/olcum-panel.js", "./js/i18n.js", "./js/duyuru.js", "./js/guvenlik.js", "./js/donusum.js", "./js/splash.js", "./js/modul-yukleyici.js", "./splash-1-space.jpg", "./splash-2-continents.jpg", "./splash-3-turkey.jpg", "./splash-4-mardin.jpg", "./splash-5-toki.jpg", "./splash-6-clinic.jpg?v=160", "./js/tembel.js", "./js/stok.js", "./js/crm.js", "./js/randevu.js",
   "./js/hasta-dosya.js", "./js/hasta-birlestir.js", "./js/tedavi-plani.js",
   "./js/ekran.js", "./js/kargo.js", "./js/hesap.js", "./js/hukuk.js", "./js/aile.js", "./js/aile-faz2.js", "./js/iade.js", "./js/magaza-ek.js", "./js/hesap-sil.js", "./js/medya.js", "./js/doktorlar.js", "./js/magaza.js", "./js/magaza-ai.js", "./js/recete.js", "./js/senkron.js", "./js/portal.js", "./js/firebase.js",
-  "./doctor-photo.webp", "./clinic-hero.webp", "./whitening-before-after.webp",
+  "./doctor-photo.webp", "./clinic-hero.webp?v=160", "./whitening-before-after.webp",
   "./treatment-process.webp", "./info-toothache.webp",
   /* v97: GERÇEK klinik fotoğrafları (kullanıcının kendi çekimleri) */
   "./foto/once-sonra-1.webp", "./foto/klinik-ekip.webp", "./foto/klinik-tedavi.webp",
@@ -45,7 +45,7 @@ const ASSETS = [
   "./foto/kopru-implant-once-sonra.webp",
   /* v100: konum QR kodu (koordinat gömülü) */
   "./qr-konum-stil.png", "./qr-konum.png",
-  "./screenshot-1-home.png", "./screenshot-2-services.png", "./screenshot-3-booking.png"
+  "./screenshot-1-home.png?v=160", "./screenshot-2-services.png?v=160", "./screenshot-3-booking.png?v=160"
 ];
 
 self.addEventListener("install", (event) => {
@@ -133,8 +133,8 @@ self.addEventListener("push", (event) => {
 
   const secenekler = {
     body: govde,
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
+    icon: "./icon-192.png?v=160",
+    badge: "./icon-192.png?v=160",
     tag: "nurdis-" + tur + "-" + Date.now(),
     renotify: true,
     vibrate: [300, 120, 300, 120, 300],
@@ -208,8 +208,8 @@ self.addEventListener("message", (event) => {
       if (Notification.permission !== "granted") throw new Error("izin=" + Notification.permission);
       await self.registration.showNotification(d.baslik || "Diş Hekimi Ramazan Dağ — Yerel Test", {
         body: d.govde || "Bu bildirimi görüyorsan telefon bildirim gösterebiliyor.",
-        icon: "./icon-192.png",
-        badge: "./icon-192.png",
+        icon: "./icon-192.png?v=160",
+        badge: "./icon-192.png?v=160",
         tag: "nurdis-yerel-" + Date.now(),
         requireInteraction: true,
         vibrate: [400, 200, 400],

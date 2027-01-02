@@ -98,8 +98,8 @@ async function fcmGonder(env, jeton, cihazToken, baslik, govde, tur) {
         webpush: {
           fcm_options: { link: "https://nurdisdentalklinik.github.io/Nurdis-site/index.html" },
           notification: {
-            icon: "https://nurdisdentalklinik.github.io/Nurdis-site/icon-192.png",
-            badge: "https://nurdisdentalklinik.github.io/Nurdis-site/icon-192.png",
+            icon: "https://nurdisdentalklinik.github.io/Nurdis-site/icon-192.png?v=160",
+            badge: "https://nurdisdentalklinik.github.io/Nurdis-site/icon-192.png?v=160",
             vibrate: [300, 120, 300, 120, 300],
             tag: "nurdis-" + (tur || "genel") + "-" + Date.now()
           }

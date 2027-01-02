@@ -7,7 +7,7 @@
    hic yok). Olculen:
      • 7 splash gorseli (~380 KB) CSS'te tanimli oldugu icin sayfa
        acilirken HEPSI indiriliyordu
-     • ayni gorsel (icon-192.png, doctor-photo.webp) 2-3 kez istek
+     • ayni gorsel (icon-192.png?v=160, doctor-photo.webp) 2-3 kez istek
        olarak gidiyordu
      • Cloudflare varsayilani "no-cache" oldugu icin 1,9 MB gorsel
        her acilista yeniden iniyordu
@@ -56,7 +56,7 @@
 
   /* ---- 2) Ekran bazli gorsel on yukleme (prefetch) ---- */
   var ON_YUKLEME = {
-    home: ["clinic-hero.webp", "icon-muayene.webp", "icon-kanal.webp", "icon-implant.webp"],
+    home: ["clinic-hero.webp?v=160", "icon-muayene.webp", "icon-kanal.webp", "icon-implant.webp"],
     services: ["icon-temizlik.webp", "icon-dolgu.webp", "icon-zirkonyum.webp", "icon-ortodonti.webp",
       "icon-beyazlatma.webp", "icon-cekim.webp", "icon-kopru.webp", "icon-seffafplak.webp"],
     doctors: ["doctor-photo.webp"],

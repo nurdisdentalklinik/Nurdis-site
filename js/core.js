@@ -611,7 +611,7 @@ function topbar(title, subtitle, opts) {
     <div class="topbar">
       <div class="topbar-inner">
         ${backBtn}
-        <img src="icon-192.png" class="logo-badge-img" alt="Diş Hekimi Ramazan Dağ logo" />
+        <img src="icon-192.png?v=160" class="logo-badge-img" alt="Diş Hekimi Ramazan Dağ logo" />
         <div>
           <p class="eyebrow">Diş Hekimi Ramazan Dağ</p>
           <h1 class="title">${title}</h1>
@@ -660,9 +660,9 @@ function renderHome() {
 
   return `
     <div class="topbar" style="background:none;padding:0;">
-      <div class="hero" style="background-image:linear-gradient(160deg, rgba(10,92,82,.88), rgba(46,143,192,.82)), url('clinic-hero.webp');">
+      <div class="hero" style="background-image:linear-gradient(160deg, rgba(10,92,82,.88), rgba(46,143,192,.82)), url('clinic-hero.webp?v=160');">
         <div class="hero-inner">
-          <img src="icon-192.png" class="logo-badge-img" alt="Diş Hekimi Ramazan Dağ logo" />
+          <img src="icon-192.png?v=160" class="logo-badge-img" alt="Diş Hekimi Ramazan Dağ logo" />
           <p class="eyebrow">Diş Hekimi Ramazan Dağ</p>
           <h1 class="title" style="font-size:26px;">Gülümsemenin adresi</h1>
 

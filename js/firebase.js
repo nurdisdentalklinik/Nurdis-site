@@ -130,7 +130,7 @@ function showNotif(title, body, sesTipi) {
   // Browser bildirimi (izin gerekli)
   if ("Notification" in window && Notification.permission === "granted") {
     try {
-      const n = new Notification(title, { body, icon: "./icon-192.png", badge: "./icon-192.png", tag: "nurdis-" + Date.now(), renotify: true });
+      const n = new Notification(title, { body, icon: "./icon-192.png?v=160", badge: "./icon-192.png?v=160", tag: "nurdis-" + Date.now(), renotify: true });
       n.onclick = () => { window.focus(); n.close(); };
       setTimeout(() => { try { n.close(); } catch (e) {} }, 12000);
     } catch (e) {}

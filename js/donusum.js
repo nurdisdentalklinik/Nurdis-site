@@ -316,7 +316,7 @@ function pwaEkleHTML() {
     <button data-action="pwa-kapat" aria-label="Kapat"
       style="position:absolute;top:8px;right:10px;background:none;border:none;font-size:16px;color:#00838F;cursor:pointer;">✕</button>
     <div style="display:flex;align-items:center;gap:10px;">
-      <img src="icon-192.png" alt="Diş Hekimi Ramazan Dağ uygulama simgesi" style="width:38px;height:38px;border-radius:9px;flex-shrink:0;" />
+      <img src="icon-192.png?v=160" alt="Diş Hekimi Ramazan Dağ uygulama simgesi" style="width:38px;height:38px;border-radius:9px;flex-shrink:0;" />
       <div style="flex:1;">
         <p style="font-size:11.5px;font-weight:800;color:#006064;margin:0 0 3px;">Uygulamayı telefonuna ekle</p>
         <p style="font-size:9.5px;color:#00838F;margin:0;line-height:1.55;">${tarif}</p>

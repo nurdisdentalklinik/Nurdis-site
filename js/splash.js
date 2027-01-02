@@ -55,7 +55,7 @@
     { dosya: "splash-3-turkey.jpg",     etiket: "Türkiye",          alt: "Mardin'e doğru" },
     { dosya: "splash-4-mardin.jpg",     etiket: "Mardin",           alt: "Antik kent" },
     { dosya: "splash-5-toki.jpg",       etiket: "Kızıltepe TOKİ",   alt: "İlçemiz" },
-    { dosya: "splash-6-clinic.jpg",     etiket: "Kliniğimiz",       alt: "Hoş geldiniz" }
+    { dosya: "splash-6-clinic.jpg?v=160",     etiket: "Diş Hekimi Ramazan Dağ", alt: "Yeni logo" }
   ];
 
   var SAHNE_SURESI = 1166;      /* 6 × 1.166 ≈ 7,0 saniye */

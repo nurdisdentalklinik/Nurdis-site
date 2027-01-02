@@ -269,7 +269,7 @@ function renderStoreV2() {
     <div class="topbar" style="background:linear-gradient(135deg,#F27A1A,#FF9F43);">
       <div class="topbar-inner">
         <button class="backbtn" data-action="goto" data-screen="home" style="position:relative;">←</button>
-        <img src="icon-192.png" class="logo-badge-img" alt="" />
+        <img src="icon-192.png?v=160" class="logo-badge-img" alt="" />
         <div style="flex:1;min-width:0;">
           <p class="eyebrow" style="color:rgba(255,255,255,.85);">Diş Hekimi Ramazan Dağ Mağaza</p>
           <h1 class="title">Ağız Bakım Ürünleri</h1>

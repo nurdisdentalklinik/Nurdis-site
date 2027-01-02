@@ -255,7 +255,7 @@ function renderBookingV2() {
 
   /* Hekim kartları */
   const dr = doktorlar();
-  const hekimler = dr.length ? [{ id: "", ad: "Fark etmez", alt: "Uygun hekim atanır", foto: "icon-192.png" }].concat(
+  const hekimler = dr.length ? [{ id: "", ad: "Fark etmez", alt: "Uygun hekim atanır", foto: "icon-192.png?v=160" }].concat(
     dr.map(d => ({ id: d.id, ad: ((d.unvan || "") + " " + (d.adSoyad || "")).trim(), alt: (d.uzmanliklar || [])[0] || "", foto: d.foto || "" }))) : [];
   const hekimHTML = hekimler.length ? `
     <section class="rvx-kart rvx-k-hekim" aria-labelledby="rvx-b-hekim">
@@ -303,7 +303,7 @@ function renderBookingV2() {
   return `
     <div class="topbar rvx-hero">
       <div class="topbar-inner">
-        <img src="icon-192.png" class="logo-badge-img" alt="Diş Hekimi Ramazan Dağ logo" />
+        <img src="icon-192.png?v=160" class="logo-badge-img" alt="Diş Hekimi Ramazan Dağ logo" />
         <div class="rvx-hero-metin">
           <p class="eyebrow">Diş Hekimi Ramazan Dağ</p>
           <h1 class="title">Randevu Al</h1>

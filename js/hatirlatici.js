@@ -293,7 +293,7 @@
     try {
       if (!("Notification" in W) || Notification.permission !== "granted") return;
       var baslik = "Hatırlatma · " + saatYaz(h.zamanMs);
-      var secenek = { body: (h.hastaAd ? h.hastaAd + " — " : "") + h.not, icon: "icon-192.png", tag: "hr-" + h.id, renotify: true, requireInteraction: true };
+      var secenek = { body: (h.hastaAd ? h.hastaAd + " — " : "") + h.not, icon: "icon-192.png?v=160", tag: "hr-" + h.id, renotify: true, requireInteraction: true };
       if (navigator.serviceWorker && navigator.serviceWorker.controller) {
         navigator.serviceWorker.ready.then(function (r) { r.showNotification(baslik, secenek); }).catch(function () {});
       } else {

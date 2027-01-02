@@ -205,7 +205,7 @@ function siparisBildir(siparis, adet) {
   try { if (typeof _showInAppNotif === "function") _showInAppNotif(baslik, govde); } catch (e) {}
   try {
     if ("Notification" in window && Notification.permission === "granted") {
-      const n = new Notification(baslik, { body: govde, icon: "./icon-192.png", tag: "nurdis-siparis-" + Date.now(), renotify: true });
+      const n = new Notification(baslik, { body: govde, icon: "./icon-192.png?v=160", tag: "nurdis-siparis-" + Date.now(), renotify: true });
       n.onclick = () => {
         try {
           window.focus();
